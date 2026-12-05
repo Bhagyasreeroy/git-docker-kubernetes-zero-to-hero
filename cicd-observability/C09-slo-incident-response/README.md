@@ -238,4 +238,6 @@ for p in 8091 8092; do curl -s -X POST "localhost:$p/chaos/reset"; done
 docker compose start chai-1 chai-2 loadgen
 ```
 
-➡️ Now do the capstones: [🏁 Ship It](../compose-edition/ship-it/README.md) and [🏁 See Everything](../compose-edition/see-everything/README.md).
+➡️ Now do the capstones on your cluster: [🏁 Ship It](../projects/ship-it/README.md) and [🏁 See Everything](../projects/see-everything/README.md). No cluster? The [Compose edition](../compose-edition/README.md) of both runs on Docker alone.
+
+Then move on to [Track 4 · Cloud-Native DevOps and Infrastructure as Code](../../cloud-native-ops/README.md).

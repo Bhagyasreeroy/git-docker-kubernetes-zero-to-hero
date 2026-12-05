@@ -13,7 +13,7 @@ Hi, I'm Koti. I teach **Git**, **Docker**, **Kubernetes**, **CI/CD** (Jenkins, G
 
 Most tutorials I see stop at the happy path. You copy ten commands, they work, and the first real outage still feels like a foreign language. So in this course you break things on purpose. You delete Pods while people are voting, you push a typo that takes the whole room down, you leak a secret through a "masked" pipeline log, and then you fix it while you still remember what broke.
 
-What's inside: 58 labs, 83 break-and-fix incidents and exercises, and 8 projects you can put on your CV. If you have never opened a terminal, that's fine. I wrote it for students, teachers, people switching careers and people who don't work in tech at all. Everything runs on **Docker Desktop**, **kind**, **minikube** or a free browser sandbox like **Killercoda**. You don't need a cloud account or a credit card.
+What's inside: 58 labs, 85 break-and-fix incidents and exercises, and 8 projects you can put on your CV. If you have never opened a terminal, that's fine. I wrote it for students, teachers, people switching careers and people who don't work in tech at all. Everything runs on **Docker Desktop**, **kind**, **minikube** or a free browser sandbox like **Killercoda**. You don't need a cloud account or a credit card.
 
 **Rather read it as a website, with search?** It's here: **[vellankikoti.github.io/git-docker-kubernetes-zero-to-hero](https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/)**
 
@@ -26,13 +26,15 @@ A few things you'll actually do:
 - Run a voting app that everyone in the room opens on their phone, and watch the votes land live.
 - Delete every server and watch Kubernetes bring them back before anyone notices.
 - Ship a new version while people are still voting, with zero failed requests.
-- Break things 53 times on purpose and fix each one, plus 30 exercises where you dig for answers yourself.
+- Break things 53 times on purpose and fix each one, plus 32 exercises where you dig for answers yourself.
 - Push a commit through a pipeline, break production, and get the alert email before your users complain.
 
 ---
 
 ## Where should you start?
-- **Never touched a terminal?** Do [00-setup](00-setup/README.md) first, then Git ([G00](git/00-foundations/README.md)), then [D00 Docker Foundations](docker/00-foundations/README.md). Each track starts with the *why*, told through stories and diagrams, before you type anything. After that I give you every command and explain what it does.
+The [**roadmap**](ROADMAP.md) has the whole course on one page, with a checklist and an honest time for every lab. Or jump in where you are:
+
+- **Never touched a terminal?** Do [Step 1 of setup](00-setup/README.md#step-1-git-for-track-0) (just Git, 5 minutes), then Git ([G00](git/00-foundations/README.md)), then [D00 Docker Foundations](docker/00-foundations/README.md). Each track starts with the *why*, told through stories and diagrams, before you type anything. After that I give you every command and explain what it does.
 - **Used Docker a bit already?** Skip ahead to [D05 production Dockerfiles](docker/05-production-dockerfiles/README.md) or [Kubernetes K01](kubernetes/01-cluster-tour/README.md).
 - **Know the basics but freeze when something breaks?** Go to the [Kubernetes scenarios](kubernetes/scenarios/README.md): 30 break-and-fix scenarios in six sections, plus 30 exercises. Each one shows you a diagram, asks you to guess what's wrong, then lets you find out with `kubectl`. A `./check.sh` tells you when you've got it.
 - **Here for CI/CD and monitoring?** Go to [Track 3: CI/CD & Observability](cicd-observability/README.md). Ten labs and two projects (Jenkins with GitHub Actions or GitLab CI, then Prometheus, Alertmanager and Grafana), all on plain Docker Compose.
@@ -146,7 +148,7 @@ It's about 250 lines of plain Python and one HTML page. There's no framework and
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
 cd git-docker-kubernetes-zero-to-hero
-./scripts/check-prereqs.sh            # are you ready?
+./scripts/check-prereqs.sh docker     # are you ready? (this quick start needs only Docker)
 
 docker build -t z2h/api:1.0 apps/api
 docker run -d --name showdown -p 8080:8080 z2h/api:1.0
@@ -167,11 +169,12 @@ The CI/CD track has its own check: `./cicd-observability/scripts/selftest.sh` ru
 ```
 Docker and Kubernetes scenarios are run by hand from their folders: see [docker/scenarios/README.md](docker/scenarios/README.md) and [kubernetes/scenarios/README.md](kubernetes/scenarios/README.md). `./labs.sh docker clean` and `./labs.sh k8s clean` reset them all.
 
-There are 83 incidents and exercises in all: 8 for Git, 15 for Docker and 60 for Kubernetes. They're the problems people actually hit at work. Someone commits a secret, a push gets rejected, a commit goes missing. An API key leaks into an image, data disappears with a container. Pods crash-loop, get OOM-killed, can't resolve DNS, lose their Service to a wrong label, get denied by RBAC, get cut off by a NetworkPolicy, or sit in a rollout that never finishes. Each one comes with a short story, the symptoms you'd see, hints if you get stuck, and the answer hidden until you want it. When you've done them all, there are 35 more in [troubleshoot-kubernetes-like-a-pro](https://github.com/vellankikoti/troubleshoot-kubernetes-like-a-pro).
+There are 85 incidents and exercises in all: 10 for Git, 15 for Docker and 60 for Kubernetes. They're the problems people actually hit at work. Someone commits a secret, a push gets rejected, a commit goes missing. An API key leaks into an image, data disappears with a container. Pods crash-loop, get OOM-killed, can't resolve DNS, lose their Service to a wrong label, get denied by RBAC, get cut off by a NetworkPolicy, or sit in a rollout that never finishes. Each one comes with a short story, the symptoms you'd see, hints if you get stuck, and the answer hidden until you want it. When you've done them all, there are 35 more in [troubleshoot-kubernetes-like-a-pro](https://github.com/vellankikoti/troubleshoot-kubernetes-like-a-pro).
 
 ## What's where
 ```
 git-docker-kubernetes-zero-to-hero/
+├── ROADMAP.md               🗺️ every lab in order, with times and a checklist
 ├── SHOWTIME.md              🎤 instructor run-of-show
 ├── 00-setup/                Docker Desktop · kind · minikube · Killercoda
 ├── apps/

@@ -1,9 +1,23 @@
 #!/usr/bin/env bash
 # Pre-flight check for git-docker-kubernetes-zero-to-hero. Run it the day BEFORE class.
+# It only checks what the track you're starting needs.
 #
-#   ./scripts/check-prereqs.sh          check tools, engine, cluster, resources
-#   ./scripts/check-prereqs.sh --pull   ...and pre-pull every image the labs use
+#   ./scripts/check-prereqs.sh git          Track 0 (Git): just Git
+#   ./scripts/check-prereqs.sh docker       Track 1 (Docker): Git + Docker
+#   ./scripts/check-prereqs.sh              everything: Git, Docker, Kubernetes (Tracks 2 to 4)
+#   ./scripts/check-prereqs.sh --pull       ...and pre-pull every image the labs use (also: docker --pull)
 set -uo pipefail
+
+TRACK=all; PULL=0
+for a in "$@"; do
+  case "$a" in
+    git|docker|all) TRACK=$a ;;
+    k8s|kubernetes)  TRACK=all ;;
+    --pull)          PULL=1 ;;
+    -h|--help)       sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "unknown option: $a (try: git, docker, k8s, --pull)"; exit 2 ;;
+  esac
+done
 
 pass=0; fail=0
 ok()   { printf '  \033[1;32m✔\033[0m %s\n' "$*"; pass=$((pass+1)); }
@@ -35,10 +49,24 @@ IMAGES=(
   registry.k8s.io/metrics-server/metrics-server:v0.9.1
 )
 
+if [ "$TRACK" = git ]; then
+  head1 "🌿 Git (Track 0 needs nothing else)"
+  if command -v git >/dev/null; then
+    v=$(git --version | awk '{print $3}'); ok "git $v"
+    [ "$(printf '%s\n2.30\n' "$v" | sort -V | head -1)" = 2.30 ] || note "git $v is old: 2.30 or newer is recommended"
+    git config --global user.name >/dev/null && ok "name set: $(git config --global user.name)" || note "no name yet: you set it in G01, Step 1"
+  else
+    bad "git not found → see 00-setup, Step 1"
+  fi
+  printf '\n\033[1m%s passed, %s failed\033[0m\n' "$pass" "$fail"
+  [ "$fail" -eq 0 ] && printf '🌿 Ready for Track 0. Start at git/00-foundations. Docker and Kubernetes can wait.\n' || exit 1
+  exit 0
+fi
+
 head1 "🧰 Tools"
 if command -v docker >/dev/null; then ok "docker CLI $(docker version --format '{{.Client.Version}}' 2>/dev/null)"; else bad "docker CLI not found → 00-setup"; fi
 if docker compose version >/dev/null 2>&1; then ok "docker compose $(docker compose version --short 2>/dev/null)"; else bad "docker compose not found (the Compose v2 plugin: update Docker Desktop, or install docker-compose-plugin) → 00-setup"; fi
-if command -v kubectl >/dev/null; then ok "kubectl $(kubectl version --client -o json 2>/dev/null | grep -m1 gitVersion | cut -d'"' -f4)"; else bad "kubectl not found → 00-setup"; fi
+if [ "$TRACK" = docker ]; then :; elif command -v kubectl >/dev/null; then ok "kubectl $(kubectl version --client -o json 2>/dev/null | grep -m1 gitVersion | cut -d'"' -f4)"; else bad "kubectl not found → 00-setup"; fi
 command -v git  >/dev/null && ok "git"  || note "git not found (only needed to clone the repo)"
 command -v curl >/dev/null && ok "curl" || bad "curl not found"
 
@@ -53,6 +81,7 @@ else
   bad "engine not reachable: start Docker Desktop (or: sudo systemctl start docker)"
 fi
 
+if [ "$TRACK" = all ]; then
 head1 "☸️  Kubernetes"
 if kubectl cluster-info >/dev/null 2>&1; then
   ok "context: $(kubectl config current-context)"
@@ -65,14 +94,16 @@ else
 fi
 command -v helm >/dev/null 2>&1 && ok "helm: $(helm version --short 2>/dev/null)" || note "helm not installed (needed from Lab K19; see kubernetes/README.md)"
 command -v kubens >/dev/null 2>&1 && ok "kubens and kubectx installed" || note "kubens/kubectx not installed (optional but handy; see kubernetes/README.md)"
+fi
 
 head1 "📦 Course images"
-note "Kubernetes labs pull vellankikoti/z2h-api, vellankikoti/z2h-frontend and vellankikoti/canteen-rush from Docker Hub: nothing to build"
+[ "$TRACK" = docker ] || note "Kubernetes labs pull vellankikoti/z2h-api, vellankikoti/z2h-frontend and vellankikoti/canteen-rush from Docker Hub: nothing to build"
 for img in z2h/api:1.0 z2h/frontend:1.0; do
-  docker image inspect "$img" >/dev/null 2>&1 && ok "$img built (for the Docker labs)" || note "$img not built yet (Docker labs build it: docker build -t $img apps/${img#z2h/})"
+  dir=${img#z2h/}; dir=${dir%%:*}
+  docker image inspect "$img" >/dev/null 2>&1 && ok "$img built (for the Docker labs)" || note "$img not built yet (Docker labs build it: docker build -t $img apps/$dir)"
 done
 
-if [ "${1:-}" = "--pull" ]; then
+if [ "$PULL" = 1 ]; then
   head1 "⬇️  Pre-pulling lab images (grab a coffee ☕)"
   for img in "${IMAGES[@]}"; do
     if docker pull -q "$img" >/dev/null 2>&1; then ok "$img"; else bad "$img"; fi
@@ -84,4 +115,8 @@ else
 fi
 
 printf '\n\033[1m%s passed, %s failed\033[0m\n' "$pass" "$fail"
-[ "$fail" -eq 0 ] && printf '🚀 You are ready for showtime!\n' || exit 1
+if [ "$fail" -eq 0 ]; then
+  [ "$TRACK" = docker ] && printf '🐳 Ready for Track 1. No Kubernetes needed until Track 2.\n' || printf '🚀 You are ready for showtime!\n'
+else
+  exit 1
+fi

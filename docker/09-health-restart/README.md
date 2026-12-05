@@ -89,6 +89,22 @@ Now try the same with `--restart no` (the default). The app stays dead until a h
 - Separate **liveness** ("am I stuck? restart me") from **readiness** ("can I take traffic right now?"). Kubernetes models these as separate probes. Mixing them up is a classic cause of cascading failures: if the database blips, every app instance restarts at once.
 - Restart loops hide problems. Alert on restart counts, and always read the logs of the *previous* run.
 
+## Challenge
+1. Combine this lab with D07: run the Showdown so that pressing **💥 Crash this server** brings it back **with the votes still there**.
+2. The app's own `HEALTHCHECK` is in [`apps/api/Dockerfile`](../../apps/api/Dockerfile). If the app hangs, roughly how long does Docker take to mark it `unhealthy`?
+
+<details><summary>Answers</summary>
+
+1. Put the votes outside the container and add a restart policy:
+   ```bash
+   docker network create crashnet
+   docker run -d --name crash-redis --network crashnet redis:7-alpine
+   docker run -d --name crash-api --network crashnet -e REDIS_HOST=crash-redis --restart unless-stopped -p 8080:8080 z2h/api:1.0
+   ```
+   Vote, crash it, and the votes survive the restart. Clean up with `docker rm -f crash-api crash-redis && docker network rm crashnet`.
+2. It checks every 10 seconds, waits up to 3 seconds for an answer, and needs 3 failures in a row. So it takes about 30 to 40 seconds. That's the trade-off: check more often and you catch problems sooner, but you also spend more effort on checking.
+</details>
+
 ## Checkpoint
 <details><summary>1. A container is "unhealthy". Will Docker restart it?</summary>
 

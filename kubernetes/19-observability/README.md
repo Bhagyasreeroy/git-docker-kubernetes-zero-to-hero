@@ -135,3 +135,5 @@ The kubelet reports what containers *use*. kube-state-metrics reports what Kuber
 ./scripts/uninstall-monitoring.sh
 ```
 It removes the release, the namespace and the CRDs the chart added (Helm never deletes CRDs). metrics-server stays.
+
+➡️ **Next:** [K20 · Build Real Things](../20-projects/README.md). Jenkins ships to your cluster and the monitoring you just installed emails you when it breaks.

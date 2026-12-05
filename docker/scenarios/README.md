@@ -83,9 +83,9 @@ Do this once on every platform you will teach from, a day or more before the eve
    ```bash
    export MSYS_NO_PATHCONV=1
    ```
-3. Check the tools (Docker, `docker compose`, `curl`, `bash`). The last lines should say `0 failed`; lines marked `•` are only tips:
+3. Check the tools (Docker, `docker compose`, `curl`, `bash`). The last lines should say `0 failed`; lines marked `•` are only tips. You don't need Kubernetes for these:
    ```bash
-   ./scripts/check-prereqs.sh
+   ./scripts/check-prereqs.sh docker
    ```
 4. Run all 15 scenarios:
    ```bash
