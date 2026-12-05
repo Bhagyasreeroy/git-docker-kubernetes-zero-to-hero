@@ -1,14 +1,16 @@
-# Lab K19: See Everything: Helm, Prometheus & Grafana
+# Lab K19 · See Everything: Helm, Prometheus & Grafana
 
 > ⏱ 60 min · 🟡 Intermediate · Needs: K01 to K09, about 2 GB of free memory, `helm` ([install](https://helm.sh/docs/intro/install/))
 
-## 🎯 What you'll learn
+Up to now you've asked the cluster questions one `kubectl` at a time. Real teams can't work like that. In this lab you install Prometheus and Grafana with one Helm command, and start seeing the cluster's history, not just its present.
+
+## What you'll learn
 - **Helm** in ten minutes: chart, release, values, upgrade, rollback, uninstall
 - Install a real-world monitoring stack with **one command** (`kube-prometheus-stack`)
 - Read the cluster's story in **Grafana** and ask it questions in **Prometheus**
 - The on-call habit: **alert → dashboard → `kubectl`**
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K19](images/lab-concept.svg)
 
@@ -23,7 +25,7 @@
 
 You do not install these one by one. People use **Helm**, the package manager of Kubernetes: a **chart** is the package, a **release** is one installed copy, and **values** are the settings you change.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Helm in ten minutes
 ```bash
@@ -92,12 +94,12 @@ helm rollback kube-prometheus-stack 1 -n monitoring           # back to revision
 ```
 Helm keeps every revision, so a bad upgrade has an undo, just like `kubectl rollout undo` (Lab K06).
 
-## 🏭 In production
+## In production
 - Prometheus stores numbers for days or weeks. Teams add long-term storage (Thanos, Mimir) and Alertmanager to route pages.
 - The alert rules matter more than the dashboards: dashboards are for looking, alerts are for being told.
 - Pin chart versions and keep your values in Git. `helm upgrade` from a laptop is how outages start.
 
-## 🏆 Challenge
+## Challenge
 Without opening a dashboard, write the one query that lists every Pod whose container is using more than 80% of its **memory limit**. Hint: the numbers are `container_memory_working_set_bytes` and `kube_pod_container_resource_limits{resource="memory"}`.
 
 <details><summary>Check your answer</summary>
@@ -109,12 +111,12 @@ container_memory_working_set_bytes{container!=""}
 Usage divided by limit, matched on the same Pod and container. Anything above 0.8 is close to being OOM-killed (S5.5, S6.5). Scenario [S6.5](../scenarios/6-namespaces-quotas-helm-and-troubleshooting/5-surprise-limitrange-oom/README.md) is exactly this failure.
 </details>
 
-## 🔥 Now break it
+## Now break it
 Every scenario can now be watched, not only read with `kubectl`. These carry a short "👀 See it in monitoring" tip with the exact query:
 - [S1.1](../scenarios/1-architecture-and-pod-lifecycle/1-excalidraw-pending/README.md) a Pod stuck Pending · [S1.2](../scenarios/1-architecture-and-pod-lifecycle/2-image-typo/README.md) a bad image name · [S1.3](../scenarios/1-architecture-and-pod-lifecycle/3-showdown-crashloop/README.md) a crash loop
 - [S5.5](../scenarios/5-scaling-self-healing-and-releases/5-ai-trainer-oomkilled/README.md) and [S6.5](../scenarios/6-namespaces-quotas-helm-and-troubleshooting/5-surprise-limitrange-oom/README.md) memory kills · [S5.4](../scenarios/5-scaling-self-healing-and-releases/4-showdown-bad-rollout/README.md) a stuck rollout · [S5.3](../scenarios/5-scaling-self-healing-and-releases/3-showdown-hpa-not-scaling/README.md) the autoscaler
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. <code>kubectl top</code> and Prometheus both show CPU. What does Prometheus add?</summary>
 
 History. `kubectl top` is the number right now; Prometheus keeps the numbers over time, so you can see what happened an hour ago, draw a graph, and fire an alert.
@@ -128,7 +130,7 @@ A chart is the package (templates plus default values). A release is one install
 The kubelet reports what containers *use*. kube-state-metrics reports what Kubernetes *believes*: how many replicas are wanted and ready, which Pods are Pending, why a container last died. Restarts and OOM kills come from there.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 ./scripts/uninstall-monitoring.sh
 ```

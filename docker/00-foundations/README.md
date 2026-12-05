@@ -1,8 +1,8 @@
-# Lab D00: Docker Foundations: Why Containers Exist and How Docker Really Works
+# Lab D00 · Docker Foundations: Why Containers Exist and How Docker Really Works
 
 > ⏱ 2.5–3 hours · 🟢 Absolute beginner: no IT background needed · 🧪 hands-on parts need Docker ([setup](../../00-setup/README.md))
 
-By the end of this module you will be able to explain, **in your own words and without notes**:
+This is the longest page in the Docker track, and I wrote it that way on purpose. Every later lab assumes you understand what's happening underneath, not just which command to type. When you finish it, you should be able to explain all of this **in your own words, without notes**:
 
 - why Docker was invented, and what was painful before it
 - what "containerization" actually means, and why the industry adopted it
@@ -10,7 +10,7 @@ By the end of this module you will be able to explain, **in your own words and w
 - what really happens, component by component, when you type `docker run`
 - what images, containers, layers, namespaces and cgroups are
 
-Every concept follows the same rhythm:
+Every concept follows the same rhythm, so you always know what's coming:
 
 > **Explain** in plain words → **Illustrate** with a picture → **Relate** it to everyday life → **Map** it to the real technology → **Prove it** with a command → **Quick check** ⚡
 
@@ -62,7 +62,7 @@ Now swap the phone for software:
 
 ### Story 2: "It works on my machine!" 🤷
 
-A conversation that has happened in every software company on Earth:
+If you've worked in software for even a month, you've heard some version of this:
 
 > 👩‍💻 **Developer:** It works perfectly on my laptop!
 > 🧪 **Tester:** It crashes on my machine.
@@ -84,7 +84,7 @@ Nobody was lying. **The code was the same; the environments were not.** Before c
 
 **What Docker changes:** the app ships *together with* Python 3.11, Flask 3.0 and its libraries, as one image. The laptop, the tester and the production server all run **the same image**. Only genuine settings such as `DB_URL` differ, and they're passed in from outside (you'll do exactly this in Lab D04).
 
-### ⚡ Quick check
+### Quick check
 <details><summary>1. In the phone story, which part is the "image" and which is the "container"?</summary>
 
 The sealed, fitted package is the **image** (everything packed, nothing running). The phone unboxed and switched on is the **container** (the package in use).
@@ -124,7 +124,7 @@ Software containers borrowed the idea and the name: **a standard box for softwar
 
 ![Evolution timeline](images/03-evolution-timeline.svg)
 
-### 🗺️ One plot of land, three ways to use it
+### One plot of land, three ways to use it
 To remember the first three eras **forever**, picture **one plot of land** that never changes. The plot is **one physical server**: its CPU, memory and disk. Each era is simply a smarter way to use the same land.
 
 | Era | 🧠 On the plot of land | ⚙️ On the server | Families (apps) per plot |
@@ -152,7 +152,7 @@ The question that separates Era 2 from Era 3: **is the foundation duplicated or 
 ### Era 2: virtual machines (2000s) 🧱
 ![Era 2: virtual machines](images/03b-era2-vms.svg)
 
-**The analogy.** A clever owner divides the **same plot** and builds **several small, complete houses** on it. A **plot manager** decides how much land each house gets. Every house is fully independent: **its own foundation, walls, kitchen, water tank and electricity meter**. If one family's pipes burst, the neighbours are fine. But notice: every house **builds everything again**: three foundations, three kitchens, three water tanks.
+**The analogy.** A clever owner divides the **same plot** and builds **several small, complete houses** on it. A **plot manager** decides how much land each house gets. Every house is fully independent, with **its own foundation, walls, kitchen, water tank and electricity meter**. If one family's pipes burst, the neighbours are fine. But look closely. Every house **builds everything again**. Three foundations, three kitchens, three water tanks.
 
 **The real thing.** A **hypervisor** (VMware, Hyper-V, KVM, Xen), the plot manager, splits one physical server into several **virtual machines**. Each VM pretends to be a complete computer, with **its own operating system and its own kernel**: its own foundation.
 
@@ -206,7 +206,7 @@ As containers took over, the industry standardised the pieces so nobody depended
 - **Kubernetes** (open-sourced 2014, v1.0 in 2015): runs containers across **many** machines. That's Track 2 of this course.
 - **Cloud native**: apps designed as many small, independently deployable containerised services.
 
-### 🧒 The whole story in 2 minutes
+### The whole story in 2 minutes
 > **Start with a question:** *"Who here shares a room with a brother or sister? What happens when they touch your stuff?"* 😤
 
 Computers have the same problem. One computer runs many programs, and programs "fight": one gobbles all the memory, another messes up someone else's files. Since 1979, people have been finding better ways to give **each program its own room**.
@@ -221,9 +221,9 @@ Computers have the same problem. One computer runs many programs, and programs "
 | 2015 · 2017 | 🤝 **Everyone agrees on one box size**, like shipping containers that fit every ship and truck. Docker also gives its engine room to the community. | OCI · runc · containerd | rooms from any tool work everywhere |
 | 2022 | 🔧 **The hotel manager talks to the floor manager directly**, skipping the middle-man. Rooms made with Docker still work perfectly. | K8s drops dockershim | simpler, same standard box |
 
-> 🎯 **The big message:** Docker **didn't invent** the walls or the snack limit; they already existed. Docker's magic was making them **so easy that a student can do it in one command.**
+> 🎯 **The big message:** Docker **didn't invent** the walls or the snack limit; they already existed. What Docker did was make them **so easy that a student can do it in one command.**
 
-#### 🧠 Never forget it: the 7-step chain
+#### Never forget it: the 7-step chain
 Say it out loud once, then try it from memory:
 
 **🪟 Curtain → 🧱 Walls → 🍪 Snack limit → 📦 Ready-made room → 📚 Library + 🏨 Hotel manager → 🤝 Standard box → 🔧 Direct line**
@@ -233,7 +233,7 @@ Say it out loud once, then try it from memory:
 Explain the chain to the person next to you in 60 seconds, **without** looking. Then swap. If you can teach it, you own it. Bonus: tell someone at home tonight. If a 10-year-old gets it, you've mastered it.
 </details>
 
-### 🧩 One step deeper: who actually runs your container?
+### One step deeper: who actually runs your container?
 > 😌 **Relax: nothing to memorise or type here.** You'll never run these programs yourself in this course. Docker and Kubernetes use them for you. You only need **three words**.
 
 You've heard the names *containerd*, *runc* and *OCI* in the story above. Here's how they fit together:
@@ -266,7 +266,7 @@ docker-init 0.19.0
 There they are: when you install Docker, you also get **containerd** (the Manager) and **runc** (the Worker). Your versions may differ. You'll see exactly how a `docker run` flows through them in [chapter 5](#5-docker-architecture-explained-as-a-restaurant) and [chapter 6](#6-what-happens-when-you-type-docker-run-nginx).
 </details>
 
-### ⚡ Quick check
+### Quick check
 <details><summary>1. Did Docker invent containers?</summary>
 
 No. chroot (1979), FreeBSD Jails (2000), Solaris Zones (2004), Linux namespaces, cgroups and LXC (2008) all came first. Docker **popularised** containers by making them simple and portable: Dockerfiles, layered images, Docker Hub and one consistent CLI.
@@ -296,7 +296,7 @@ containerd = **Manager** (looks after all containers on a machine), runc = **Wor
 
 ## 4. Virtual machines vs containers
 
-This is the most important comparison in the whole course. Take your time here.
+If there's one comparison from this course that comes up in nearly every DevOps interview, it's this one. Take your time here.
 
 ![Physical vs VM vs containers](images/04-physical-vm-container.svg)
 
@@ -325,7 +325,7 @@ Each **container** similarly has its own isolated processes, filesystem, network
 
 > These are **general characteristics, not guarantees**. A tiny VM can boot fast, and a badly built container image can be huge.
 
-### 🔬 Prove the "shared kernel" with your own eyes
+### Prove the "shared kernel" with your own eyes
 Run two containers from **completely different Linux distributions** and ask each one which kernel it's using:
 ```bash
 docker run --rm alpine grep PRETTY /etc/os-release
@@ -351,7 +351,7 @@ PRETTY_NAME="Ubuntu 24.04.5 LTS"
 
 ⚠️ *Where the apartment analogy breaks:* a kernel bug is a **crack in the shared foundation**: it can affect every flat. That's why containers are hardened (non-root users, dropped capabilities, seccomp; see Lab D11) and why VMs still matter.
 
-### ⚡ Quick check
+### Quick check
 <details><summary>1. A container shows "Ubuntu 24.04", yet <code>uname -r</code> prints the host's kernel. How?</summary>
 
 The container brings Ubuntu's **files** (its userland: shell, libraries, apt), but there is no Ubuntu kernel inside. Every container uses the host's kernel. That is the core difference from a VM.
@@ -411,7 +411,7 @@ Forget the jargon for a moment. It's Sunday morning, and the breakfast rush at *
 
 > 🔐 Anyone who can talk to `docker.sock` effectively has **root on the host**. Never expose it carelessly.
 
-### 🔬 See the architecture on your own machine
+### See the architecture on your own machine
 ```bash
 docker version            # TWO sections: Client (the counter) and Server (the kitchen)
 docker version --format '{{range .Server.Components}}{{.Name}}={{.Version}}  {{end}}'
@@ -425,7 +425,7 @@ storage=overlayfs  runtime=runc  cgroups=v2
 ```
 There they are: **Engine (dockerd), containerd and runc**, three separate components with three separate version numbers.
 
-### ⚡ Quick check
+### Quick check
 <details><summary>1. You type <code>docker ps</code> and get "Cannot connect to the Docker daemon". Which component is missing?</summary>
 
 The **daemon** (`dockerd`) isn't running or isn't reachable. The client (CLI) works fine: it printed the error. Start Docker Desktop, or run `sudo systemctl start docker` on Linux.
@@ -439,7 +439,7 @@ No. `dockerd` (Docker Engine's daemon) handles the API, images, networks, volume
 
 ## 6. What happens when you type `docker run nginx`
 
-One short command sets off an impressive chain reaction:
+That one short command sets off a surprisingly long chain of events:
 
 ![docker run flow](images/07-docker-run-flow.svg)
 
@@ -458,7 +458,7 @@ One short command sets off an impressive chain reaction:
 
 > 🧠 Why the shim? Because the shim (not dockerd) is the container's parent process, **dockerd and containerd can be restarted or upgraded without killing your running containers**.
 
-### 🔬 Watch it happen
+### Watch it happen
 ```bash
 docker rmi nginx:1.27-alpine 2>/dev/null        # start from a clean slate
 docker run -d --name demo nginx:1.27-alpine
@@ -469,7 +469,7 @@ docker run -d --name demo2 nginx:1.27-alpine    # instant: steps ③–④ are s
 docker rm -f demo demo2
 ```
 
-### ⚡ Quick check
+### Quick check
 <details><summary>Why was the second <code>docker run</code> almost instant?</summary>
 
 The image was already in the local image store, so no download was needed (steps ③ and ④ were skipped). Creating a container from a cached image only takes namespaces, cgroups and a thin writable layer: milliseconds of work.
@@ -479,7 +479,7 @@ The image was already in the local image store, so no download was needed (steps
 
 ## 7. Inside a container: namespaces, cgroups and layers
 
-Here's the secret: **a container is just a normal program running on the computer, with three tricks applied by the Linux kernel.**
+Here's the part most tutorials skip: **a container is just a normal program running on the computer, with three tricks applied by the Linux kernel.**
 
 We'll use the apartment building from Era 3. Same building, three tricks:
 
@@ -574,7 +574,7 @@ docker rm -f web
 
 > 🧠 **Remember:** image layers are **read-only and shared**; every container gets its own thin **writable** layer.
 
-### ⚡ Quick check
+### Quick check
 <details><summary>1. The app thinks it's PID 1. Which trick causes that? And which trick stops it from using all the memory?</summary>
 
 Namespaces (the PID namespace) give it its own process numbers. cgroups cap its memory.
@@ -780,7 +780,7 @@ Run them **in order**. They tell a story: check the kitchen → get an image →
 
 ## 12. Recap, the final challenge, and the quiz
 
-### 🧠 The whole module on one card
+### The whole module on one card
 ```
 PROBLEM      "Works on my machine": code is the same, environments are not
 IDEA         ship the app WITH everything it needs  →  an IMAGE
@@ -792,7 +792,7 @@ DOCKER       CLI → REST API → dockerd → containerd → shim/runc → kerne
 TRAVEL       build (grind) → push → registry (cold store) → pull → run
 ```
 
-### 🏆 Final challenge: explain Docker to a 10-year-old in 5 minutes
+### Final challenge: explain Docker to a 10-year-old in 5 minutes
 Close this page. Using only what you remember, explain to a friend or a family member (or record yourself):
 1. What problem did people have before Docker?
 2. What's inside a container image?
@@ -810,12 +810,12 @@ Close this page. Using only what you remember, explain to a friend or a family m
 > When you type `docker run`, Docker checks whether it already has the package. If not, it downloads it from an online library, like an app store. Then it asks the computer to make a private room and start the program inside it. One package can make as many rooms as you want, and they all behave exactly the same, on any computer."
 </details>
 
-### 📝 Test yourself
+### Test yourself
 **[Take the D00 quiz →](quiz.md)** 50 questions: 20 conceptual, 10 scenarios, 10 architecture, 5 VM vs container, 5 troubleshooting. Answers included.
 
-### 🧹 Cleanup
+### Cleanup
 ```bash
 docker rm -f web demo demo2 dosa1 dosa2 dosa3 2>/dev/null
 ```
 
-➡️ **Next:** [D01: First Steps & the Image Arcade](../01-first-steps/README.md). Now that you know what's happening under the hood, every command you type from here on will make sense.
+➡️ **Next:** [D01 · First Steps & the Image Arcade](../01-first-steps/README.md). Now that you know what's happening under the hood, every command you type from here on will make sense.

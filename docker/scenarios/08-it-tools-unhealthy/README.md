@@ -8,10 +8,10 @@
 
 All commands below run from this scenario folder (`docker/scenarios/08-it-tools-unhealthy`).
 
-## 📖 The story
+## The story
 It's the night before the campus fest registration opens. Your team's tools page runs in a container, and the monitoring dashboard has just turned red: **unhealthy**. Someone opens the page in a browser. It loads instantly and works. *"The monitor is broken!"* says one friend. *"The app is broken!"* says another. Who is right?
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Docker cannot see inside your app, so it asks. A **health check** is a small command that Docker runs *inside the container* every few seconds. Exit code `0` means "all good"; anything else is a strike. After enough strikes in a row, Docker labels the container `unhealthy`.
 
 Think of the **floor manager** of a hotel who knocks on a guest's door every few minutes: "Everything okay in there?" If nobody answers, the manager writes "guest missing" in the register.
@@ -20,12 +20,12 @@ Think of the **floor manager** of a hotel who knocks on a guest's door every few
 - `unhealthy` is a verdict about **the check**, not proof about **the app**.
 - The check is code too, and code has bugs.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Load balancers** that stop sending traffic to servers that fail their health check (SRE, platform team).
 - **Docker Compose `depends_on: condition: service_healthy`**, where one service waits for another to be healthy before it starts (developer).
 - **Kubernetes liveness and readiness probes**, the same idea at cluster scale. A wrong readiness probe keeps a healthy app from ever getting visitors ([S5.1](../../../kubernetes/scenarios/5-scaling-self-healing-and-releases/1-kanboard-never-ready/README.md)), and an impatient liveness probe restarts a perfectly good app forever ([S5.2](../../../kubernetes/scenarios/5-scaling-self-healing-and-releases/2-showdown-slow-start/README.md)).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 
 You get a folder `break/` with the `Dockerfile` (and the `break.sh` shortcut). Make your own working copy, build it and run it, exactly like the team did. (`rm -rf work` first, so a leftover copy never gets in the way; `./cleanup.sh` first is safe at any time and makes a repeat run start clean.)
@@ -42,7 +42,7 @@ python3 break/run.py
 
 Laptop: http://localhost:8108 shows IT-Tools. Playground: open the port 8108 URL. Docker needs a few failed checks before it gives its verdict, so wait about 10 seconds. (The script waits for you.)
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What does Docker say?**
@@ -107,13 +107,13 @@ exit=0
 ```
 Port 8080 fails (exit 1), port 80 works (exit 0). (The error line may print before or after `exit=1`.)
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The `HEALTHCHECK` in the Dockerfile probes port **8080**, but IT-Tools listens on port **80**. The check fails every time, so Docker reports `unhealthy`. The app was never sick; the check was knocking on the wrong door.
 </details>
 
-## 🔧 Fix it
+## Fix it
 What changed between the two folders: one line in the `Dockerfile`, nothing else.
 ```bash
 diff break/Dockerfile fix/Dockerfile
@@ -142,7 +142,7 @@ Or run the shortcut, which does the same: it makes a fresh `work/` from `fix/`, 
 python3 fix/run.py
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 docker ps --filter name=d08-tools
 ```
@@ -163,17 +163,17 @@ HTTP/1.1 200 OK
 ```
 (`Interval` and `Timeout` are in nanoseconds.) Open http://localhost:8108 again. Playground: the port 8108 URL. Same app as before; only the label changed.
 
-## 🎯 Key takeaways
+## What to remember
 - A health check is a command Docker runs inside the container; `unhealthy` means that command failed, nothing more.
 - `HEALTHCHECK` lives in the Dockerfile, so changing it means rebuilding the image and recreating the container.
 - `docker inspect -f '{{json .State.Health}}' NAME` shows the diary, and the `Output` tells you why it failed.
 - Run the check command by hand with `docker exec` to test the test.
 - Orchestrators act on this label (load balancers, Compose, Kubernetes), so a wrong check can take down a healthy app.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Test your tests. A wrong health check is worse than none.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

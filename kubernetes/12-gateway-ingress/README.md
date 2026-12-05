@@ -1,15 +1,17 @@
-# Lab K12: Gateway API: Canary Releases You Can Watch 🦄
+# Lab K12 · Gateway API: Canary Releases You Can Watch 🦄
 
 > ⏱ 60 min · 🟡 Intermediate → 🔴 Advanced
 
-## 🎯 What you'll learn
+Sending all your users to a new version at once is a gamble. Here you send just 10% of real traffic to v2, watch it on the screen, and turn the dial up only when you're happy. It's the Gateway API, the modern way to get traffic into a cluster.
+
+## What you'll learn
 - Why one HTTP entry point beats one LoadBalancer per Service
 - **Gateway API**: GatewayClass → Gateway → HTTPRoute (the modern standard)
 - **Canary releases**: send 10% of real traffic to a new version, and dial it up
 - Header-based routing so testers always get the new version
 - How classic **Ingress** relates (you'll still meet it everywhere)
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K12](images/lab-concept.svg)
 
@@ -29,7 +31,7 @@
 
 > 📰 **Ingress vs Gateway API.** `Ingress` is the original API and is still everywhere. The popular community **ingress-nginx** controller was **retired in March 2026**. Gateway API is the actively developed successor: role-oriented, portable, with weights and header matching built in. Know both; build new things with Gateway API.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Install a Gateway controller (Envoy Gateway)
 ```bash
@@ -108,11 +110,11 @@ kubectl describe httproute showdown | grep -A 14 'Status:'
 ### Step 9: Ingress, for reference
 Read [`ingress-example.yaml`](ingress-example.yaml): the same host + path → Service idea, but weights and header matches need controller-specific annotations.
 
-## 🏭 In production
+## In production
 - One cloud load balancer → Gateway → hundreds of Services. TLS terminates at the Gateway (HTTPS listener + **cert-manager**).
 - **Argo Rollouts** / **Flagger** automate exactly what you did by hand: shift weights step by step, watch error rates, roll back automatically.
 
-## 🏆 Challenge
+## Challenge
 Send half of the traffic to v2 without adding a single Pod. Which field of which object did you change?
 
 <details><summary>Check your answer</summary>
@@ -120,7 +122,7 @@ Send half of the traffic to v2 without adding a single Pod. Which field of which
 The `weight` values of the two `backendRefs` in the `HTTPRoute` (for example 50 and 50). Routing is configuration, not capacity.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why not give every Service <code>type: LoadBalancer</code>?</summary>
 
 Each one is a separate (paid) cloud load balancer and public IP, with no shared TLS, routing, or observability.
@@ -130,11 +132,11 @@ Each one is a separate (paid) cloud load balancer and public IP, with no shared 
 Weights are precise and independent of replica counts, and rollback is a routing change, not a redeploy.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete -f kubernetes/12-gateway-ingress/routes.yaml -f kubernetes/12-gateway-ingress/gateway.yaml -f kubernetes/12-gateway-ingress/apps.yaml
 # Keep Envoy Gateway installed for the capstone (K18), or remove it:
 # kubectl delete -f https://github.com/envoyproxy/gateway/releases/download/v1.9.3/install.yaml
 ```
 
-➡️ Next: [K13: Autoscaling](../13-autoscaling/README.md)
+➡️ Next: [K13 · Autoscaling](../13-autoscaling/README.md)

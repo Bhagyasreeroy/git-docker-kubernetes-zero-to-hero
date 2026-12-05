@@ -1,13 +1,13 @@
 # G-06: I ran reset --hard and lost three commits
 
-## 📖 The story
+## The story
 An afternoon of Showdown work: a new title, a tea option and version 1.1.0, three commits. Trying to "clean up", you ran `git reset --hard HEAD~3`. All three are gone from `git log`.
 
-## 🔥 Symptoms
+## Symptoms
 - `git log` ends at "Add a Dockerfile for the API".
 - `git status` says `Your branch is up to date with 'origin/main'`.
 
-## 🔍 Investigate
+## Investigate
 ```bash
 cd /tmp/z2h-git-ts/06-reset-hard-lost-work/you
 git log --oneline --decorate
@@ -34,5 +34,5 @@ bash ../check.sh
 `git checkout 'HEAD@{1}'` shows the files again but leaves `main` where it was (detached HEAD).
 </details>
 
-## 🏭 Production lesson
+## Production lesson
 `reset --hard` really destroys **uncommitted** changes. Committed work survives in the reflog: entries expire after 90 days by default, or 30 days for commits no branch holds (`gc.reflogExpire`, `gc.reflogExpireUnreachable`). Commit often: it is your safety net.

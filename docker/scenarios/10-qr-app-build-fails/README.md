@@ -6,10 +6,10 @@
 
 ⬇️ First run downloads about 23 MB (the nginx base image). Do it on good Wi-Fi, before the session. Everything else is already in this folder, and the page makes no network calls at all.
 
-## 📖 The story
+## The story
 Your club has a fest stall, and everybody wants a QR code for their GitHub or LinkedIn page. You wrote a small web page that draws one as you type, and packed it into a Docker image. It built fine last week. This morning a teammate "cleaned up" a file called `.dockerignore`, and now the build stops with: *"/qrcode.min.js": not found*. You open the folder. The file is sitting right there.
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 When you run `docker build .`, Docker does **not** look at your folder directly. First your computer packs up the folder (the **build context**) and sends it to the builder. Only then do the `COPY` lines run, and they can only see what is in that package.
 
 A file called **`.dockerignore`** is the filter between the two: anything it lists is left out of the package. It's useful (keep `node_modules/` and secrets out, keep builds fast), but a pattern that is too greedy removes files you need.
@@ -21,18 +21,18 @@ your folder ──▶ .dockerignore filter ──▶ build context (the box) ─
    (all files)     "*.js"  removes JS         qrcode.min.js is missing ✖
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **CI pipelines that suddenly fail** after someone tidies `.dockerignore`, while "it still builds on my laptop" because of a cache (developer, platform team).
 - **Huge build contexts**: a forgotten `node_modules/` or `.git` folder gets sent every build and makes it slow (everyone).
 - **Secrets**: `.dockerignore` is also how `.env` files are kept out of images (security team, developer).
 
-## 💥 Break it
+## Break it
 ```bash
 python3 break/run.py
 ```
 The room should see a wall of red text: `docker build` stops with an error, and then `docker run` complains that the image `d10-qr:1.0` can't be found. Nothing is running at http://localhost:8110 (playground: the port 8110 URL) because the app was never built.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Read the error.** Scroll up in what `break.sh` printed. The important lines (shortened):
@@ -100,13 +100,13 @@ IMAGE   ID             DISK USAGE   CONTENT SIZE   EXTRA
 ```
 Just the header: no image was built.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 `.dockerignore` contains `*.js` ("someone excluded test files"). That also matches `qrcode.min.js`, so the file never goes into the **build context**. `COPY qrcode.min.js` then looks for it in the context, doesn't find it, and the build fails. The file exists on your disk, but not in what Docker was sent.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 python3 fix/run.py
 ```
@@ -129,7 +129,7 @@ docker build -t d10-qr:1.0 fix
 docker run -d --name d10-qr -p 8110:80 d10-qr:1.0
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 docker images d10-qr
 ```
@@ -169,16 +169,16 @@ src="qrcode.min.js"
 
 **Now the fun part.** Open http://localhost:8110 (playground: the port 8110 URL). Replace the text with **your own GitHub or LinkedIn URL**; the QR code redraws as you type. Hold up your phone, **scan the QR code from the screen**, and see your profile open. 📱
 
-## 🎯 Key takeaways
+## What to remember
 - `docker build` sends a **build context** to the builder. `COPY` can only use files inside it.
 - **`.dockerignore` filters the context first.** A greedy pattern like `*.js` silently removes real files.
 - "Not found" for a file you can see usually means "not in the context": check `.dockerignore` (use `ls -a`, it's hidden).
 - A good `.dockerignore` keeps `node_modules/`, `.git` and secrets out, making builds faster and safer. Be specific.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > What Docker sees is not what you see. Check the context.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

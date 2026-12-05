@@ -1,15 +1,17 @@
-# Lab D05: Production-Grade Dockerfiles
+# Lab D05 · Production-Grade Dockerfiles
 
 > ⏱ 60 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+A Dockerfile that works and a Dockerfile you'd let into production are very different things. In this lab you start from a bad one, full of mistakes that are very common in real repositories, and fix them one by one until a 1.3 GB image becomes about 13 MB.
+
+## What you'll learn
 - Spot the classic Dockerfile anti-patterns
 - **Layer caching**: order instructions to build in seconds, not minutes
 - **Multi-stage builds**: ship a ~13MB image instead of ~1.3GB
 - **PID 1 & signals**: why some containers take 10 seconds to stop
 - Non-root users, `.dockerignore`, and scanning images for vulnerabilities
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Part A: Find the problems 🔍
 Open [`bad/Dockerfile`](bad/Dockerfile):
@@ -120,7 +122,7 @@ trivy image --severity HIGH,CRITICAL z2h/go:multi
 ```
 Compare the counts. The big `python:latest` image usually has dozens to hundreds of known CVEs; distroless usually has close to zero.
 
-## ✅ Production Dockerfile checklist
+## Production Dockerfile checklist
 - [ ] Base image pinned to a version (or digest), as small as practical (`-alpine`, `-slim`, distroless)
 - [ ] Multi-stage build for compiled languages
 - [ ] Dependency manifests copied before source code (cache-friendly)
@@ -132,12 +134,12 @@ Compare the counts. The big `python:latest` image usually has dozens to hundreds
 - [ ] `HEALTHCHECK` (Docker) or probes (Kubernetes)
 - [ ] Image scanned in CI; build fails on critical CVEs
 
-## 🏆 Challenge
+## Challenge
 Rewrite `bad/Dockerfile` so it passes every item on the checklist. Prove it by measuring `time docker stop` and the image size before and after.
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f bad good go 2>/dev/null; docker rmi z2h/bad z2h/go:single z2h/go:multi 2>/dev/null
 ```
 
-➡️ Next: [D06: Volumes & Persistent Data](../06-volumes/README.md)
+➡️ Next: [D06 · Volumes & Persistent Data](../06-volumes/README.md)

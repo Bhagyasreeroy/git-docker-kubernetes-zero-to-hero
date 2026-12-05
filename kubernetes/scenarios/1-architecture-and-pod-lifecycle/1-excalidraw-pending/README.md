@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl and cluster versions (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
-It's the week before the the college hackathon, and Lakshmi is setting up a shared whiteboard (Excalidraw) for all the teams. To be "safe", she copy-pastes the resource block from the big backend service her seniors wrote, the one that asks for 64 GiB of memory. She applies it, `kubectl` says `created`, and then... nothing. No error, no crash, no running whiteboard. The Pod just sits there, waiting.
+## The story
+It's the week before the college hackathon, and Lakshmi is setting up a shared whiteboard (Excalidraw) for all the teams. To be "safe", she copy-pastes the resource block from the big backend service her seniors wrote, the one that asks for 64 GiB of memory. She applies it, `kubectl` says `created`, and then... nothing. No error, no crash, no running whiteboard. The Pod just sits there, waiting.
 
 ![Diagram: the setup for S1.1, who talks to whom and what your mission is](../../images/k01-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Before Kubernetes starts a Pod, a component called the **scheduler** must pick a **node** (a machine) for it. To choose, it reads the Pod's **requests**: the amount of memory and CPU the Pod is *reserving*.
 
 - A **request** is a reservation, like booking a table at a restaurant: "table for 64 GiB, please". The scheduler only places a Pod on a node that still has that much *unreserved*.
@@ -28,12 +28,12 @@ Before Kubernetes starts a Pod, a component called the **scheduler** must pick a
                          result: Pending
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Copy-pasted requests from a big service** into a small one (every developer, every platform team).
 - **Pending Pods on launch day:** traffic spikes, the Deployment scales up, and the cluster has no room left (SRE).
 - **Cluster autoscaler** adds machines *because* of Pending Pods, but never for a request bigger than any machine it can create (platform team).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -48,7 +48,7 @@ kubectl logs -f visitor -n k-01-pending
 ```
 You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -65,9 +65,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc draw -n k-01-pending -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc draw -n k-01-pending`).
-- **Shortcut:** `python3 z2h.py open S1.1` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S1.1` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The Deployment asks for one replica. Before you look:
 1. What will `STATUS` say, and will `RESTARTS` ever go up?
 2. Will waiting longer help?
@@ -78,7 +78,7 @@ The Deployment asks for one replica. Before you look:
 2. No. Time does not make a node bigger.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What state is the Pod in?**
@@ -137,7 +137,7 @@ z2h-test-worker2         4     8125288Ki
 ```
 (Your node names and sizes will differ.) About 8 million Ki is roughly 8 GiB per node. The Pod wants 64 GiB. Unless your node really has 64 GiB free, none is even close.
 
-## 🪤 The tempting wrong fix: scale it up
+## The tempting wrong fix: scale it up
 "One Pod is not enough. Let's add more."
 ```bash
 kubectl scale deployment draw -n k-01-pending --replicas=3
@@ -145,7 +145,7 @@ kubectl get pods -n k-01-pending
 ```
 Three Pods, all `Pending`. Each one asks for the same enormous amount of memory, so each is refused for the same reason. More Pods do not make a bigger node: you just get three of the same problem. (Put it back with `--replicas=1` when you have seen enough.)
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Deployment's `resources.requests.memory` is `64Gi`, far more than any node has. The scheduler can't find a node that fits, so the Pod stays `Pending` and the Events say `Insufficient memory`. Nothing is wrong with the image, the app, or the cluster: it is one number in the YAML.
@@ -153,7 +153,7 @@ The Deployment's `resources.requests.memory` is `64Gi`, far more than any node h
 ![Diagram: the scheduler filters out every node, so the Pod stays Pending](../../images/pending-scheduler-filters.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-01-pending
@@ -183,7 +183,7 @@ kubectl apply -f app.yaml
 ```
 Kubernetes starts a new Pod with the new numbers and removes the stuck one.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -221,29 +221,29 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 ```
 Or open http://localhost:8888 in your browser and draw something. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch Pending Pods and what they ask for as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 kube_pod_status_phase{namespace="k-01-pending",phase="Pending"} == 1
 ```
 The Pod shows up as Pending. Now compare what it asks for with what a node has: `kube_pod_container_resource_requests{namespace="k-01-pending",resource="memory"}` is 64 Gi (the typo), far above any node. Grafana: **Kubernetes / Compute Resources / Namespace (Pods)** shows the request line with no usage under it.
 
-## 🎯 Key takeaways
+## What to remember
 - **Requests are reservations** the scheduler must fit on a single node; **limits are caps** enforced while the Pod runs.
 - **Pending = the scheduler said no.** No restarts, no logs: the story is in `kubectl describe pod` → Events.
 - Size requests from real measurements (`kubectl top pods`), not from another service's YAML.
 - A request can be bigger than every node in the cluster. Then no amount of waiting helps.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Pending is the scheduler saying no. Read the Events. It always says why.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. Which words in `describe pod` tell you why a Pod is `Pending`?
 2. Is a memory *request* a cap, or a reservation?
 3. Why does `RESTARTS` stay at 0?

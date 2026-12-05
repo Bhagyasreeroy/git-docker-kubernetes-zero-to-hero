@@ -1,9 +1,9 @@
-# 🏁 Infra Factory: learn Terraform by building the IPL Match Day environments yourself
+# Infra Factory: learn Terraform by building the IPL Match Day environments yourself
 
 > ⏱ about 3 hours (each stage stands alone: stop and resume any time) · 🟡→🔴 · Needs: any cluster from the Kubernetes labs and `kubectl`. Stages 7 and 8 also need `helm` and Docker.
 > **You write the Terraform. You type the real `terraform` commands.** No wrapper script does it for you. By the end you will have built, changed, broken, repaired, refactored, adopted and destroyed real infrastructure, from files **you** wrote.
 
-## 🎯 What you will be able to do, and say in an interview
+## What you will be able to do, and say in an interview
 | Stage | You will… | So you can say |
 |---|---|---|
 | 1 | write your first resource and run `init → fmt → validate → plan → apply` | "I know the core Terraform loop and what each command is for." |
@@ -17,7 +17,7 @@
 | 9 | see a **pipeline** run the same commands with a human approval | "I know how infrastructure changes are reviewed and approved." |
 | 10 | `terraform destroy` and prove it is gone | "I can tear down cleanly and verify it." |
 
-## 🧠 The story, in one cricket league
+## The story, in one cricket league
 You run the servers for one **IPL Match Day** app. It works. Now you want **three** copies: a practice one (dev), a rehearsal one (staging), the real one (prod).
 
 - **ClickOps** = you walk to each stadium and tell the groundsmen what to build. Each ground comes out a little different, and nobody remembers who told whom what.
@@ -28,7 +28,7 @@ You run the servers for one **IPL Match Day** app. It works. Now you want **thre
 
 Your job here: **be that platform engineer.** Everything you build lives in your Kubernetes cluster, so it costs nothing and you can see every result with `kubectl`.
 
-## 🧭 Before you begin (30 seconds)
+## Before you begin (30 seconds)
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git     # skip if you already have it. Do NOT use --depth
 cd git-docker-kubernetes-zero-to-hero
@@ -910,7 +910,7 @@ ipl-dev       match-day-...-xxxxx          1/1     Running
 ipl-staging   match-day-...-xxxxx          1/1     Running      (2 Pods)
 ipl-prod      match-day-...-xxxxx          1/1     Running      (3 Pods)
 ```
-**Open it:** `kubectl -n ipl-dev port-forward svc/match-day 8083:80`, then http://localhost:8083 (Killercoda or iximuz: add `--address 0.0.0.0` and open port 8083 in the lab's port panel). You see a live **RCB vs CSK** match from the Chinnaswamy: RCB batting with Kohli and the middle order, CSK bowling with Dhoni behind the stumps. There is a scoreboard, ball-by-ball commentary, a field animation, a runs-per-over chart, a fall-of-wickets list (look for the **Dhoni stumping**), and buttons to **predict the next ball** for points and a streak. At the bottom: the version and the Pod that served you.
+**Open it:** `kubectl -n ipl-dev port-forward svc/match-day 8083:80`, then http://localhost:8083 (Killercoda or iximiuz: add `--address 0.0.0.0` and open port 8083 in the lab's port panel). You see a live **RCB vs CSK** match from the Chinnaswamy: RCB batting with Kohli and the middle order, CSK bowling with Dhoni behind the stumps. There is a scoreboard, ball-by-ball commentary, a field animation, a runs-per-over chart, a fall-of-wickets list (look for the **Dhoni stumping**), and buttons to **predict the next ball** for points and a streak. At the bottom: the version and the Pod that served you.
 
 🔍 **Understand: change the app by changing a number.**
 1. In `terraform.tfvars` change dev's `replicas = 1` to `replicas = 2`, then:
@@ -1062,7 +1062,7 @@ cd ~/git-docker-kubernetes-zero-to-hero
 ```
 
 ---
-## 🏅 What you can now do
+## What you can now do
 - [ ] Write Terraform from an empty folder: provider, resources, variables, outputs.
 - [ ] Explain `init`, `fmt`, `validate`, `plan`, `apply`, `destroy`, and what each one changes.
 - [ ] Read a plan and spot a **forces replacement** before it hurts.
@@ -1079,7 +1079,7 @@ cd ~/git-docker-kubernetes-zero-to-hero
 
 ➡️ **Next:** [Production Ready](../production-ready/README.md) takes environments like these and makes them survive a rush, a disaster and an audit.
 
-## 🧯 When something is not right
+## When something is not right
 | You see | What it means |
 |---|---|
 | `terraform: command not found` | `./cloud-native-ops/projects/infra-factory/scripts/up.sh --basic`, then `export PATH="$HOME/.local/bin:$PATH"` |
@@ -1091,13 +1091,13 @@ cd ~/git-docker-kubernetes-zero-to-hero
 | Stage 7 `ImagePullBackOff` | the app image is missing: `./cloud-native-ops/scripts/ensure-match-image.sh` |
 | You want to start a stage over | copy its finished files: `cp -r cloud-native-ops/projects/infra-factory/solutions/stage-N/. ~/ipl-infra/` |
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cloud-native-ops/projects/infra-factory/scripts/cleanup.sh -y      # destroys what your Terraform built, then removes the state store
 ```
 It destroys through **your own** `~/ipl-infra` first (so the state agrees), sweeps anything left, and checks that the namespaces are really gone. Your `.tf` files stay in `~/ipl-infra`: they are yours.
 
-## 📁 What is where
+## What is where
 ```
 infra-factory/
 ├── README.md              this journey

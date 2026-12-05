@@ -1,17 +1,19 @@
-# Lab D11: Resource Limits & Container Security
+# Lab D11 · Resource Limits & Container Security
 
 > ⏱ 45 min · 🟡 Intermediate → 🔴 Advanced
 
-## 🎯 What you'll learn
+The last Docker lab is the one that keeps you out of trouble. One container with no memory limit can take down everything else on the machine, and one running as root is an open door. You'll break both on purpose, then build a `docker run` you can reuse for the rest of your career.
+
+## What you'll learn
 - Limit memory and CPU, and see what an **OOM kill** looks like
 - Why containers should not run as root, and how to prove one isn't
 - Drop Linux capabilities, read-only filesystems, `no-new-privileges`
 - A hardened `docker run` you can reuse
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 Containers are **processes** on a shared kernel, isolated with Linux **namespaces** (what you can see) and **cgroups** (how much you can use). Without limits, one container can use all of the host's memory and take down its neighbours. Without hardening, a compromised container has a much easier path to the host.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Part A: Memory limits and OOMKilled 💥
 ```bash
@@ -96,11 +98,11 @@ Each flag maps directly to a Kubernetes `securityContext` / `resources` field (L
 | `--network host` | no network isolation |
 | `--pid host` | can see and signal every host process |
 
-## 🏭 In production
+## In production
 - Always set memory limits. A memory leak should kill **one container**, not the host.
 - Platform teams enforce these settings with policy (Kubernetes Pod Security Standards, Kyverno, OPA Gatekeeper) so individual developers don't have to remember them.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A container exits with code 137. Name two possible causes and how to tell them apart.</summary>
 
 OOM kill, or someone or something sent SIGKILL (`docker kill`, or `docker stop` after its timeout). Check `docker inspect --format '{{.State.OOMKilled}}'`.
@@ -110,7 +112,7 @@ OOM kill, or someone or something sent SIGKILL (`docker kill`, or `docker stop` 
 CPU is compressible: the process is throttled and gets slower. Memory is not: the process is killed.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f hog burner hardened 2>/dev/null
 ```

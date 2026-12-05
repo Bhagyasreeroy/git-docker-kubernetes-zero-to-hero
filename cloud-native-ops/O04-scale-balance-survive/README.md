@@ -3,6 +3,8 @@
 > ⏱ 60 min · 🟡→🔴 · Needs: [Production Ready](../projects/production-ready/README.md) started (`./cloud-native-ops/projects/production-ready/scripts/up.sh`)
 > **Topics:** auto-scaling and load balancing · reliability engineering principles · deployment automation across environments.
 
+It's the last over of the match and everyone opens the app at once. This lab is about staying up through that: adding capacity on its own, spreading the load, and surviving a Pod that dies right in the middle of the rush.
+
 ## 1. The three promises of a reliable service
 1. **It keeps working when a part fails** (redundancy + self-healing).
 2. **It keeps working when demand grows** (scaling + load balancing).
@@ -51,6 +53,6 @@ Read the ✔/✖ lines. Then break the *premise*: scale `iac-dev` (one Pod) and 
 ## 6. One blueprint across environments (deployment automation)
 dev, staging and prod differ **only in numbers** ([`envs/`](../projects/infra-factory/infra-repo/terraform/envs/)). Promote a version by running the same job per environment: dev → staging → prod, with approval before prod. Two rules: **the same artifact moves forward** (the image tag; never rebuild per environment), and **config is the only thing that changes**.
 
-## ✅ You can now
+## You can now
 Show load being shared · explain what makes an autoscaler honest · name the four ideas that make a Pod's death a non-event · state the reliability principles in your own words.
 **Next:** [O05 backup, security, cost](../O05-backup-security-cost/README.md).

@@ -6,12 +6,12 @@
 
 ![Diagram: Canteen Rush](images/project.svg)
 
-## 🍵 The story
+## The story
 College fest day. The canteen has one rule: *nobody leaves hungry, nobody waits long*. You have written a tiny ordering app. On your laptop it works. Now 3,000 hungry people arrive. Your job is to make it survive the lunch rush, ship the new menu *while people are ordering*, and survive the one bad release that every team eventually ships.
 
 This is the same problem a real company has, at a size you can run on a laptop.
 
-## 🎯 What this project covers (the syllabus, in one place)
+## What this project covers (the syllabus, in one place)
 | Syllabus topic | Where you use it |
 |---|---|
 | Container runtime and images | Phase 1 (build, run, inspect), Phase 2 (the cluster pulls the same image) |
@@ -26,7 +26,7 @@ This is the same problem a real company has, at a size you can run on a laptop.
 | Rolling updates and deployment strategies | Phase 7 |
 | Troubleshooting | Phase 8 |
 
-## 🧰 Before you start
+## Before you start
 - A working cluster and `kubectl` ([setup](../../README.md)), metrics-server installed (`./scripts/install-metrics-server.sh`).
 - Docker, to build the image.
 - Optional but nice: `kubens` ([install](../../README.md)).
@@ -297,7 +297,7 @@ A project nobody can see is a project that never happened.
 7. When would you choose `Recreate`?
 8. What does the ResourceQuota protect against?
 
-## 🧑‍🍳 Make it yours: your own app
+## Make it yours: your own app
 Do the phases again with **your own idea** (a hostel mess token system, a library seat tracker, a gym slot booker, an exam-hall finder). Your app can be in any language, as long as it keeps this contract:
 
 | The contract | Why |
@@ -324,7 +324,7 @@ Swap these in the manifests: the image name, the port, the env, the probe paths.
 | README lets a stranger run it | | | |
 | "What broke" section is honest | | | |
 
-## 🧯 If something goes wrong
+## If something goes wrong
 | Symptom | Fix |
 |---|---|
 | `ErrImagePull` or `ImagePullBackOff` on `vellankikoti/canteen-rush:1.0.0` | the node cannot reach Docker Hub, or the name or tag has a typo: `kubectl describe pod` shows the exact pull error (`9.9.9` fails on purpose in Phase 7) |
@@ -334,7 +334,7 @@ Swap these in the manifests: the image name, the port, the env, the probe paths.
 | `port-forward` says the port is busy | use another local port: `8082:80` |
 | Killercoda's port link shows **502 Bad Gateway** | the forward is listening on `127.0.0.1` only: rerun it with `--address 0.0.0.0` (`kubectl port-forward --address 0.0.0.0 -n canteen svc/canteen 8080:80`) |
 
-## 🧹 Clean up
+## Clean up
 ```bash
 kubectl delete namespace canteen
 ```

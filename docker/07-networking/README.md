@@ -1,14 +1,16 @@
-# Lab D07: Container Networking: Wiring Up Three Tiers
+# Lab D07 · Container Networking: Wiring Up Three Tiers
 
 > ⏱ 45 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+A huge share of "my app can't connect to the database" problems come down to one of two things in this lab: the default network has no DNS, or someone used `localhost` inside a container. By the end you'll have the whole Showdown wired up by hand, browser to Redis.
+
+## What you'll learn
 - How containers talk to **each other**, not just to your laptop
 - Default bridge vs **user-defined networks**, and why only the latter has DNS
 - Build the full Showdown by hand: **browser → frontend (nginx) → app → Redis**
 - The `localhost` trap, and how to debug connectivity from inside
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 ```
  user-defined network "showdown"          Docker DNS: "api" → 172.20.0.3, "redis" → 172.20.0.2
  ┌──────────────────────────────────────────────────────────────────┐
@@ -21,7 +23,7 @@
 - On the **default `bridge`** network there is no name resolution; IPs only.
 - **Inside a container, `localhost` means that container itself.** Never use it to reach another container.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Look around
 ```bash
@@ -97,12 +99,12 @@ docker network create other
 docker run --rm --network other busybox wget -qO- -T 2 http://api:8080/healthz || echo "isolated ✅"
 ```
 
-## 🏭 In production
+## In production
 - One network per application stack; publish only the entry point, never the database.
 - Use **names** (`REDIS_HOST=redis`), never IPs. Kubernetes gives you the same pattern with Services and DNS (Lab K05).
 - Debug connectivity layer by layer: **DNS → route → port → app/credentials**.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why does <code>REDIS_HOST=localhost</code> fail inside a container?</summary>
 
 `localhost` is the container's own loopback interface. Redis lives in another container: use its name.
@@ -112,9 +114,9 @@ docker run --rm --network other busybox wget -qO- -T 2 http://api:8080/healthz |
 Three IP addresses. Docker DNS does simple round-robin load balancing across them.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f redis api api2 api3 frontend 2>/dev/null; docker network rm showdown other 2>/dev/null
 ```
 
-➡️ Next: [D08: Docker Compose](../08-compose/README.md)
+➡️ Next: [D08 · Docker Compose](../08-compose/README.md)

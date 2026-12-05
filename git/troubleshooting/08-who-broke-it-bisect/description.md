@@ -1,13 +1,13 @@
 # G-08: Who broke the health check? (bisect)
 
-## 📖 The story
+## The story
 Release smoke test: the Showdown API container never turns healthy. The Dockerfile's health check asks for `/healthz`. The last good release is tag `v1.0`, and there are 10 commits since, by Lakshmi, Ravi and you. Find the commit that broke it, then undo it the team-safe way.
 
-## 🔥 Symptoms
+## Symptoms
 - `grep -n 'path == "/health' api/app.py` shows `elif path == "/health":`
 - `git log --oneline v1.0..main` lists 10 commits.
 
-## 🔍 Investigate
+## Investigate
 ```bash
 cd /tmp/z2h-git-ts/08-who-broke-it-bisect/you
 git log --oneline v1.0..main
@@ -36,5 +36,5 @@ bash ../check.sh
 Reverting the newest commit (`git revert HEAD`) because "it is usually the culprit" changes the wrong thing.
 </details>
 
-## 🏭 Production lesson
+## Production lesson
 Bisect halves the suspects at each test: 10 commits took 3 tests here. Pair it with an automated check so the bug cannot come back.

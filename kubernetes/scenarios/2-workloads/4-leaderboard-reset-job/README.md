@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). For example, older kubectl versions have no `STATUS` column for Jobs. The ideas never change.
 
-## 📖 The story
-It's the night before the the college hackathon final. Lakshmi's team leaderboard still shows last week's practice scores, so Ravi wrote a small script to wipe them and start the final from zero. He runs it as a Kubernetes Job, goes for chai, and comes back to a board that has not changed. The Job is not running. It is not finished either. Kubernetes tried it three times and then stopped, politely and without any fuss.
+## The story
+It's the night before the college hackathon final. Lakshmi's team leaderboard still shows last week's practice scores, so Ravi wrote a small script to wipe them and start the final from zero. He runs it as a Kubernetes Job, goes for chai, and comes back to a board that has not changed. The Job is not running. It is not finished either. Kubernetes tried it three times and then stopped, politely and without any fuss.
 
 ![Diagram: the setup for S2.4, who talks to whom and what your mission is](../../images/k28-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S2.4](../../images/k28-job-wrong-hostname.svg)
 
@@ -33,18 +33,18 @@ A **Deployment** keeps something running forever. A **Job** is for work that sho
                                                                          └─ the three Pods stay, with their logs
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A bank's nightly batch job.** The statement run fails at 2 a.m., the Job gives up, and the first sign is a missing report in the morning (SRE, on-call).
 - **A database migration Job before a release.** It runs once per deploy. If it fails, the release must stop (developer, platform team).
 - **A CronJob that "stopped working".** Every night it creates a Job; one bad setting makes every Job fail the same way (SRE).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
 What the room should see: the script puts five players on a Redis leaderboard, runs the reset Job, waits about half a minute while it retries, and finishes saying the scores were meant to be reset and the Job has stopped trying. There is no web page here, only a Job, Pods and logs.
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The Job's Redis host name is mistyped. Before you look:
 1. How many Pods will the Job create before giving up?
 2. Will retrying help?
@@ -55,7 +55,7 @@ The Job's Redis host name is mistyped. Before you look:
 2. No: retrying the same wrong name cannot work.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What happened to the Job?** Always start by looking at the Job and its Pods together.
@@ -161,17 +161,17 @@ Arjun
 ```
 The old scores are all still there. The reset never reached Redis.
 
-## 🪤 The tempting wrong fix: raise the retry limit
+## The tempting wrong fix: raise the retry limit
 "Give it more tries."
 With a higher `backoffLimit` you would simply get more failures instead of three: ten Pods trying the same name that does not exist, instead of three. (Text only.) Retries help when something is *temporarily* wrong. A typo is permanent.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Job's `REDIS_HOST` was set to `leaderbord`. The only Service in the namespace is called `redis`, and nothing is called `leaderbord`, so that name doesn't exist in DNS. The script can't even open a connection. Every retry hits the same wall, because retrying the same wrong name can't help. After the third Pod failed, the Job reached its `backoffLimit` of 2 and became `Failed`. Redis and the cluster were fine the whole time.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
@@ -210,7 +210,7 @@ kubectl wait --for=condition=complete job/leaderboard-reset -n k-28-job --timeou
 ```
 Kubernetes answers with "deleted", then "created", then "condition met" (the exact wording of the first line depends on your kubectl version).
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -250,7 +250,7 @@ Arjun
 ```
 (Ties are sorted by name, reversed.) This scenario has no web page, so there is no port-forward to open.
 
-## 🎯 Key takeaways
+## What to remember
 - **A Job runs to completion.** It retries failed Pods with growing waits, up to `backoffLimit`, then stops with `Failed` / `BackoffLimitExceeded`.
 - **Failed Pods are kept** (with `restartPolicy: Never`), so `kubectl logs job/<name>` and `kubectl get pods -l job-name=<name>` still show what happened.
 - **A Job's Pod template is immutable.** To change what a Job runs, delete it and create it again.
@@ -258,15 +258,15 @@ Arjun
 - Debug path: `get job,pods` → `logs job/…` → `describe job` → read the settings the Job was given → `get svc`.
 - Need it on a schedule? A **CronJob** creates a new Job at each tick and can keep a few old ones for you to inspect.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Jobs retry, then stop. Read the failed Pods: they keep the evidence.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What does `backoffLimit` control?
 2. Why do failed Job Pods stick around?
 3. Why do you delete and recreate a Job to change its environment?

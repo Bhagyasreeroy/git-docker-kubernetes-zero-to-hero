@@ -134,4 +134,4 @@ Open the file, choose the correct text between the markers, delete the markers, 
 Commit your changes first, or set them aside with `git stash`, run `git pull`, then `git stash pop` to bring them back.
 </details>
 
-⬅️ [Back to G00](README.md) · ➡️ [G01: Your First Repository](../01-first-repo/README.md)
+⬅️ [Back to G00](README.md) · ➡️ [G01 · Your First Repository](../01-first-repo/README.md)

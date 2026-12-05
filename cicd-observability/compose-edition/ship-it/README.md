@@ -1,12 +1,14 @@
-# 🏁 Ship It: a CI/CD Factory
+# Ship It: a CI/CD Factory
 
 > **The goal:** *Create CI/CD pipelines using Jenkins and GitHub Actions or GitLab CI with automated build and deployment stages.*
+>
+> In plain words: you push a commit, and without anyone clicking anything it gets tested, built, checked and released, and if the release is bad it gets rolled back.
 >
 > ⏱ 2–3 hours · 🟡→🔴 · Needs: Docker + Compose, ~2 GB free memory, ports 8080 / 5001 / 8081 / 8090 free. Best after labs [C01](../../C01-git-based-ci/README.md) to [C05](../../C05-images-and-deployment/README.md): each phase says which lab explains it.
 >
 > **After every phase run `./scripts/verify.sh N`**: it prints ✔ or ✖ with a hint. Nobody has to guess whether it worked.
 
-## 🎯 The mission
+## The mission
 A tea stall's app, the **Chai Stall**, is deployed by an engineer typing commands. It broke production twice last month. **Your job: build the factory that ships it**, so that a commit is automatically tested, scanned, built, published, deployed to staging, approved by a human, and released to production with a strategy that can **roll itself back**. And prove each gate really stops a bad change.
 
 ```mermaid
@@ -25,7 +27,7 @@ flowchart LR
 
 By the end you will have: **Jenkins from code** (Configuration as Code + Job DSL), a **pipeline in a `Jenkinsfile`** with parameters, parallel checks, approval and a post-deploy gate, an **image registry**, **four deployment strategies**, three **security gates**, and the **same pipeline running on GitHub Actions** as well.
 
-## 📋 The phases
+## The phases
 
 | # | Phase | You prove | Time | Lab |
 |---|---|---|---|---|
@@ -42,7 +44,7 @@ By the end you will have: **Jenkins from code** (Configuration as Code + Job DSL
 
 ---
 
-## 📌 Read this once: how Jenkins sees your code (it removes 90% of the confusion)
+## Read this once: how Jenkins sees your code (it removes 90% of the confusion)
 
 ```mermaid
 flowchart LR
@@ -275,7 +277,7 @@ git switch main && git branch -D practice     # optional: discard your practice 
 
 ---
 
-## ✅ Definition of done (self-assessment)
+## Definition of done (self-assessment)
 Tick them honestly. Each one is something you **did**, not read:
 - [ ] Jenkins runs from code; I destroyed nothing by hand-configuring it
 - [ ] `ci-cd` goes green end to end, and I can explain every stage
@@ -286,7 +288,7 @@ Tick them honestly. Each one is something you **did**, not read:
 - [ ] The same code ran through a Git-hosted CI (GitHub Actions or GitLab CI)
 - [ ] `./scripts/verify.sh` prints all ✔
 
-## 🧯 Troubleshooting
+## Troubleshooting
 | Symptom | Cause and fix |
 |---|---|
 | `verify.sh 1` ✖ for Jenkins | still starting: `docker compose logs jenkins \| tail`; wait for "fully up and running" |
@@ -304,7 +306,7 @@ Tick them honestly. Each one is something you **did**, not read:
 | Everything is slow / containers killed | Docker has too little memory: give it 4 GB+ (Docker Desktop → Settings → Resources) |
 | Start over | `./deploy/deploy.sh clean; docker compose down -v; docker compose up -d --build` (then `./scripts/use-branch.sh` if you are not on the branch in `.env`) |
 
-## 💼 For your CV / portfolio
+## For your CV / portfolio
 > *Built a CI/CD platform with Jenkins (Configuration as Code, Job DSL, declarative pipelines) and GitHub Actions: automated test, secret and vulnerability scanning, image build and registry publishing; blue/green, rolling and canary deployments with automated canary analysis and rollback; policy-as-code image gates.*
 
 Put the repo link, a screenshot of the Stage View with a red canary rollback, and the architecture diagram above in your README.

@@ -1,12 +1,12 @@
 # G-09: The release tag on the wrong commit (exercise)
 
-## 📖 The story
+## The story
 Release time for the Showdown. Lakshmi merged Ravi's frontend into `main` and pushed it at 10:00. At 10:30 you tag `v1.0` on your `main` and push the tag. You had not fetched since yesterday. Ravi has already fetched your tag. The release pipeline builds `v1.0`: it has no frontend.
 
-## 🔥 Symptoms
+## Symptoms
 - `git ls-tree -r --name-only v1.0` lists only `api/` files.
 
-## 🔍 Investigate
+## Investigate
 ```bash
 cd /tmp/z2h-git-ts/09-release-tag-on-the-wrong-commit/you
 git show --no-patch v1.0
@@ -36,5 +36,5 @@ bash ../check.sh
 Moving the tag (`git tag -f`, then `git push --force origin v1.0`) changes it on `origin`, but Ravi keeps the old one: a plain `git fetch` leaves it, and `git fetch --tags` refuses with `would clobber existing tag`. Two releases now share one name.
 </details>
 
-## 🏭 Production lesson
+## Production lesson
 A pushed release tag is a promise. Never move it; publish a new version. Fetch before you tag.

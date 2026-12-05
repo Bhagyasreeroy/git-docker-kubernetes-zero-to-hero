@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
-It's the night before the the college fest and Ravi deploys the "Cats vs Dogs" poll. The app warms up for about 20 seconds when it starts (it "loads its data"). Priya, being careful, adds a **liveness probe** so Kubernetes will restart the app if it ever hangs. Nice idea. But now the poll never opens: the Pod restarts again and again, and nothing in the logs says "error". The app isn't broken. It is being killed for being slow to wake up.
+## The story
+It's the night before the college fest and Ravi deploys the "Cats vs Dogs" poll. The app warms up for about 20 seconds when it starts (it "loads its data"). Priya, being careful, adds a **liveness probe** so Kubernetes will restart the app if it ever hangs. Nice idea. But now the poll never opens: the Pod restarts again and again, and nothing in the logs says "error". The app isn't broken. It is being killed for being slow to wake up.
 
 ![Diagram: the setup for S5.2, who talks to whom and what your mission is](../../images/k07-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S5.2](../../images/k07-slow-start-liveness.svg)
 
@@ -31,12 +31,12 @@ Think of a guard at a hotel desk. The liveness probe is a guard who knocks on yo
    liveness knocks at 5 s ... no answer ... KILL ──▶ start again ──▶ knocks at 5 s ... KILL ...
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Java / Spring Boot services** that need 30 to 90 seconds to warm up, especially when the node is busy (developer, SRE).
 - **Apps that load a big model or cache at boot**, such as an AI service reading a model file into memory (ML engineer, platform team).
 - **Database migrations at start-up:** the app runs schema changes before it listens (developer, SRE).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -51,7 +51,7 @@ kubectl logs -f visitor -n k-07-slow-start
 ```
 You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -68,9 +68,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc showdown -n k-07-slow-start -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc showdown -n k-07-slow-start`).
-- **Shortcut:** `python3 z2h.py open S5.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S5.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first: do the maths
+## Predict first: do the maths
 The app needs about 20 seconds to wake up. The liveness probe starts checking after `initialDelaySeconds: 5`, and gives up after `failureThreshold: 1` miss.
 1. Roughly when will the first restart happen?
 2. Will the app ever become ready?
@@ -81,7 +81,7 @@ The app needs about 20 seconds to wake up. The liveness probe starts checking af
 2. Never. The app needs 20 s and is killed at 5 s, every time.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What is the Pod doing?** Watch it for a minute: this is the symptom.
@@ -145,7 +145,7 @@ kubectl get deploy showdown -n k-07-slow-start -o yaml | grep -A8 '^ *livenessPr
 ```
 The kubelet starts knocking after 5 seconds, gives up after 1 failure, and the app needs 20 seconds. 5 < 20: it can never win.
 
-## 🪤 The tempting wrong fix: delete the Pod
+## The tempting wrong fix: delete the Pod
 "Give it a fresh start."
 ```bash
 kubectl delete pods -n k-07-slow-start -l app=showdown
@@ -153,13 +153,13 @@ kubectl get pods -n k-07-slow-start -w
 ```
 The new Pod is exactly as slow as the old one, and the probe is exactly as impatient, so you get the same loop with a different Pod name. A fresh start does not help when the *rules* are the problem. Press Ctrl+C when you have seen enough.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The app needs about 20 seconds (`STARTUP_DELAY: "20"`) before it listens on port 8080. The liveness probe starts checking after `initialDelaySeconds: 5`, and `failureThreshold: 1` means the very first refused connection is fatal. So the kubelet kills the container at about 5 to 6 seconds, every time, long before the app is ready. The kubelet also waits longer between restarts each time (`CrashLoopBackOff`). The app is healthy; the probe is simply too impatient for a slow starter.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-07-slow-start
@@ -189,7 +189,7 @@ kubectl apply -f app.yaml
 ```
 Kubernetes starts a new Pod with the startup probe and removes the old one. Wait about 25 seconds for the new Pod to become `1/1` before you start verifying.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -243,29 +243,29 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 ```
 Or open http://localhost:8888 in your browser and cast a vote. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch a liveness probe that kills a healthy app as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 increase(kube_pod_container_status_restarts_total{namespace="k-07-slow-start"}[5m])
 ```
 A steady staircase of restarts, one every few seconds. Compare with S1.3: same counter, but this app was never broken. Only the graph plus the probe settings tell you which one you have.
 
-## 🎯 Key takeaways
+## What to remember
 - **Liveness restarts; startup waits.** A liveness probe that fires before the app is up kills a healthy app over and over.
 - **Give slow starters a `startupProbe`.** Budget = `periodSeconds` × `failureThreshold` (here 5 × 12 = 60 s). Liveness only begins once it passes.
 - **No crash, no error.** The only clues are the `Killing … failed liveness probe` event and a log that stops mid-start-up.
 - Debug path: `get pods -w` (rising restarts) → `describe` (liveness failed, killed) → `logs --previous` ("simulating slow startup") → the probe settings in the Deployment.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Never let liveness judge an app that hasn't finished waking up.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What does a liveness probe do when it fails, and how is that different from readiness?
 2. What does a startup probe do?
 3. An app needs 40 s to start. Why is a bigger `initialDelaySeconds` a weaker fix than a startup probe?
@@ -277,7 +277,7 @@ cd .. && python3 cleanup.py
 3. A delay is a fixed guess that also delays detecting real crashes later. A startup probe waits only as long as needed, up to a generous limit.
 </details>
 
-## 🏋️ Now you try: the "Ready or alive?" practice lane
+## Now you try: the "Ready or alive?" practice lane
 You have now seen both probe failures once, with every step explained ([S5.1](../1-kanboard-never-ready/README.md) and this one). Lock it in with three more problems, each with less help than the last:
 
 | # | Practice | What is new | Hand-holding |

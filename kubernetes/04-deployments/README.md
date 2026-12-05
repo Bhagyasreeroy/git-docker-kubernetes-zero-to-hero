@@ -1,15 +1,17 @@
-# Lab K04: Deployments: Self-Healing You Can *See*
+# Lab K04 · Deployments: Self-Healing You Can *See*
 
 > ⏱ 45 min · 🟢 Beginner
 
-## 🎯 What you'll learn
+This is the lab where Kubernetes starts to feel different from Docker. You delete Pods, and they come back. You ask for ten, and you get ten. Then you'll notice something odd about the votes. Hold on to that, because K05 explains it.
+
+## What you'll learn
 - Create a Deployment, imperatively and from YAML
 - Watch **self-healing** live: delete Pods and see Kubernetes replace them
 - **Scale** from 3 to 10 Pods with one command
 - How Deployment → ReplicaSet → Pods fit together
 - Why per-Pod memory is a trap (the votes jump around!)
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K04](images/lab-concept.svg)
 
@@ -22,7 +24,7 @@ Deployment "api"   (replicas: 3, Pod template)
 ```
 You declare **"I want 3"**. A controller loops forever: *count → too few? create; too many? delete.* You never start or restart Pods yourself.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: The class-slide way (imperative)
 ```bash
@@ -94,12 +96,12 @@ kubectl get pods -L app
 kubectl delete pod -l app=quarantine
 ```
 
-## 🏭 In production
+## In production
 - Run **≥ 2–3 replicas** of anything user-facing, so a Pod or node failure is a non-event.
 - Add **PodDisruptionBudgets** (K17) so maintenance never takes all replicas at once.
 - Kubernetes *tries* to maintain desired state. If there's no room, new Pods stay **Pending** ([scenario S1.1](../scenarios/1-architecture-and-pod-lifecycle/1-excalidraw-pending/README.md)).
 
-## 🏆 Challenge
+## Challenge
 Scale `api` to 5. Then delete two of its Pods in one command. Predict how many Pods exist ten seconds later, and which object noticed.
 
 <details><summary>Check your answer</summary>
@@ -107,7 +109,7 @@ Scale `api` to 5. Then delete two of its Pods in one command. Predict how many P
 Five. The ReplicaSet counts Pods, sees three instead of five, and creates two more. `kubectl get rs` shows the desired and current counts.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. You delete a Pod owned by a Deployment. Who replaces it?</summary>
 
 The ReplicaSet controller (in kube-controller-manager) creates a new Pod; the scheduler picks a node; the kubelet on that node starts it.
@@ -117,10 +119,10 @@ The ReplicaSet controller (in kube-controller-manager) creates a new Pod; the sc
 Each replica kept its own in-memory tally, and the Service spread requests across replicas.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 Keep everything running for Lab K05, or:
 ```bash
 kubectl delete -f kubernetes/04-deployments/deployment.yaml -f kubernetes/stack/frontend.yaml
 ```
 
-➡️ Next: [K05: Services & DNS](../05-services/README.md)
+➡️ Next: [K05 · Services & DNS](../05-services/README.md)

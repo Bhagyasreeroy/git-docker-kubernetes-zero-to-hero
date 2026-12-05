@@ -3,6 +3,8 @@
 > ⏱ 60 min · 🟡→🔴 · Needs: [O02](../O02-state-modules-environments/README.md) and the full platform (`./cloud-native-ops/projects/infra-factory/scripts/up.sh --pipeline`)
 > **Topics:** CI/CD-driven infrastructure deployment · automated provisioning and change management · container image lifecycle · configuration and secret management across environments · operational security.
 
+Running `terraform apply` from your own laptop works until the day it doesn't. Here infrastructure changes go through the same path as code: a plan everyone can read, rules that say no automatically, and a human who says yes before anything is built.
+
 ## 1. Why a pipeline at all?
 By hand, "apply" depends on **who** runs it, **from which laptop**, with **which credentials**, at **what mood**. A pipeline gives you one place, one identity, one record.
 ```
@@ -45,6 +47,6 @@ In this lab's Jenkins the `deploy-token` credential is injected from a Kubernete
 ## 5. Change management, in plain words
 A *change request* answers: **what, why, who approved, how do we undo it, how do we know it worked?** In this pipeline each answer is a file or a button: the **plan** (what), the **commit message** (why), the **Approval stage** (who), the **previous tag/state** (undo), the **Verify stage** and the drift check (it worked). That *is* change management, with no paperwork.
 
-## ✅ You can now
+## You can now
 Explain saved plans, policy gates, approvals and least-privilege runners · automate an image's life by tag · place a secret on the right rung of the ladder.
 **Next:** [O04 scale, balance, survive](../O04-scale-balance-survive/README.md).

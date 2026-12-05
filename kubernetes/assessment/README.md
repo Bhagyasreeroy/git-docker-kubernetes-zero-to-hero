@@ -1,10 +1,10 @@
-# 📝 Kubernetes Practical Assessment: Deploy and Manage a Web Application
+# Kubernetes Practical Assessment: Deploy and Manage a Web Application
 
 > **A reference submission.** Every task of the assessment is solved here, step by step, with the manifests, the `kubectl` commands, the output to expect, a screenshot to take and the explanation to write. Use it to understand the answer, then **do your own** with your own names, your own screenshots and your own words. Reviewers compare submissions against this one.
 
-⏱ about 60 minutes · Needs: any Kubernetes cluster (kind, minikube, Docker Desktop, Killercoda, iximuz) and `kubectl`.
+⏱ about 60 minutes · Needs: any Kubernetes cluster (kind, minikube, Docker Desktop, Killercoda, iximiuz) and `kubectl`.
 
-## 🎯 What is asked, and where it is answered
+## What is asked, and where it is answered
 | # | Task | Marks | Solved in |
 |---|---|---|---|
 | 1 | Run the web application (Pod or Deployment) | 4 | [Task 1](#task-1-run-the-application-4-marks) · `manifests/01-deployment.yaml` |
@@ -18,7 +18,7 @@
 
 **What you hand in:** the YAML files · screenshots of successful runs · the `kubectl` outputs · a short explanation. A fill-in sheet is in [`SUBMISSION-TEMPLATE.md`](SUBMISSION-TEMPLATE.md).
 
-## 🧰 Before you start
+## Before you start
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git     # skip if you already have it
 cd git-docker-kubernetes-zero-to-hero
@@ -29,7 +29,7 @@ No cluster yet? On your own computer: `./cicd-observability/scripts/local-cluste
 
 > 🖼️ **"The provided container image."** The assessment says to use the image you were given. This reference uses the public web server **`nginx:1.27-alpine`** so that anyone can run it. **Use your own image:** change the `image:` line in `01-deployment.yaml` (and in the `03b` and `04b` files), and if your app listens on a port other than 80, change `containerPort`, the probe port and the Service's `targetPort`. Everything else stays the same. (Task 3's page-from-ConfigMap trick is nginx-specific: with your image, show the ConfigMap with `kubectl exec ... printenv` instead.)
 
-### ⚡ The fast path (to see the whole thing work in 3 minutes)
+### The fast path (to see the whole thing work in 3 minutes)
 ```bash
 ./kubernetes/assessment/scripts/run.sh          # builds Tasks 1 to 6, then checks everything
 ./kubernetes/assessment/scripts/verify.sh       # one ✔ or ✖ per task, any time
@@ -37,7 +37,7 @@ No cluster yet? On your own computer: `./cicd-observability/scripts/local-cluste
 ```
 For your **submission**, do the tasks one by one below: you need each command and its output as evidence.
 
-## 🗺️ How the pieces connect
+## How the pieces connect
 ```
    you ──kubectl──▶ API server                        namespace "assessment"
                                       ┌───────────────────────────────────────────────┐
@@ -108,7 +108,7 @@ curl -s localhost:8080 | head -5                             # or open http://lo
 <head>
 <title>Welcome to nginx!</title>
 ```
-Browser lab (Killercoda, iximuz)? Add `--address 0.0.0.0` and open the lab's port panel for **8080**. No port-forward? Test from *inside* the cluster: `kubectl -n assessment run test --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- webapp` (the Service name works as a web address inside the namespace).
+Browser lab (Killercoda, iximiuz)? Add `--address 0.0.0.0` and open the lab's port panel for **8080**. No port-forward? Test from *inside* the cluster: `kubectl -n assessment run test --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- webapp` (the Service name works as a web address inside the namespace).
 📸 **Screenshot:** `get svc,endpoints` **and** the browser page (or the `curl` output).
 📝 **Explain:** "A ClusterIP Service gives the Pods one stable address and load-balances across them. Its selector `app: webapp` matches the Pods' label, which is why the endpoints list shows both Pod IPs. If the selector were wrong, the endpoints would be empty (see Task 7)."
 
@@ -301,7 +301,7 @@ deployment "webapp" successfully rolled out
 ... 2 Pods Running 1/1 ...
 ✔ Tasks 1 to 7 all check out.
 ```
-**A second fault (try it too):** `./kubernetes/assessment/scripts/break.sh selector` makes the Service point at **no Pod**: all Pods look `Running`, but customers cannot get in. Clue: `kubectl -n assessment get endpoints webapp` shows `<none>`. Compare the Service's selector (`kubectl -n assessment get svc webapp -o yaml | grep -A2 selector`) with the Pods' labels (`kubectl -n assessment get pods --show-labels`): `webap` is not `webapp`. Fix: `kubectl apply -f kubernetes/assessment/manifests/02-service.yaml`.
+**A second fault (try it too):** `./kubernetes/assessment/scripts/break.sh selector` makes the Service point at **no Pod**. Every Pod looks `Running`, but customers can't get in. Clue: `kubectl -n assessment get endpoints webapp` shows `<none>`. Compare the Service's selector (`kubectl -n assessment get svc webapp -o yaml | grep -A2 selector`) with the Pods' labels (`kubectl -n assessment get pods --show-labels`): `webap` is not `webapp`. Fix: `kubectl apply -f kubernetes/assessment/manifests/02-service.yaml`.
 📸 **Screenshots:** the broken `get pods`, the `describe`/events showing the cause, and the healthy `get pods` after the fix.
 📝 **Explain:** "I introduced a typo in the image tag. `get pods` showed a new Pod in `ErrImagePull` while the old Pods kept serving, because a Deployment rolls out gradually. `describe pod` and the events showed `Failed to pull image ... alpne`, so the root cause was a wrong image name. I fixed it with `kubectl rollout undo` (or by re-applying the correct manifest) and confirmed with `rollout status` and `get pods`. To prevent it: review image names in code review and let CI deploy a tested tag."
 
@@ -327,7 +327,7 @@ deployment "webapp" successfully rolled out
 | CronJob | a Job on a schedule | a repeating task | `06-cronjob.yaml` |
 
 ---
-## 📸 Screenshot checklist (one per task, at least)
+## Screenshot checklist (one per task, at least)
 | Task | Command to show (the screenshot must include the command **and** its output) |
 |---|---|
 | 1 | `kubectl -n assessment get deployment,pods -o wide` |
@@ -341,7 +341,7 @@ deployment "webapp" successfully rolled out
 
 **Save every output in one file:** `./kubernetes/assessment/scripts/evidence.sh` writes them to `kubernetes/assessment/evidence/outputs.txt` (paste from it into your submission).
 
-## ✅ Before you submit
+## Before you submit
 - [ ] Your manifests are in one folder, and every file applies cleanly (`kubectl apply -f <file>`).
 - [ ] You changed the image to **the one you were given** (and the port, if it differs).
 - [ ] Every task has a screenshot **with the command visible**, and an output block.
@@ -349,7 +349,7 @@ deployment "webapp" successfully rolled out
 - [ ] No real password, token or key anywhere (the dummy values here are fine for the lab).
 - [ ] `./kubernetes/assessment/scripts/verify.sh` shows ✔ for Tasks 1 to 7 on **your** cluster.
 
-## 🧯 When something is not right
+## When something is not right
 | You see | What it means |
 |---|---|
 | `kubectl: command not found` / no cluster | install `kubectl` and start a cluster: `./cicd-observability/scripts/local-cluster.sh up` |
@@ -360,10 +360,10 @@ deployment "webapp" successfully rolled out
 | the Job cannot be re-applied | a finished Job is read-only: `kubectl -n assessment delete job one-time-task`, then apply again |
 | the CronJob has not run | wait for the next full minute (up to 60 s); `kubectl -n assessment get cronjob` shows `LAST SCHEDULE` |
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./kubernetes/assessment/scripts/cleanup.sh -y       # deletes the namespace and waits until it is gone
 ```
 
-## 🧪 How this reference is tested
+## How this reference is tested
 `./kubernetes/assessment/scripts/verify.sh` checks Tasks 1 to 7. CI creates a real `kind` cluster, runs `run.sh`, breaks and fixes the app (both faults) and cleans up, on every change to this folder.

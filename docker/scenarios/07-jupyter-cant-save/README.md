@@ -8,10 +8,10 @@
 
 All commands below run from this scenario's folder (`docker/scenarios/07-jupyter-cant-save`). On Git Bash for Windows, `MSYS_NO_PATHCONV=1` is already set by the scripts; if you type `docker` commands with `/paths` yourself, run `export MSYS_NO_PATHCONV=1` first.
 
-## 📖 The story
-It's assignment week at the college. Lakshmi keeps her notebooks in a Docker volume so nothing is lost when the container is replaced. A nightly backup job shares that volume and sets up a folder called `assignments` in it. Today she writes for two hours, presses Save, and Jupyter says **Permission denied**. The container is up. The disk is not full. Her teammate Ravi says, *"Restart it."* She restarts it. Same error.
+## The story
+It's assignment week at college. Lakshmi keeps her notebooks in a Docker volume so nothing is lost when the container is replaced. A nightly backup job shares that volume and sets up a folder called `assignments` in it. Today she writes for two hours, presses Save, and Jupyter says **Permission denied**. The container is up. The disk is not full. Her teammate Ravi says, *"Restart it."* She restarts it. Same error.
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Every process in a container runs as a **user**, and Linux knows users by a number, the **UID**. Every file and folder has an **owner** (also a number) and **permission bits** saying who may read and who may write.
 
 Think of a hostel with room keys. A room keyed to one person opens only for that person, even if it sits in your own corridor.
@@ -20,12 +20,12 @@ Think of a hostel with room keys. A room keyed to one person opens only for that
 - Linux does not compare names, it compares numbers: "is the process's UID the owner's UID?"
 - Permission bits say what each group of people may do: the owner, the owner's group, and everyone else, each with read (`r`), write (`w`) and execute (`x`). `ls -l` prints them, and `ls -ln` prints the owner as a number.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A nightly job and an app sharing one volume**: the classic "it worked yesterday" ticket (developer, SRE).
 - **NFS or network disks** where files belong to someone else's UID (platform team).
 - **Kubernetes pods** that mount the same persistent volume: the same "Permission denied" with a different YAML (SRE, platform team).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 
 By hand: copy the `break/` folder to `work/` (this is the folder you will edit), then start it. (`./cleanup.sh` first is safe at any time and makes a repeat run start clean.)
@@ -54,7 +54,7 @@ Open http://localhost:8107/lab?token=change-me-123 (playground: the port 8107 UR
 
 (Creating or saving anything else inside `assignments` fails the same way.)
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Is everything running?** Start with the big picture: what does Docker say about both services?
@@ -146,13 +146,13 @@ uid=0(root) gid=0(root) groups=0(root),10(wheel)
 ```
 (The container name after `backup-run-` is random; yours will differ.) The backup job is **uid 0**. Same number as the owner of `assignments`.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The `backup` service has no `user:` line, so it runs as the image's default user, which for `busybox` is **root (uid 0)**. It created `assignments` in the shared volume, so root owns the folder, with mode `755` plus a setgid bit, which `ls` shows as `drwxr-sr-x`: everyone can read, only root can write. (The `s` is the setgid bit: it makes new files in the folder inherit group 100 from the parent folder, which is why the group column says 100 while the owner says 0.) Jupyter runs as **uid 1000** (`jovyan`), so it can look but not save. The folder lives in a volume, so the wrong owner survives restarts, and a restart of Jupyter changes nothing.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Two changes: fix the **data** that is already wrong, and fix the **job** so it can't do it again. First, what the fixed file changes:
 ```bash
 diff break/compose.yaml fix/compose.yaml
@@ -191,7 +191,7 @@ python3 fix/run.py
 ```
 (Going back to running Jupyter as root, or `chmod 777`, would also "work". Don't: make the owner match the user.)
 
-## ✅ Verify it yourself
+## Verify it yourself
 Run these **in order**, right after the fix.
 
 **1. Save a notebook in the UI.** Open http://localhost:8107/lab?token=change-me-123, go to **work / assignments**, and click the **Python 3 (ipykernel)** tile. This time `Untitled.ipynb` appears.
@@ -216,16 +216,16 @@ total 4
 ```
 Owner `1000 100`: the same numbers `id` showed. (If you did step 1, `Untitled.ipynb` is listed too.) Run `docker compose -f work/compose.yaml up -d` again whenever you like: the job now runs as 1000:100 each time, and the folder stays yours.
 
-## 🎯 Key takeaways
+## What to remember
 - A container runs as a user (a UID). Files in a volume have an owner (a UID). Writing needs the two to agree.
 - Two services sharing a volume share files, not identity. Check each one with `id`.
 - "Permission denied" while the container is healthy usually means a user/owner mismatch. Check `id` and `ls -ln`.
 - Fix the **ownership** (`chown`) and the **job's** `user:`, not Jupyter (no root, no `chmod 777`).
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Every file has an owner and every process has a user. Make them agree.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

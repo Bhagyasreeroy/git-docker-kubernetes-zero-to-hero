@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 Ravi's team uses Adminer, a small web page for peeking into the project database. It worked perfectly in the staging namespace. Today he applies the same Deployment to a fresh namespace for the hackathon, and the Pod just sits there. He runs `kubectl logs`, hoping for an error message, and gets nothing useful. The app has not crashed. It has not even started.
 
 ![Diagram: the setup for S4.2, who talks to whom and what your mission is](../../images/k09-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S4.2](../../images/k09-missing-secret-env.svg)
 
@@ -30,12 +30,12 @@ A Pod can take its settings from a **Secret**: a small object that holds sensiti
                                   └─▶ container is never created ──▶ nothing runs ──▶ nothing to log
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **The Secret is in the wrong namespace.** It exists in `staging`, but the app is deployed to `production`. Secrets are namespaced, so the Pod can't see it (developer, platform team).
 - **A typo in the Secret's name or key.** The Secret `db-pass` exists, but the Pod asks for `db-password`, or for key `pasword` (anyone who edits YAML).
 - **A secret-manager sync lag.** A tool such as External Secrets copies passwords from a vault into the cluster, and the Pod is applied a few seconds before the copy finishes (SRE, platform team).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -49,7 +49,7 @@ kubectl logs -f visitor -n k-09-missing-secret
 ```
 You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -66,9 +66,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc adminer -n k-09-missing-secret -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc adminer -n k-09-missing-secret`).
-- **Shortcut:** `python3 z2h.py open S4.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S4.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The Deployment asks for a Secret that does not exist. Before you look:
 1. Will there be any logs?
 2. What will `STATUS` say?
@@ -79,7 +79,7 @@ The Deployment asks for a Secret that does not exist. Before you look:
 2. `CreateContainerConfigError`.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. The visitor's log already told us the symptom: nobody is served.
 
 **1. Is the Pod OK?** Always start with the Pods.
@@ -140,7 +140,7 @@ No resources found in k-09-missing-secret namespace.
 ```
 The namespace has no Secrets at all. (Adminer itself shows you a login page and never reads `DB_PASSWORD`. In this demo the variable stands for any app that needs a password at start-up.)
 
-## 🪤 The tempting wrong fix: delete the Pod
+## The tempting wrong fix: delete the Pod
 "Maybe it will find the Secret on a second try."
 ```bash
 kubectl delete pods -n k-09-missing-secret -l app=adminer
@@ -148,13 +148,13 @@ kubectl get pods -n k-09-missing-secret
 ```
 The new Pod asks for the same missing Secret and stops at the same place. Restarting cannot create a Secret that nobody created.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Deployment asks for `DB_PASSWORD` from Secret `adminer-db`, key `password`, but that Secret doesn't exist in this namespace. The kubelet builds a container's environment **before** it creates the container, so it stopped at `CreateContainerConfigError` and no container was ever created. That is why there were no logs: nothing ran. The Events had the answer all along. Nothing is wrong with the image, the cluster or the Pod.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-09-missing-secret
@@ -197,7 +197,7 @@ kubectl get pods -n k-09-missing-secret -w
 ```
 Press Ctrl+C once the `adminer` Pod shows `1/1`. (One line instead of the file also works: `kubectl create secret generic adminer-db --from-literal=password=change-me-123 -n k-09-missing-secret`.)
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -243,30 +243,30 @@ curl -s -o /dev/null -w "%{http_code}\n" localhost:8888
 ```
 (The port-forward terminal also prints `Handling connection for 8888`. It shows `8080` because the Service's port 80 leads to Adminer's port 8080 inside the Pod.) Or open http://localhost:8888 in your browser: you should see the Adminer login page, with the server field already set to `db`. There is no database behind it in this demo, so just admire the page. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch a container that was never created as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 kube_pod_container_status_waiting_reason{namespace="k-09-missing-secret",reason="CreateContainerConfigError"} == 1
 ```
 No restarts and no logs, only this waiting reason. It is the monitoring way of saying "look at the Pod events".
 
-## 🎯 Key takeaways
+## What to remember
 - **No logs means it never started.** A container that was never created can't write a log line.
 - **`CreateContainerConfigError` means the kubelet couldn't build the container's settings,** usually a missing Secret or ConfigMap (or a wrong key).
 - **Secrets and ConfigMaps are namespaced** and must exist before the Pod starts. Deploy them together with the app.
 - **It heals itself.** Once the missing object exists, the kubelet retries and the same Pod starts. No restart of the Deployment is needed.
 - Debug path: `get pods` → `logs` (none) → `describe pod` (Events) → `get secrets -n …`.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > No logs? Then it never started. Read the Events.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. Why are there no logs?
 2. When does the kubelet resolve a container's environment from a Secret?
 3. After you create the missing Secret, must you restart the Pod?

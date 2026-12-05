@@ -1,17 +1,17 @@
-# Lab G03: Branches: Build the Cold Coffee Feature Without Breaking Anything
+# Lab G03 · Branches: Build the Cold Coffee Feature Without Breaking Anything
 
 > ⏱ 40 min · 🟢 Beginner → 🟡 Intermediate · Concept: [branches](../00-foundations/README.md#5-branches-a-safe-draft-copy)
 
-## 📖 The story
+## The story
 Summer is coming. The owner wants **Cold Coffee** on the menu, but the price isn't decided yet, and the website must keep working while you experiment. Rule of the team: **`main` is always ready to go live.** So you'll work on a **branch**.
 
-## 🚀 Start here
+## Start here
 ```bash
 ./git/scripts/lab-start.sh 03
 cd ~/z2h-git/cafe
 ```
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Create a branch, then move onto it
 Two commands, two jobs:
@@ -27,7 +27,7 @@ git branch
   main
 ```
 > ⚡ **Shortcut used every day:** `git checkout -b add-cold-coffee` creates **and** moves in one go.
-> 🆕 You'll also see `git switch add-cold-coffee` / `git switch -c add-cold-coffee`: the same job under a newer name. See [checkout vs switch](#-git-checkout-vs-git-switch-know-both) below.
+> 🆕 You'll also see `git switch add-cold-coffee` / `git switch -c add-cold-coffee`: the same job under a newer name. See [checkout vs switch](#git-checkout-vs-git-switch-know-both) below.
 
 ### Step 2: Work and commit on the branch
 ```bash
@@ -98,7 +98,7 @@ git log --oneline --graph -6
 git branch -d update-hours
 ```
 
-## 🔀 `git checkout` vs `git switch`: know both
+## `git checkout` vs `git switch`: know both
 You'll meet **both** at work: older scripts, tutorials and many teams use `checkout`, while newer docs use `switch`. They move you between branches in exactly the same way.
 
 **Why two commands?** `git checkout` used to do two unrelated jobs: **switching branches** *and* **restoring files** (`git checkout -- menu.md`). That confused people, so Git 2.23 (2019) split it into `git switch` (branches) and `git restore` (files). `checkout` still works and isn't going away.
@@ -140,7 +140,7 @@ Pick one:
 
 > 🧠 **Remember:** `checkout -b` = `switch -c`, `checkout -` = `switch -`. Use whichever your team uses, and recognise both. Full list: [Git cheat sheet](../../cheatsheets/git.md).
 
-## 🏷️ Branch names teams actually use
+## Branch names teams actually use
 | Prefix | For | Example |
 |---|---|---|
 | `feature/` | new functionality | `feature/cold-coffee` |
@@ -149,16 +149,16 @@ Pick one:
 | `chore/` / `docs/` | maintenance, documentation | `docs/update-readme` |
 Many companies also add a ticket number: `feature/CAFE-142-cold-coffee`.
 
-## 🏭 At work
+## At work
 - One branch per task, kept **small and short-lived** (hours to a few days). Long-lived branches mean painful merges.
 - You rarely merge into `main` on your laptop. You push the branch and open a **pull request** (G06), and the merge happens on GitHub after review.
 
-## 🏆 Challenge
+## Challenge
 1. Create `feature/maddur-vada`, add a row, commit, and merge it. Was it a fast-forward? Why?
 2. Run `git log --oneline --graph --all` and draw the result on paper.
 3. Create a branch, commit, then try `git branch -d` on it **without merging** it. Read Git's warning: why does it protect you?
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. When does Git fast-forward, and when does it create a merge commit?</summary>
 
 Fast-forward when the target branch (`main`) has no new commits since you branched: the label just moves. A merge commit when both branches have new commits.
@@ -168,4 +168,4 @@ Fast-forward when the target branch (`main`) has no new commits since you branch
 No. The commits are now part of `main`'s history; only the label is removed.
 </details>
 
-➡️ Next: [G04: Teamwork: Push, Pull and the Rejected Push](../04-teamwork-remote/README.md)
+➡️ Next: [G04 · Teamwork: Push, Pull and the Rejected Push](../04-teamwork-remote/README.md)

@@ -6,10 +6,10 @@
 
 This is a **question exercise**: there is no `break/run.py`. You set the scene with the commands below, answer the questions with `kubectl`, then check the answers. Stuck? Open a hint first.
 
-## 📖 The story
+## The story
 Two classes both have a "shop" Service. Each works fine for its own Pods, but a Pod from the other class cannot reach it by the short name. The reason is a tiny file inside every Pod, `/etc/resolv.conf`.
 
-## 🛠 Set the scene
+## Set the scene
 ```bash
 kubectl create namespace ex-3-4a
 kubectl create namespace ex-3-4b
@@ -20,13 +20,13 @@ kubectl wait pod/client -n ex-3-4b --for=condition=Ready --timeout=120s
 kubectl rollout status deployment/shop -n ex-3-4a --timeout=120s
 ```
 
-## ❓ Your tasks
+## Your tasks
 1. From the client in namespace `ex-3-4b`: `kubectl exec client -n ex-3-4b -- wget -qO- -T 3 http://shop`. What happens?
 2. Read the search list: `kubectl exec client -n ex-3-4b -- cat /etc/resolv.conf`. Which domains will it try for `shop`?
 3. Fix it without changing anything in the cluster: use `http://shop.ex-3-4a`. Then try the full form `http://shop.ex-3-4a.svc.cluster.local`.
 4. Why does this make namespaces handy for separating classes or teams?
 
-## 💡 Hints
+## Hints
 <details><summary>Hint 1</summary>
 
 A short name is only completed with the client's own namespace.
@@ -39,7 +39,7 @@ Look at the first line that starts with `search`.
 
 </details>
 
-## ✅ Answers
+## Answers
 <details><summary>Open when you have tried every task</summary>
 
 1. It fails (the name does not resolve): `shop` is looked up as `shop.ex-3-4b.svc.cluster.local` and no such Service exists there.
@@ -49,7 +49,7 @@ Look at the first line that starts with `search`.
 
 </details>
 
-## 🧹 Clean up
+## Clean up
 ```bash
 kubectl delete namespace ex-3-4a ex-3-4b
 ```

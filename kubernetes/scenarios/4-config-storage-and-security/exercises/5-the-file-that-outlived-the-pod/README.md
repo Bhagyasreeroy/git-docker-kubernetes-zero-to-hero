@@ -6,10 +6,10 @@
 
 This is a **question exercise**: there is no `break/run.py`. You set the scene with the commands below, answer the questions with `kubectl`, then check the answers. Stuck? Open a hint first.
 
-## 📖 The story
+## The story
 A container's own filesystem disappears with the container. For data that has to survive, a Pod asks for storage with a **PersistentVolumeClaim** (a request: "I need 100 MB") and mounts it. The cluster's default StorageClass makes the actual disk.
 
-## 🛠 Set the scene
+## Set the scene
 ```bash
 kubectl get storageclass
 kubectl create namespace ex-4-5
@@ -44,13 +44,13 @@ EOF
 kubectl wait pod/writer -n ex-4-5 --for=condition=Ready --timeout=120s
 ```
 
-## ❓ Your tasks
+## Your tasks
 1. Look at `kubectl get pvc,pv -n ex-4-5`. What is the PVC's STATUS, and who created the PersistentVolume? (If the status is `Pending` before the Pod, read why.)
 2. Read the file: `kubectl exec writer -n ex-4-5 -- cat /data/notes.txt`.
 3. Delete the Pod: `kubectl delete pod writer -n ex-4-5`. Start a reader Pod that mounts the same claim and cats the file (copy the YAML above, change the name to `reader` and the command to `cat /data/notes.txt; sleep 3600`).
 4. What would have happened to the note if the Pod had used `emptyDir` instead of the claim?
 
-## 💡 Hints
+## Hints
 <details><summary>Hint 1</summary>
 
 Some StorageClasses wait for the first Pod before creating the disk (`WaitForFirstConsumer`).
@@ -63,7 +63,7 @@ Some StorageClasses wait for the first Pod before creating the disk (`WaitForFir
 
 </details>
 
-## ✅ Answers
+## Answers
 <details><summary>Open when you have tried every task</summary>
 
 1. `Bound`. The PersistentVolume was created automatically by the default StorageClass (dynamic provisioning). With `WaitForFirstConsumer` the PVC stays `Pending` until a Pod uses it.
@@ -73,7 +73,7 @@ Some StorageClasses wait for the first Pod before creating the disk (`WaitForFir
 
 </details>
 
-## 🧹 Clean up
+## Clean up
 ```bash
 kubectl delete namespace ex-4-5
 ```

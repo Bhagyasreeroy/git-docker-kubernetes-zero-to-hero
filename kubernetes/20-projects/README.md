@@ -1,4 +1,4 @@
-# Lab K20: Build Real Things: Two Projects, 30 Minutes Each
+# Lab K20 · Build Real Things: Two Projects, 30 Minutes Each
 
 > ⏱ 70 min (2 × 30 min + setup) · 🟡 Intermediate · Needs: K01 to K09 and K19, about 4 GB of free memory, `helm`
 >
@@ -6,13 +6,13 @@
 
 ![Diagram: the idea behind lab K20](images/lab-concept.svg)
 
-## 🎯 What you will have at the end
+## What you will have at the end
 - **"Ship it":** a Jenkins that runs *inside your cluster*, builds in throwaway Pods, and **deploys and releases an app into the same cluster**, with an email for every success and failure.
 - **"Know before your users do":** a Grafana dashboard of the whole cluster, alerts that watch the app, and an **email that arrives while you are still breaking it**.
 
 Everything runs on your laptop. No cloud account, no real email server (a local inbox catches every message).
 
-## 🧰 Setup: do this before you start (about 10 minutes)
+## Setup: do this before you start (about 10 minutes)
 ```bash
 ./scripts/install-metrics-server.sh       # the thermometer
 ./scripts/install-monitoring.sh           # Prometheus, Grafana, Alertmanager and the mail catcher
@@ -27,7 +27,7 @@ kubectl port-forward -n mail svc/mailpit 8025:8025                              
 ```
 (Passwords like these are for a lab. Never use fixed passwords for real.) The app deployed here uses `vellankikoti/z2h-api:1.0` and `vellankikoti/z2h-frontend:1.0`, pulled from Docker Hub ([K01 Step 8](../01-cluster-tour/README.md)).
 
-## 🚀 Ship it with Jenkins (30 min)
+## Ship it with Jenkins (30 min)
 
 **Story.** A team wants "push a button, the app is deployed". Jenkins is the button. The twist: Jenkins runs in the same cluster it deploys to, so its build agents are Pods.
 
@@ -57,7 +57,7 @@ In Jenkins (http://localhost:8081): **New Item** → name `deploy-showdown` → 
 Same again: name `release-showdown`, Script Path `kubernetes/20-projects/Jenkinsfile.release`.
 
 ### Step 5: Break it first, on purpose (3 min)
-Run **`release-showdown`** now: **Build Now**. The app is not deployed yet, so the release has nothing to update, and it fails. Open the build, then **Console Output**: read the error. Now open the inbox (http://localhost:8025): a **❌ Showdown release FAILED** email has arrived. A failed pipeline that nobody hears about is the worst kind.
+Now run **`release-showdown`** with **Build Now**. The app isn't deployed yet, so the release has nothing to update, and it fails. Open the build, then **Console Output**, and read the error. Now open the inbox (http://localhost:8025): a **❌ Showdown release FAILED** email has arrived. A failed pipeline that nobody hears about is the worst kind.
 
 ### Step 6: Deploy for real (5 min)
 Start `deploy-showdown` with **Build Now**, and watch the cluster work, in another terminal:
@@ -80,7 +80,7 @@ kubectl rollout history deployment/api -n showdown
 ### Step 8: Connect the dots (4 min)
 Say it out loud, in plain words: *"A pipeline is a script in Git. Jenkins runs it in a Pod. The Pod's ServiceAccount decides what it may change. The change is a Deployment rollout."* Every noun in that sentence is a lab you did.
 
-## 📊 Know before your users do (30 min)
+## Know before your users do (30 min)
 
 **Story.** The release is out. Now someone has to notice when it breaks, before the users do.
 
@@ -124,7 +124,7 @@ kubectl rollout undo deployment/api -n showdown
 ### Step 6: Connect the dots (5 min)
 Ask the room: *"Which of these did kubectl tell you? Which did only the graph or the email tell you?"* The graph shows **when it started and how bad**; the email tells you **without you looking**; `kubectl` tells you **why**. You need all three.
 
-## 🧯 If something goes wrong
+## If something goes wrong
 | Symptom | Fix |
 |---|---|
 | `install-jenkins.sh` times out | the first start downloads plugins: wait, then `kubectl get pods -n jenkins` and run the script again |
@@ -135,7 +135,7 @@ Ask the room: *"Which of these did kubectl tell you? Which did only the graph or
 | No email arrives | open http://localhost:8025 first; alert mail needs about a minute; check `kubectl get pods -n mail` |
 | The dashboard is missing | wait a minute; check `kubectl get cm -n showdown -l grafana_dashboard=1` |
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why did the build agent show up as a Pod?</summary>
 
 Jenkins asks Kubernetes for a Pod for each build (through its Kubernetes plugin) and deletes it afterwards. Builds are isolated, cheap and never leave a mess on a long-lived server.
@@ -149,7 +149,7 @@ Its ServiceAccount is bound only to a Role in <code>showdown</code> (RBAC, Lab K
 The rule says <code>for: 30s</code>: the condition must stay true that long. It stops one short blip from waking anyone. Real teams use minutes.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete pod traffic -n showdown --ignore-not-found
 ./scripts/uninstall-jenkins.sh        # Jenkins, namespaces jenkins and showdown

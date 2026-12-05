@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 It's the Friday of the campus fest and Priya pushes "just a tiny change" to the Cats vs Dogs poll at 6 PM, because nobody wants to work on Monday. Her deploy tool reports "timed out" and she panics: is the poll down during the fest's busiest hour? Ravi opens a terminal, looks at who is actually voting right now... and everything is fine. Version 1 is still serving every single visitor. The broken version 2 never took a single vote.
 
 ![Diagram: the setup for S5.4, who talks to whom and what your mission is](../../images/k11-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A Deployment doesn't swap your app in one risky step. It does a **rolling update**: it starts a few new Pods, waits until they are *Ready*, and only then retires old ones. The Pods come from a **ReplicaSet**, one per version, so the old version stays around as a ready-made way back.
 
 - **Readiness gating:** a new Pod only gets traffic after its readiness probe passes. A Pod that never becomes Ready never receives a single visitor.
@@ -28,12 +28,12 @@ Think of a restaurant changing its chef: the new chef cooks one trial plate whil
                                    rollout waits... and waits...
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Every deploy you ever do:** a rolling update with a readiness probe is how most teams ship without downtime (developer, SRE).
 - **Safer releases:** canary (try v2 on 5% of users first) and blue-green (two full copies, flip the switch) build on the same idea: keep the old version alive until the new one is proven (platform team).
 - **Friday deploy freezes:** many companies forbid Friday releases. Rollback makes a bad Friday cheap, but nobody enjoys finding out on a weekend (everyone on call).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -48,7 +48,7 @@ kubectl logs -f visitor -n k-11-bad-rollout
 ```
 (Press Ctrl+C to stop.) It stays green and on **v1.0.0**: that is the point. The release is broken, and the users have not noticed.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -65,9 +65,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc showdown -n k-11-bad-rollout -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc showdown -n k-11-bad-rollout`).
-- **Shortcut:** `python3 z2h.py open S5.4` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S5.4` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 Release v2 crashes at startup. Before you look:
 1. Will visitors see errors during the release?
 2. How many Pods will be Ready?
@@ -78,7 +78,7 @@ Release v2 crashes at startup. Before you look:
 2. The old Pods stay Ready (`maxUnavailable: 0` protects them), and the one new Pod never becomes Ready.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Is anybody hurt, and which Pods exist?** The visitor already told us nobody is: still ✅ v1.0.0. Now look at the Pods.
@@ -164,11 +164,11 @@ kubectl rollout history deployment/showdown -n k-11-bad-rollout --revision=1 | g
 ```
 (The `Mounts:` line is just the next line of the output.) v2 ships `APP_VERSION 2.0.0` and `PORT eighty`; v1 had `1.0.0` and `8080`.
 
-## 🪤 The tempting wrong fix: just wait for it
+## The tempting wrong fix: just wait for it
 "It is a rollout. It will sort itself out."
 It will not. The rollout waits for the new Pod to become Ready, and a Pod that crashes at startup never does. After `progressDeadlineSeconds` (10 minutes by default) Kubernetes stops waiting and reports that the deadline was exceeded, with the release still stuck. Deleting the crashing Pod does not help either: its ReplicaSet creates another one, which crashes the same way. A crashing release needs to be rolled back or fixed, not waited on.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 Release v2 set `PORT: "eighty"`, so every v2 Pod crashes at startup and never passes its readiness probe. Because the Deployment uses `maxUnavailable: 0`, Kubernetes refuses to remove any Ready v1 Pod until a v2 Pod is Ready, and with `maxSurge: 1` it only ever starts one extra. So 3 v1 Pods keep serving, 1 v2 Pod crash-loops, and the rollout waits (up to `progressDeadlineSeconds`, 10 minutes by default, then it reports a deadline error). The users are fine; only the release is stuck.
@@ -176,7 +176,7 @@ Release v2 set `PORT: "eighty"`, so every v2 Pod crashes at startup and never pa
 ![Diagram: three v1 Pods keep serving while the one extra v2 Pod crash-loops, so the visitors are fine and only the rollout is stuck](../../images/k11-rollout-stuck-safely.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log:
 ```bash
 kubectl logs -f visitor -n k-11-bad-rollout
@@ -201,7 +201,7 @@ deployment.apps/showdown rolled back
 deployment "showdown" successfully rolled out
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -251,29 +251,29 @@ curl -s localhost:8888/api/info | grep -o '"version": "[^"]*"'
 ```
 Or open http://localhost:8888 in your browser and cast a vote. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch a stuck rollout as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 kube_deployment_status_replicas_unavailable{namespace="k-11-bad-rollout"}
 ```
 It stays above zero while the new version never becomes Ready, and the old Pods keep serving. Compare with `kube_deployment_status_replicas_updated`: a stuck rollout is "updated" stuck below "wanted".
 
-## 🎯 Key takeaways
+## What to remember
 - **A rolling update with a readiness probe protects users from a bad release:** a new Pod that never becomes Ready never gets traffic, and `maxUnavailable: 0` keeps the old Pods until it does.
 - **A stuck rollout is not an outage.** Check who is serving (the old Pods, the visitor) before you panic.
 - **`rollout status`, `rollout history` and `rollout undo`** are the three commands for a release: is it moving, what was shipped, take it back.
 - **Leave notes:** a `kubernetes.io/change-cause` makes history readable at 2 AM. Roll back first, then fix the cause (the file in Git still says `eighty`!) in calm daylight.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Ship with a way back. Rollback is a feature, not a failure.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. Which settings protected the visitors?
 2. Which command puts the old version back?
 3. What does `kubectl rollout history` show?

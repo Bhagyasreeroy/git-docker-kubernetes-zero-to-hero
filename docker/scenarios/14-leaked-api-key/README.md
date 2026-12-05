@@ -10,10 +10,10 @@
 
 🔧 Needs BuildKit, which is the default builder in modern Docker (Docker Desktop and Docker Engine 23 and newer). You don't have to switch anything on.
 
-## 📖 The story
+## The story
 Meera is building a weather widget for the campus fest app. The weather service wants an **API key**, and the demo is in ten minutes. Her quick hack: pass the key into the build and save it in a config file inside the image, so it "just works". She is careful, she keeps the key out of her Git repo. The widget runs. She shares the image with the team so everybody can try it. Ravi asks, half joking: *"Meera, is that your key I can read?"*
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 An image is not one blob. It is a **stack of layers**, one per Dockerfile step, and Docker also saves a **history**: the exact command behind every layer, with its arguments. That history travels with the image, so anyone who can pull the image can read it.
 
 - A build **`ARG`** is "a value you hand to the build". Any `RUN` step that uses it is saved in the history **with the value filled in**.
@@ -30,18 +30,18 @@ Think of a **password written into every printed answer booklet**: whoever gets 
    history says KEY=...   layer holds the file    nothing saved ✔
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Leaked cloud keys in public images:** someone pushes an image to Docker Hub with an AWS key in its history. Bots scan for these within minutes (developer, then a very bad day for the security team).
 - **Scanners in the pipeline:** tools like `docker scout`, Trivy and GitGuardian read image layers and history to catch secrets before release (platform team, DevSecOps).
 - **Key rotation drills:** when a key might have leaked, the answer is never "delete the image", it is "rotate the key": issue a new one and kill the old one (SRE, security).
 
-## 💥 Break it
+## Break it
 ```bash
 python3 break/run.py
 ```
 The room should see a normal, happy build: the widget runs and prints a Bengaluru forecast, and the image gets a second name, `d14-weather:shared`, as if it were sent to the team. Nothing is red. (Docker may print a yellow warning about `SecretsUsedInArgOrEnv` while building. Most people scroll past it.) Notice that the widget started without anyone passing it a key.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Run the widget yourself.** No key given this time:
@@ -107,13 +107,13 @@ docker history --no-trunc d14-weather:shared | grep -c z2h-demo-key
 ```
 Anyone who can pull the image can run these same two commands. No password, no hacking.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Dockerfile takes the key as a build **`ARG`** and uses it in a **`RUN`** step. Docker saves every step in the image's history **with the argument's value filled in**, and the `RUN` also wrote the key into `/app/config`, which is part of a layer. Meera kept the key out of Git, but the image is just as shareable as the repo, and it carries the key.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 python3 fix/run.py
 ```
@@ -136,7 +136,7 @@ docker run --rm -e WEATHER_API_KEY d14-weather:fixed
 
 Two honest notes. First, the build secret here is cosmetic: the `RUN` only checks that a key exists. The real fix is simply **not putting the key in the image at all**. `RUN --mount=type=secret` is for builds that genuinely need a secret (for example `pip install` from a private package index), and the check step stands in for that. Second, `-e` keeps the key out of the **image**, not out of sight: `docker inspect` on the container shows it (see Verify), and typing the key inline lands in your shell history. In production, use a secrets manager or file-based secrets (Docker, Compose or Kubernetes secrets).
 
-## ✅ Verify it yourself
+## Verify it yourself
 The same search that found the key before:
 ```bash
 docker history --no-trunc d14-weather:fixed | grep z2h-demo-key
@@ -184,16 +184,16 @@ docker history --no-trunc d14-weather:shared | grep -c z2h-demo-key
 ```
 That is why a real leak means **rotating the key**, not just rebuilding.
 
-## 🎯 Key takeaways
+## What to remember
 - Every build step is saved as a layer, with its command and arguments, and anyone who can pull the image can read them (`docker history --no-trunc`).
 - A build `ARG` used in a `RUN` is recorded with its value. Files written during the build are in the image too.
 - Use **build secrets** (`--secret` and `RUN --mount=type=secret`) for things the build needs, and **runtime** configuration for things the app needs. `-e` keeps the key out of the image but not out of `docker inspect` or shell history, so in production use a secrets manager or file-based secrets.
 - If a key might have leaked, **rotate it**. Deleting the image does not un-leak a key.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > If it's in the image, it's public. Secrets travel separately.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

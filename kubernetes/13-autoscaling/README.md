@@ -1,14 +1,16 @@
-# Lab K13: Autoscaling with the HorizontalPodAutoscaler
+# Lab K13 · Autoscaling with the HorizontalPodAutoscaler
 
 > ⏱ 40 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+The crowd arrives and the Pod wall grows by itself. The crowd leaves and it shrinks. It looks like magic in a demo, but there's simple arithmetic underneath, and one small mistake (no resource requests) quietly breaks it.
+
+## What you'll learn
 - Install **metrics-server** and use `kubectl top`
 - Autoscale a Deployment on CPU with an **HPA**
 - Why HPA needs resource **requests**
 - How scale-up and scale-down behave (stabilisation windows)
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K13](images/lab-concept.svg)
 
@@ -19,7 +21,7 @@ metrics-server ──(CPU per Pod)──▶ HPA controller: desired = ceil(curre
 ```
 Example: 2 Pods at 150% of request, target 50% → `ceil(2 × 150/50)` = **6 Pods**.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Check metrics-server
 You installed it during setup (and used `kubectl top` in K01). Check that it is still answering:
@@ -74,13 +76,13 @@ kubectl describe hpa api | grep -i -A2 'warning\|failed' | head -6
 kubectl apply -f kubernetes/13-autoscaling/hpa.yaml     # restore
 ```
 
-## 🏭 In production
+## In production
 - HPA on CPU is a start. Many teams scale on **requests per second, queue length, or latency** using custom or external metrics (Prometheus Adapter, **KEDA**).
 - The HPA adds Pods, but Pods need **nodes**: pair it with **Cluster Autoscaler** or **Karpenter** so the cluster grows too.
 - Set `minReplicas` ≥ 2 for production availability, and make sure `maxReplicas` fits within your ResourceQuota.
 - Don't use HPA and manual `kubectl scale` on the same Deployment; the HPA will override you.
 
-## 🏆 Challenge
+## Challenge
 Set the HPA's `minReplicas` to 3 and apply it without sending any load. Predict how many Pods you will have in a minute, and why.
 
 <details><summary>Check your answer</summary>
@@ -88,20 +90,20 @@ Set the HPA's `minReplicas` to 3 and apply it without sending any load. Predict 
 Three: the HPA never lets the count fall below the minimum, so it scales the Deployment up on its own.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. HPA shows <code>&lt;unknown&gt;</code> for targets. Two likely causes?</summary>
 
 metrics-server isn't installed or working, or the Pods have no CPU **requests** (utilisation is a percentage of the request).
 </details>
 
-## 🔥 Now break it
+## Now break it
 When the autoscaler shrugs:
 - [S5.3](../scenarios/5-scaling-self-healing-and-releases/3-showdown-hpa-not-scaling/README.md): the autoscaler says unknown
 - [S5.x5](../scenarios/5-scaling-self-healing-and-releases/exercises/5-autoscaler-pointing-at-nobody/README.md): an autoscaler pointing at a Deployment that does not exist
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete pod load --ignore-not-found; kubectl delete -f kubernetes/13-autoscaling/hpa.yaml
 ```
 
-➡️ Next: [K14: RBAC & ServiceAccounts](../14-rbac/README.md)
+➡️ Next: [K14 · RBAC & ServiceAccounts](../14-rbac/README.md)

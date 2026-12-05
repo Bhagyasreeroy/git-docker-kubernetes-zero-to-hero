@@ -1,17 +1,17 @@
-# 🎤 SHOWTIME: The Instructor's Run-of-Show
+# Showtime: how I run this course live
 
-> Deliver Docker & Kubernetes like a product launch. Every concept gets a **moment** the audience *sees* happen on the big screen, on their own phones, or both.
+> This is my run-of-show for teaching Docker and Kubernetes to a room full of people. I treat it a bit like a product launch: every concept gets a **moment** the audience sees happen, on the big screen, on their own phones, or both.
 >
-> This guide covers **what to run, what to say, and what the room experiences**. The labs hold the detail; this is the performance.
+> It covers what to run, what to say, and what the room should experience. The labs have all the detail; this page is about the delivery. Take it, change the stories to ones your audience knows, and make it yours.
 
 ---
 
-## 🎬 The 3 rules of the show
+## Three rules I don't break
 1. **Show, then explain.** Never define a concept before the audience has seen it happen. "What just happened?" is the best question in teaching.
 2. **Make them predict.** Before every "wow", ask *"What do you think will happen?"*, and take a show of hands. Being surprised is what makes it stick.
 3. **Their phones are part of the demo.** The Showdown app is a live vote. When *their* votes survive *your* chaos, they feel it.
 
-## 🧰 Stage setup (the night before)
+## Stage setup (the night before)
 ```bash
 ./scripts/check-prereqs.sh --pull      # everything cached: no Wi-Fi drama on stage
 docker build -t z2h/api:1.0 apps/api                       # for the live Docker demo
@@ -149,7 +149,7 @@ Close with the checklist on screen: *"Every line on this list is something you *
 
 ---
 
-## 🧯 When things go wrong on stage (they will, and that's a gift)
+## When things go wrong on stage (they will, and that's a gift)
 | Problem | Turn it into a lesson |
 |---|---|
 | Image pull is slow | *"This is why we pre-pull and why image size matters"* → preview of Lab D05. Instructor: run `docker/scenarios/preload.sh` (Kubernetes: `kubernetes/scenarios/preload.sh`) the day before ([Docker checklist](docker/scenarios/README.md), [Kubernetes checklist](kubernetes/scenarios/README.md#instructor-preload-checklist)) |
@@ -158,7 +158,7 @@ Close with the checklist on screen: *"Every line on this list is something you *
 | Phones can't connect | Hotspot plan B, or `kubectl port-forward --address 0.0.0.0`, or demo solo and use the curl voting loop |
 | Laptop dies | Killercoda: the whole course runs in a browser |
 
-## 🗓️ Suggested formats
+## Suggested formats
 | Format | Cover |
 |---|---|
 | **3-hour keynote workshop** | Act 0 (short), Scenes 1–3, 5–7, 9–12, then the Gauntlet (demo-led, audience votes) |

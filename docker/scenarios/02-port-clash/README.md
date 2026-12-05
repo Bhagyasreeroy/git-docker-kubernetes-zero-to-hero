@@ -7,10 +7,10 @@
 
 There is **no Dockerfile in this scenario**, because both apps are ready-made third-party images that we run exactly as published, so the only thing you write is the two `docker run` lines.
 
-## 📖 The story
+## The story
 It's hackathon night at a Bengaluru startup. Your team already has Excalidraw open on port 8102 for the whiteboard session. Someone says, *"Start IT-Tools too, we need a JSON formatter,"* and pastes the same `-p` flag they used before. Docker prints an error, nobody reads it, and IT-Tools never shows up. Two great apps, one door.
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A container lives on its own private network, so by default nothing on your laptop (and nothing in your browser) can reach it. **Publishing a port** with `-p HOST:CONTAINER` cuts a door through that wall:
 
 - the number **after** the colon is the port the app listens on *inside* the container (Excalidraw and IT-Tools both serve web pages on `80`);
@@ -22,12 +22,12 @@ Think of a hotel: the guests are in rooms (containers), and visitors come to the
 browser ──▶ localhost:8102 ──(-p 8102:80)──▶ container, port 80
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A VM with two services that both want 8080** (developer, SRE).
 - **A forgotten dev server** still running from last week, quietly holding a port (every developer).
 - **Local Postgres vs Docker Postgres** both wanting 5432 on a laptop (developer).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 > 🐢 First run on this machine? `docker run` first prints `Unable to find image '…' locally` and a few download lines, then the container ID. That's normal, not an error.
 
@@ -54,7 +54,7 @@ docker: Error response from daemon: failed to set up container networking: drive
 
 **Shortcut:** `python3 break/run.py` types the same two lines for you. It prints each one as `▶ $ docker run …` before running it, so you can compare with the lines above.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. Every step compares what you *typed* (the two lines above) with what Docker *did*.
 
 **1. Read the error slowly.** *Why first: the error is the only thing Docker said, and it is easy to skim past.* Say the last words out loud: *"Bind for 0.0.0.0:8102 failed: port is already allocated."* Which port? Who might have it?
@@ -106,13 +106,13 @@ docker port d02-tools
 ```
 The first command shows the mapping. The second prints nothing: `d02-tools` never got a port.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The **host** side of `-p 8102:80` is shared by the whole laptop, and a host port can be bound by only one container (or program) at a time. `d02-draw` already held 8102, so Docker refused to start `d02-tools` and left it in `Created`. The container side, port 80, was never the problem: every container has its own private port 80, so it can repeat freely.
 </details>
 
-## 🔧 Fix it
+## Fix it
 What changed: only the number *before* the colon in line 2 (there are no files to `diff` here; the "file" is the command):
 ```
 before:  docker run -d --name d02-tools -p 8102:80 corentinth/it-tools:2024.10.22-7ca5933
@@ -128,7 +128,7 @@ Or run the shortcut, which does the same and prints both commands first:
 python3 fix/run.py
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 docker ps --filter name=d02- --format '{{.Names}}  {{.Ports}}'
 ```
@@ -146,16 +146,16 @@ HTTP/1.1 200 OK
 HTTP/1.1 200 OK
 ```
 
-## 🎯 Key takeaways
+## What to remember
 - `-p HOST:CONTAINER`: the host side must be unique, the container side can repeat.
 - A container stuck in `Created` was built but never started; the error told you why.
 - `docker ps --filter publish=PORT` finds who holds a port; `docker port NAME` shows a container's mappings; `docker inspect` shows what you asked for.
 - When a port is taken, change the host number, not the app.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Read the first error line slowly. It usually names the culprit.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

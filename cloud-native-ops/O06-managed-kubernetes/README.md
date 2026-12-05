@@ -2,6 +2,8 @@
 
 > ⏱ 30 min · 🟡 · Read-only: needs no cloud account, and **nothing here is executed by the lab scripts** (a cloud costs money and needs your own account). Everything you learned transfers; this page shows what changes.
 
+Everything you've learned on your laptop works on EKS, GKE and AKS. What changes is who runs the control plane, and which jobs stay yours. This page is about that difference, so the cloud doesn't feel like starting over.
+
 ## 1. What the provider takes over
 | | On your laptop (kind, minikube) | Managed (EKS · GKE · AKS) |
 |---|---|---|
@@ -55,5 +57,5 @@ Afterwards, the **same** `kubernetes` and `helm` providers from this track point
 2. **Create it from code** (above) so the **destroy** is one command too.
 3. **Practise on the free tier or a throwaway project**, never on the account that holds anything important.
 
-## ✅ You can now
+## You can now
 Say what a managed service takes off your plate and what stays yours · list the day-2 jobs · read a cluster-as-code module and know where it plugs into the rest of this track.

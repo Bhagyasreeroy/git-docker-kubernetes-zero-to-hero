@@ -1,4 +1,4 @@
-# 🏁 Production Ready: run the IPL Match Day like a real business
+# Production Ready: run the IPL Match Day like a real business
 
 > ⏱ about 2.5 hours (the ⭐ steps are a 60-minute live path) · 🔴 Advanced · Needs: any cluster from the Kubernetes labs (Kubernetes **1.30 or newer**), `kubectl`, `helm`, `python3`, `curl`, 3 GB free memory
 > **The goal:** take an app that *works* and make it **scale, survive, stay safe, stay backed up, stay affordable, and be measurable.** This is the project that joins everything: Terraform builds it, the pipeline ships it, Prometheus watches it, Kubernetes runs it.
@@ -7,14 +7,14 @@
 
 > 🧭 **Before you begin (30 seconds, same for every project)**
 > 1. Open a terminal **in the course folder** (the one that contains `cicd-observability/` and `cloud-native-ops/`). Check with `ls`. Every command below is written to run from there, so you never need `cd`.
-> 2. `kubectl get nodes` must show every node **Ready**. If it errors, fix your cluster first (kind, minikube, Docker Desktop, Killercoda or iximuz all work).
+> 2. `kubectl get nodes` must show every node **Ready**. If it errors, fix your cluster first (kind, minikube, Docker Desktop, Killercoda or iximiuz all work).
 > 3. Run **one project at a time**. Finished? Run its `cleanup.sh` before starting another.
 > 4. Every step ends with a ✔ or ✖ line. If you see a ✖, read the `→` hint under it. Still stuck? Copy that line and what is printed after it, and ask.
-> 5. In a browser lab (Killercoda, iximuz) pages like Grafana open through the lab's **port / Traffic** panel, not `localhost`; each step says which port.
+> 5. In a browser lab (Killercoda, iximiuz) pages like Grafana open through the lab's **port / Traffic** panel, not `localhost`; each step says which port.
 > 6. 📝 **This is a demo, not production.** On a small lab (under about 2.6 GB free) the scripts print a *DEMO MODE* / *SMALL LAB* notice and switch to **smaller demo sizes** by themselves (for example Jenkins with a 512 MB Java heap, Prometheus keeping 2 hours of data); force the normal sizes with `SMALL_LAB=0`. A real cluster would give each of these tools more room (for example Jenkins about 2 GB, Prometheus several GB) and would run them on separate nodes. If a Pod stays Pending or keeps restarting, memory is the reason: free some or use a bigger cluster.
 > 7. 💻 **Best way to learn: your own computer.** [Run every project on a local kind cluster](../../../cicd-observability/local-cluster/README.md) that stays up until you stop it (`local-cluster.sh check` tells you if your machine is ready).
 
-## 🧠 The idea, in one IPL final
+## The idea, in one IPL final
 Your **IPL Match Day** app is fine on a normal Tuesday. Then the final arrives: **20× the fans** open it in the last over, an intern accidentally wipes the predictions ledger, someone ships an image called `latest` on a Friday night, and the accountant asks why you pay for the dev servers at 3 a.m. when nobody is there.
 
 | The final-night problem | The production answer | You will run |
@@ -37,7 +37,7 @@ Your **IPL Match Day** app is fine on a normal Tuesday. Then the final arrives: 
    ledger (Redis + disk) ──every 5 min──▶ backup disk ──restore──▶ ledger               night shift: dev off 22:00, on 07:00
 ```
 
-## 🧰 Step 0: build it all ⭐ (8 minutes, checks itself)
+## Step 0: build it all ⭐ (8 minutes, checks itself)
 **First time on this machine?** Get the course (if the folder already exists, git says so and you can ignore that) and go into it. Do NOT use `--depth`: Jenkins needs the full history.
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
@@ -58,7 +58,7 @@ Everything below also works piece by piece. **Every drill prints ✔ or ✖**, s
 
 > 📝 **Honest note on monitoring.** Match Day exposes `/metrics` (including `predictions_total`) and Prometheus scrapes it if See Everything is installed. But See Everything's ready-made dashboards and alerts are written for the *chai stall* app, so they will not show Match Day panels. Use `kubectl` and the drill output here.
 
-## 📈 Step 1: the final-over rush ⭐ (10 minutes)
+## Step 1: the final-over rush ⭐ (10 minutes)
 Open a second terminal and watch: `kubectl -n iac-prod get hpa,pods -w`. In the first:
 ```bash
 ./cloud-native-ops/projects/production-ready/scripts/rush.sh --seconds 90 --workers 4
@@ -70,14 +70,14 @@ Four fans make predictions as fast as they can for 90 seconds. Read the output:
 
 *Why does prod scale so easily?* The chart asks for `25m` of CPU per Pod, so 70% is only `17m`: the lab scales quickly on purpose. Open [`envs/prod.tfvars`](../infra-factory/infra-repo/terraform/envs/prod.tfvars): *min 2, max 5*. Who decided prod may never go beyond 10? The policy file from the Infra Factory.
 
-## 💀 Step 2: a Pod dies in the middle of the rush ⭐ (5 minutes)
+## Step 2: a Pod dies in the middle of the rush ⭐ (5 minutes)
 ```bash
 ./cloud-native-ops/projects/production-ready/scripts/gameday.sh kill
 ```
 It starts a rush, **kills a Pod** at second 25, and checks that at most 1% of predictions failed and that the Deployment is whole again. Why is it nearly clean? (1) there are **2+ Pods**, (2) the **Service** stops sending to a Pod that is going away, (3) the **ReplicaSet** starts a replacement, (4) the **PodDisruptionBudget** stops a voluntary drain from taking the last ones. Four ideas you met in Labs K04, K05, K17, now working together.
 *Try it where it hurts:* scale `iac-dev` to its single Pod and kill it during a rush. A handful of failures: *that* is why prod has two.
 
-## 🛡️ Step 3: the rule-keeper ⭐ (10 minutes)
+## Step 3: the rule-keeper ⭐ (10 minutes)
 ```bash
 ./cloud-native-ops/projects/production-ready/scripts/gameday.sh policy
 ```
@@ -102,7 +102,7 @@ kubectl patch validatingadmissionpolicybinding z2h-image-needs-a-version --type=
 ✔ The `create deployment` line is refused by `z2h-image-needs-a-version` again. That is how you introduce a rule without breaking everyone's Monday.
 **Two locks on one door:** the plan-time check (conftest, Infra Factory Stage 8) and this admission check protect the same things at different moments. The first is cheap and early; the second cannot be bypassed.
 
-## 💾 Step 4: lose everything, get it back ⭐ (10 minutes)
+## Step 4: lose everything, get it back ⭐ (10 minutes)
 **1. The ledger holds 1000 predictions.**
 ```bash
 ./cloud-native-ops/projects/production-ready/scripts/ledger.sh seed 1000
@@ -124,10 +124,10 @@ kubectl patch validatingadmissionpolicybinding z2h-image-needs-a-version --type=
 ```
 ✔ `✔ the ledger is back, holding 1000 predictions`. The count returns to **1000**. ✖ Not 1000? → `./cloud-native-ops/projects/production-ready/scripts/ledger.sh backups` lists the backups. Or run all four as a drill that checks the number: `./cloud-native-ops/projects/production-ready/scripts/gameday.sh restore`.
 🔙 **Nothing to undo:** the drill ends with the ledger restored. To start over: `./cloud-native-ops/projects/production-ready/scripts/ledger.sh seed 1000`.
-Now think like the owner: the backup runs every 5 minutes, so you may lose **up to 5 minutes** of predictions. That number is your **RPO**. The restore took about a minute: that is your **RTO**. Write both on the wall. Which one would you like to be smaller, and what would it cost? (Read [case file 2](docs/case-files.md): five backups, none restorable.)
+Now think like the owner: the backup runs every 5 minutes, so you may lose **up to 5 minutes** of predictions. That number is your **RPO**. The restore took about a minute, and that's your **RTO**. Write both on the wall. Which one would you like to be smaller, and what would it cost? (Read [case file 2](docs/case-files.md): five backups, none restorable.)
 Open [`10-ledger.yaml`](manifests/10-ledger.yaml) and find the three safety habits: the backup **checks its own output**, the old copies are **pruned** (only the newest 5 stay), and `concurrencyPolicy: Forbid` **never runs two at once**.
 
-## 💸 Step 5: money and the night shift (10 minutes)
+## Step 5: money and the night shift (10 minutes)
 **1. Who costs what.**
 ```bash
 ./cloud-native-ops/projects/production-ready/scripts/cost-report.py
@@ -150,7 +150,7 @@ The cost report only works because **every workload carries `z2h/owner` and `z2h
 The night shift is a **CronJob in Indian time** (`timeZone: Asia/Kolkata`): 22:00 down, 07:00 up. Its permissions are **only** in `iac-dev` and `iac-staging`: `kubectl auth can-i patch deployments/scale -n iac-prod --as=system:serviceaccount:ipl-ops:night-shift` says **no**, and the admission policy would refuse anyway. (The rupee rates are an illustrative rate card; change them with `--cpu-rate` and `--mem-rate`.)
 *Right-sizing:* once `metrics-server` has data, the report shows how much of the reserved CPU is **used**. Reserved but unused is money paid for nothing. Lower the requests, or let the autoscaler decide.
 
-## 📊 Step 6: are we getting better? DORA ⭐ (10 minutes)
+## Step 6: are we getting better? DORA ⭐ (10 minutes)
 Ship a few changes first, so there is history. A deployment is one Helm revision, so it needs a **real change**: a new image version. Build it (about 1 minute), plan it, apply it:
 ```bash
 ./cloud-native-ops/scripts/ensure-match-image.sh 1.0.1
@@ -192,14 +192,14 @@ HELM_DRIVER=configmap helm rollback match-day -n iac-prod --wait
 ```
 ✔ Measured here: `4 deployments`, `Change failure rate 50% low`, `Time to restore 44 seconds elite`. The bands (elite/high/…) are a **rough guide**; the habit that matters is looking at the **trend** every sprint. Frequent small changes make deploys safer, not riskier: that is the whole DORA finding.
 
-## 🕵️ Step 7: how real companies fail ⭐ (15 minutes)
+## Step 7: how real companies fail ⭐ (15 minutes)
 Read [`docs/case-files.md`](docs/case-files.md): Knight Capital (one server on old code), GitLab (five backups, none restorable), Amazon S3 (one typo), Cloudflare (a rule that ate every CPU). For each, find the project's *lock* that practises the missing safeguard (`gameday.sh skew`, `restore`, `policy`, and the canary in Ship It). Then run the whole thing:
 ```bash
 ./cloud-native-ops/projects/production-ready/scripts/gameday.sh all       # ~5 minutes: every drill, with ✔/✖
 ./cloud-native-ops/projects/production-ready/scripts/verify.sh --full     # everything, plus the drills
 ```
 
-## 🧯 When something is not right
+## When something is not right
 | You see | What it means |
 |---|---|
 | `up.sh` stops in step 1 | read the line it printed: it is the Infra Factory's `up.sh` (Terraform, registry, image). Fix that first |
@@ -209,12 +209,12 @@ Read [`docs/case-files.md`](docs/case-files.md): Knight Capital (one server on o
 | `rush.sh` says no Service | build the environments first (Step 0) |
 | Kubernetes older than 1.30 | the admission policies need 1.30+; everything else works |
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cloud-native-ops/projects/production-ready/scripts/cleanup.sh                     # policies, ledger, night shift AND the Terraform environments
 ./cloud-native-ops/projects/production-ready/scripts/cleanup.sh --keep-environments # only the extras; keep dev and prod
 ```
 It removes the admission policies **first** (so they cannot block their own removal), destroys the environments **through Terraform**, and checks that the namespaces are really gone.
 
-## ✅ What you can now say in an interview
+## What you can now say in an interview
 *"I make a service production-ready on Kubernetes: autoscaling and a PodDisruptionBudget, admission policies for guardrails, tested backup and restore with stated RPO and RTO, cost visibility and scheduled shutdowns for non-prod, and DORA metrics read from release history. I rehearse failures with game days and write case files."*

@@ -10,23 +10,23 @@ Output columns and wording can differ a little between kubectl versions, contain
 
 > **Installs something cluster-wide.** To measure CPU, Kubernetes needs *metrics-server*. If your cluster already has one (say the minikube `metrics-server` addon is enabled, or your playground provides it), `break/run.py` installs nothing and `cleanup.py` never removes it. If not, `break/run.py` installs it into `kube-system` (every object is labelled `z2h.scenario=k25-installed`) and `cleanup.py` removes exactly that. Run this scenario alone, not alongside other scenarios.
 
-## 📖 The story
+## The story
 Meera's team launches the campus-fest voting poll at noon, and the whole college opens it at once. Lakshmi set up an autoscaler the night before: "if the app gets busy, add more copies". Now the load is real, the one app Pod is flat out, and Ravi checks the autoscaler. It has not added a single copy, and instead of a number it says `<unknown>`. The metrics are there. The traffic is there. Why does the autoscaler shrug?
 
 ![Diagram: the setup for S5.3, who talks to whom and what your mission is](../../images/k25-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A **HorizontalPodAutoscaler (HPA)** watches a number and adds or removes Pod copies to keep it near a target. Here the number is CPU, and the target is "50%".
 - **metrics-server** is the add-on that measures how much CPU and memory every Pod uses right now. It is what makes `kubectl top` work. The HPA asks it, about every 15 seconds. A new Pod's first readings take up to a minute to show up.
 - But **50% of what?** CPU use is a raw number (say 120 millicores, "120m", where 1000m is one core). To turn it into a percentage, the HPA divides by something. That something is the Pod's CPU **request**: the amount the Pod told Kubernetes it needs.
 - Think of a restaurant that says "add another waiter when the staff are 50% busy". Busy compared to what? You first have to say how much work one waiter is meant to handle.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Launch day and sale days:** an HPA that quietly does nothing is found out when the traffic arrives (SRE, platform team).
 - **Copy-pasted Deployments:** a Deployment from a tutorial gets an HPA bolted on later, and nobody checks the Pod spec (developer).
 - **Cost reviews:** requests also decide how much room a Pod reserves on a node, so the same number drives scheduling, autoscaling and the bill (platform team, FinOps).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -40,7 +40,7 @@ showdown   Deployment/showdown   cpu: <unknown>/50%   1         4         1     
 ```
 (Your `AGE` will differ.) `-w` prints the current line once, and after that **only when the autoscaler's record changes**. While it is stuck, that can mean nothing new for a minute or two, so a quiet watch is not a frozen one. Leave it running; it comes back to life in the Fix step.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -57,9 +57,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc showdown -n k-25-hpa -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc showdown -n k-25-hpa`).
-- **Shortcut:** `python3 z2h.py open S5.3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S5.3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The HPA targets a percentage of the CPU request, and the Deployment has no request. Before you look:
 1. What will the HPA show under `TARGETS`?
 2. Is metrics-server the problem?
@@ -70,7 +70,7 @@ The HPA targets a percentage of the CPU request, and the Deployment has no reque
 2. No: `kubectl top` works. The percentage has nothing to be divided by.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Which Pods exist, and are they healthy?** Always start with the Pod list.
@@ -140,11 +140,11 @@ kubectl get deployment showdown -n k-25-hpa -o jsonpath='{.spec.template.spec.co
 ```
 Empty. No CPU request (and no limit) anywhere.
 
-## 🪤 The tempting wrong fix: lower the target
+## The tempting wrong fix: lower the target
 "Make the autoscaler more eager."
 Try a lower target percentage, or a higher `maxReplicas`. (Text only.) The HPA still shows `<unknown>`, because it needs the CPU *request* to compute any percentage, and the Deployment has none. The knobs on the HPA cannot fix a missing number in the Deployment.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The HPA's `Utilization` target is "a percentage of the Pod's CPU **request**". The Deployment has no `resources.requests.cpu`, so there is nothing to divide by: the percentage cannot be computed, the HPA reports `<unknown>`, and it never scales. metrics-server was fine all along (`kubectl top` showed the app at about one full core). The fix is not in the HPA or in metrics-server: it is in the Deployment.
@@ -152,7 +152,7 @@ The HPA's `Utilization` target is "a percentage of the Pod's CPU **request**". T
 ![Diagram: the HPA computes usage divided by CPU request, and with no request it shows unknown](../../images/k25-hpa-needs-requests.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, in the **second terminal** start watching the autoscaler (if it is still running from earlier, just leave it):
 ```bash
 kubectl get hpa -n k-25-hpa -w
@@ -200,7 +200,7 @@ kubectl rollout status deployment/showdown -n k-25-hpa --timeout=180s
 ```
 Then watch the autoscaler as above until `TARGETS` shows a number.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -261,20 +261,20 @@ Or open http://localhost:8888 in your browser and cast a vote. Press Ctrl+C in t
 
 Good to know: when the load stops, the HPA waits about 5 minutes before removing copies, so the replica count does not drop right away.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch the autoscaler as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 kube_horizontalpodautoscaler_status_desired_replicas{namespace="k-25-hpa"}
 ```
 With the fix, desired replicas rises under load and current follows it. Before the fix, no CPU request means no percentage, which is the `<unknown>` you saw.
 
-## 🎯 Key takeaways
+## What to remember
 - **`<unknown>` in `kubectl get hpa` means "cannot compute", not "zero".** Read the HPA's conditions and events (`kubectl describe hpa`) for the reason.
 - **Utilization targets are percentages of the request.** Without `resources.requests.cpu` the HPA has nothing to divide by.
 - **`kubectl top` separates the suspects:** if it shows numbers, metrics-server is fine and the problem is somewhere else.
 - **Give the app a limit too,** so one busy copy cannot take a whole node.
 
-## 🏋️ Now you try (optional, 3 minutes)
+## Now you try (optional, 3 minutes)
 1. The HPA target is `50%` of the CPU **request**. If a Pod requests `100m`, at what usage does it ask for more Pods? And what if the request is `10m` instead?
 2. Which is more likely to make an autoscaler flap: a very small request or a generous one? Why?
 
@@ -284,17 +284,17 @@ With the fix, desired replicas rises under load and current follows it. Before t
 2. A very small request. The percentage is a fraction of the request, so a tiny request makes every blip look like a spike. Request what the app needs, not the smallest number that fits.
 </details>
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Autoscaling percentages are percentages of what you requested. No request, no scaling.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in any terminal still running the port-forward, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 This deletes the namespace and, only if this scenario installed it, metrics-server. If you press Ctrl+C in the middle of `break/run.py`, just run `cleanup.py`: it is safe at any point.
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What is a utilisation percentage a percentage of?
 2. Why did `kubectl top` work while the HPA did not?
 3. What is the fix?

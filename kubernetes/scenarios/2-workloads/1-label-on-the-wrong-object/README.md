@@ -10,14 +10,14 @@ Output columns and wording can differ a little between kubectl versions and clus
 
 > 🧭 **Section 2, "Workloads".** Deployments and ReplicaSets: labels on the Deployment are not the labels on its Pods. Less hand-holding, and one trap that *looks* like it works.
 
-## 📖 The story
+## The story
 Meera's samosa stall has two fryers (Pods) and one signboard (a Service). She did the sensible, tidy thing: she put the badge `app: samosa` on the Deployment. It is right there if you ask the Deployment. It is exactly what the signboard asks for.
 
 And yet the stall is open, both fryers are hot, and the visitor is going hungry. It is a bit like hanging the "OPEN" sign on the licence in the drawer and wondering why nobody walks in.
 
 ![Diagram: the setup for S2.1, who talks to whom and what your mission is](../../images/k32-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S2.1](../../images/k32-label-wrong-object.svg)
 
@@ -33,7 +33,7 @@ Every Kubernetes object has its **own** labels. The labels on a Deployment descr
         └─ Pod  labels: stall=samosa-fryer     ← what the Service actually sees
 ```
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 `kubectl get deployment samosa --show-labels` is going to show `app=samosa`, the exact label the Service wants.
 1. Will the Service find its Pods? Yes or no, and why?
 2. Which command would settle it in one line?
@@ -43,7 +43,7 @@ Every Kubernetes object has its **own** labels. The labels on a Deployment descr
 No. The Service looks at the labels on the **Pods**, and a Deployment's own labels are not passed down. One line settles it: <code>kubectl get pods --show-labels</code>. Always look at the Pods, not at the thing that makes them.
 </details>
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -52,7 +52,7 @@ kubectl logs -f visitor -n k-32-wrong-object
 ```
 You should see ❌ lines saying nobody is serving samosas, while `kubectl get pods` insists the Pods are `Running` and `1/1`. Stop the log with Ctrl+C.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -69,9 +69,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc samosa -n k-32-wrong-object -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc samosa -n k-32-wrong-object`).
-- **Shortcut:** `python3 z2h.py open S2.1` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S2.1` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔍 Investigate: you drive
+## Investigate: you drive
 No step list this time, just the questions a good engineer asks. Hints are there if you need them.
 
 **Q1. Is the Service finding anything at all?**
@@ -103,7 +103,7 @@ kubectl get deployment samosa -n k-32-wrong-object -o yaml
 Find the two `labels:` blocks. One is under the top-level `metadata:`, the other is under `spec.template.metadata:`. Only the second one is copied onto Pods.
 </details>
 
-## 🪤 The tempting wrong fix: label the Pod by hand
+## The tempting wrong fix: label the Pod by hand
 This one *works*, which is exactly why it is dangerous. Try it.
 ```bash
 POD=$(kubectl get pods -n k-32-wrong-object -l stall=samosa-fryer -o name | head -1)
@@ -116,13 +116,13 @@ kubectl get pods -n k-32-wrong-object --show-labels
 ```
 The replacement was stamped from the **template**, which still lacks the label. The fix vanished with the Pod. A fix that does not survive a restart is a loan, not a fix.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The label `app: samosa` was put on the Deployment object, but the Pod template only carries `stall: samosa-fryer`. Pods are stamped from the template, so they never get `app: samosa`, and the Service (which selects `app: samosa`) matches nothing. Labels are per object and do not flow downwards.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
@@ -136,27 +136,27 @@ kubectl patch service samosa -n k-32-wrong-object --type merge -p '{"spec":{"sel
 ```
 You will also find that you cannot "fix" the Deployment by editing its `spec.selector`: Kubernetes refuses, because that field is immutable.
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 cd .. && ./check.sh
 ```
 Then replay the trap from above: delete a Pod and confirm the replacement is still found. If it is, your fix survives restarts.
 
-## 🎯 Key takeaways
+## What to remember
 - **Labels belong to one object each.** A Deployment's labels are not copied to its Pods.
 - **Pods are stamped from `spec.template.metadata.labels`.** That is the only place that counts for the Service.
 - **A Deployment's `spec.selector` is immutable**, but you can add labels to the template.
 - **A manual `kubectl label pod` is temporary.** The next replacement Pod starts clean.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Put the badge on the fryer, not on the licence in the drawer.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Helm charts** where the top-level `labels` and the Pod template labels are written in two different places, and only one got updated (platform team).
 - **Someone ran `kubectl label deployment …`** hoping it would reach the Pods (developer).
 - **A hot-fix `kubectl label pod`** that "worked" until the next deploy wiped it (SRE, 2 AM).
 
-## 🧹 Clean up
+## Clean up
 ```bash
 python3 cleanup.py
 ```

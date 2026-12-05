@@ -1,14 +1,16 @@
-# Lab D09: Health Checks & Restart Policies
+# Lab D09 · Health Checks & Restart Policies
 
 > ⏱ 35 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+"The container is running" and "the app works" are not the same sentence. A service can sit in `Up 3 days` while returning errors to every single user. This lab teaches Docker to tell the difference, and shows what it does, and doesn't do, about it.
+
+## What you'll learn
 - Why **"running" is not the same as "healthy"**
 - Write and debug a `HEALTHCHECK`
 - Restart policies: `no`, `on-failure`, `always`, `unless-stopped`
 - Recognise a crash loop
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 Docker knows whether a **process** is alive. It does not know whether your **app** works. A web server can be stuck, misconfigured, or cut off from its database while the process happily runs.
 
 A **health check** is a command Docker runs inside the container periodically:
@@ -19,7 +21,7 @@ A **restart policy** decides what happens when the main process **exits**.
 
 > ⚠️ Plain Docker does **not** restart *unhealthy* containers. It only reports them. Orchestrators like Kubernetes act on health (Lab K08).
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Watch a health check in action
 ```bash
@@ -82,12 +84,12 @@ docker logs crashy | grep -E 'CRASH|listening'
 
 Now try the same with `--restart no` (the default). The app stays dead until a human notices. That's the difference between a 2-second blip and a 2 a.m. phone call.
 
-## 🏭 In production
+## In production
 - Health checks should be **cheap and fast**. A check that runs a heavy database query every 5 seconds can itself cause an outage.
 - Separate **liveness** ("am I stuck? restart me") from **readiness** ("can I take traffic right now?"). Kubernetes models these as separate probes. Mixing them up is a classic cause of cascading failures: if the database blips, every app instance restarts at once.
 - Restart loops hide problems. Alert on restart counts, and always read the logs of the *previous* run.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A container is "unhealthy". Will Docker restart it?</summary>
 
 No. Standalone Docker only reports health. (Swarm and Kubernetes act on it.) Restart policies react to the process *exiting*.
@@ -97,9 +99,9 @@ No. Standalone Docker only reports health. (Swarm and Kubernetes act on it.) Res
 If the database has a short outage, every app instance fails its check and is restarted at the same moment. That turns a small blip into a full outage and a thundering herd on recovery.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f h1 h2 r-no r-onfail r-always crashy 2>/dev/null
 ```
 
-➡️ Next: [D10: Registries, Tags & Image Distribution](../10-registry-tags/README.md)
+➡️ Next: [D10 · Registries, Tags & Image Distribution](../10-registry-tags/README.md)

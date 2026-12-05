@@ -1,13 +1,15 @@
-# Lab K03: Namespaces, Labels & Selectors
+# Lab K03 · Namespaces, Labels & Selectors
 
 > ⏱ 30 min · 🟢 Beginner
 
-## 🎯 What you'll learn
+This lab looks boring on paper, and it's the one people skip. Then a Service routes to nothing because of a one-letter label typo, and an afternoon disappears. Thirty minutes here saves that afternoon.
+
+## What you'll learn
 - Namespaces: how teams and environments share one cluster
 - Labels and selectors: the "glue" that connects Deployments, Services and Pods
 - Annotations, and the recommended label conventions
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K03](images/lab-concept.svg)
 
@@ -15,7 +17,7 @@
 - A **label** is a key/value tag on an object (`app=shop`, `env=prod`).
 - A **selector** is a query over labels (`app=shop,env=prod`). Deployments find their Pods by selector, and Services find their endpoints by selector. **A wrong label equals a broken app** ([scenario S3.1](../scenarios/3-services-ingress-and-networking/1-it-tools-no-endpoints/README.md)).
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Create namespaces and labelled pods
 ```bash
@@ -68,7 +70,7 @@ kubectl delete ns team-a team-b
 ```
 ⚠️ In production, `kubectl delete ns` is one of the most destructive commands there is.
 
-## 🏭 Recommended labels
+## Recommended labels
 ```yaml
 metadata:
   labels:
@@ -81,7 +83,7 @@ metadata:
 ```
 Tools like dashboards, Helm, and cost reports rely on these.
 
-## 🏆 Challenge
+## Challenge
 Without editing any file, print the name and namespace of every Pod in the cluster that has the label `tier=api` and `env=prod`.
 
 <details><summary>Check your answer</summary>
@@ -89,7 +91,7 @@ Without editing any file, print the name and namespace of every Pod in the clust
 `kubectl get pods -A -l tier=api,env=prod -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name`. Commas in a selector mean AND.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Can two Pods named <code>api</code> exist in the same cluster?</summary>
 
 Yes, if they are in different namespaces.
@@ -99,4 +101,4 @@ Yes, if they are in different namespaces.
 No. Network isolation requires NetworkPolicies (and a CNI that enforces them).
 </details>
 
-➡️ Next: [K04: Deployments & ReplicaSets](../04-deployments/README.md)
+➡️ Next: [K04 · Deployments & ReplicaSets](../04-deployments/README.md)

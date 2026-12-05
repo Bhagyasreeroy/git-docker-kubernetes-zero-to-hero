@@ -1,15 +1,17 @@
-# Lab K06: Rolling Updates: "One More Thing…" 🦄
+# Lab K06 · Rolling Updates: "One More Thing…" 🦄
 
 > ⏱ 50 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+This is the moment the whole live session builds up to (it's the headline act in [SHOWTIME](../../SHOWTIME.md)): people are voting on their phones, a new version ships, and nobody gets a single error. In this lab you do that yourself. Then you ship a broken release and watch Kubernetes refuse to let it hurt anyone.
+
+## What you'll learn
 - Ship a new version **while people are using the app**, with **zero failed requests**
 - `maxSurge` / `maxUnavailable` and what they mean for capacity
 - Watch a **broken release get stuck** while users notice nothing
 - Roll back in one command, and record *why* each revision exists
 - The `preStop` trick that real platforms use for truly zero-downtime deploys
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K06](images/lab-concept.svg)
 
@@ -20,7 +22,7 @@ Change anything in the Pod template (image, env, ...) and the Deployment creates
 ```
 With `maxUnavailable: 0`, an old Pod is only removed once a new one is **Ready**. A broken version can never replace working ones.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Deploy v1 (Cats vs Dogs)
 ```bash
@@ -96,12 +98,12 @@ kubectl set resources deployment/api --requests=cpu=50m,memory=32Mi
 kubectl rollout resume deployment/api           # ONE rollout containing both changes
 ```
 
-## 🏭 In production
+## In production
 - Rollouts are only as safe as your **readiness probes** (K08).
 - Canary releases, blue/green, and automatic rollback on error spikes: **Argo Rollouts**, **Flagger**, or Gateway API weights (K12).
 - CI/CD pipelines run `kubectl rollout status --timeout=…` and fail the deploy if it doesn't finish.
 
-## 🏆 Challenge
+## Challenge
 Roll out an image that does not exist (`vellankikoti/z2h-api:9.9`) and watch the vote page while it happens. Does the site stay up? Then undo it in one command.
 
 <details><summary>Check your answer</summary>
@@ -109,7 +111,7 @@ Roll out an image that does not exist (`vellankikoti/z2h-api:9.9`) and watch the
 Yes, it stays up: the new Pod sits in `ImagePullBackOff`, never becomes Ready, and the old Pods keep serving. `kubectl rollout undo deployment/api` returns to the last good revision.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. replicas=4, maxSurge=1, maxUnavailable=0. Max Pods during a rollout? Min ready?</summary>
 
 At most 5 Pods; never fewer than 4 ready.
@@ -119,12 +121,12 @@ At most 5 Pods; never fewer than 4 ready.
 The new Pod never became Ready, and `maxUnavailable: 0` forbids removing old Pods until new ones are Ready.
 </details>
 
-## 🔥 Now break it
+## Now break it
 A release can go wrong while visitors are watching:
 - [S5.4](../scenarios/5-scaling-self-healing-and-releases/4-showdown-bad-rollout/README.md): a bad rollout that Kubernetes holds back safely
 - [S5.2](../scenarios/5-scaling-self-healing-and-releases/2-showdown-slow-start/README.md): an app that needs time to start
 
-## 🧹 Cleanup
+## Cleanup
 Keep the stack for K07, or: `kubectl delete -f kubernetes/06-rollouts/deployment.yaml -f kubernetes/stack/`
 
-➡️ Next: [K07: ConfigMaps & Secrets](../07-config-secrets/README.md)
+➡️ Next: [K07 · ConfigMaps & Secrets](../07-config-secrets/README.md)

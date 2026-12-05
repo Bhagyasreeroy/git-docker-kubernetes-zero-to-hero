@@ -1,12 +1,12 @@
-# G-07: git pull refuses: "local changes would be overwritten"
+# G-07 · git pull refuses: "local changes would be overwritten"
 
-## 📖 The story
+## The story
 You are halfway through an edit in `api/app.py` (a 30-second cap for `/api/burn`), not ready to commit. Lakshmi asks you to pull her urgent change for the fest final. `git pull` refuses.
 
-## 🔥 Symptoms
+## Symptoms
 - `git pull` prints `error: Your local changes to the following files would be overwritten by merge:` and `api/app.py`.
 
-## 🔍 Investigate
+## Investigate
 ```bash
 cd /tmp/z2h-git-ts/07-pull-blocked-local-changes/you
 git status
@@ -35,5 +35,5 @@ bash ../check.sh
 (Alternative: commit your work first, then `git pull --rebase`.) Throwing the edit away (`git restore api/app.py`) also makes the pull work, and loses your work.
 </details>
 
-## 🏭 Production lesson
+## Production lesson
 `git stash` is the fastest way to switch context. Do not leave things there for weeks; `git stash list` shows what is there. If your Git config has `pull.rebase=true`, the message reads differently (`cannot pull with rebase: You have unstaged changes.`); the fix is the same.

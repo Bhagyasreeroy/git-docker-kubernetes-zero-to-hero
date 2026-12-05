@@ -8,10 +8,10 @@
 
 🪟 Windows with WSL: keep this repo inside the Linux filesystem (`~/…`), not under `/mnt/c/…`. Bind mounts from `/mnt/c` are slow and can behave differently; the scripts build an absolute path from their own location, which works best on the Linux side.
 
-## 📖 The story
+## The story
 Priya's portfolio is back, now served by **nginx** and packed into a Docker image. Last week her teammate Ravi said: *"Mount a folder so we can edit the page live, no rebuild!"* So the container was started with a `-v` flag, pointing at a folder of team notes. Today the placement drive link goes out and the page shows **403 Forbidden**. The image was built an hour ago, with the website inside. Priya even re-built it twice, just in case. Nothing changed. Where did her portfolio go?
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A **bind mount** (`-v /some/folder:/path/in/container`) puts a folder from your laptop at a path inside the container. It is how you edit code live, and how you hand a config file to a container.
 
 The surprise: a mount **covers** whatever the image already had at that path. It does **not** merge. Think of a **notice board in a hostel corridor**: if someone pins a big chart board over it, you see only the chart. The old notices are still there underneath, but you can't see them, and nginx can't either.
@@ -27,18 +27,18 @@ image:      /usr/share/nginx/html/ ─ index.html, 50x.html
 bind mount: dev-notes/ ──────────────▶ covers it ─▶ container sees only TODO.txt ─▶ nginx: no index.html ─▶ 403
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Config mounts hiding defaults**: you mount your own `conf.d/` folder and the image's default config files vanish (developer, platform team).
 - **`node_modules` hidden by a source mount**: `-v $(pwd):/app` covers the `node_modules` that `npm install` put in the image, and the app can't find its packages (developer).
 - **Kubernetes ConfigMap mounts**: mounting a ConfigMap on a directory replaces the whole directory, not just one file (SRE, platform team).
 
-## 💥 Break it
+## Break it
 ```bash
 python3 break/run.py
 ```
 The script builds the image (website inside) and starts it the way Ravi suggested, with a live-edit folder mounted. The room should see the script finish happily, with no error. Now open http://localhost:8113 (playground: the port 8113 URL): the browser shows **403 Forbidden**, with the word nginx at the bottom.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. (Column layouts of `docker` commands vary a little by Docker version; yours may look slightly different.)
 
 **1. What does the server say?**
@@ -94,13 +94,13 @@ index.html
 ```
 There it is. The website **is** in the image. It was never deleted. It is just covered.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The bind mount `dev-notes/ → /usr/share/nginx/html` **covers** the image's folder. A mount doesn't add files to what is there, it replaces the whole view of that path. The container saw only `TODO.txt`, so nginx found no `index.html` and answered 403. The files in the image were never touched.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 python3 fix/run.py
 ```
@@ -118,7 +118,7 @@ docker run -d --name d13-site -p 8113:80 d13-site:1.0
 ```
 (If you still want live edits, mount your folder on a **different** path, or mount the whole site folder, so nothing important is covered.)
 
-## ✅ Verify it yourself
+## Verify it yourself
 Run these in order, right after the fix:
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' localhost:8113
@@ -148,16 +148,16 @@ index.html
 ```
 Same path, same kind of `-v`, but the files show up. (Only the first time, and only for a volume that starts empty. Remove it with `docker volume rm d13-demo`, or run the cleanup below.)
 
-## 🎯 Key takeaways
+## What to remember
 - A bind mount **covers** what the image has at that path. It doesn't merge.
 - The image is fine; `docker run --rm IMAGE ls PATH` shows what is really inside it.
 - `docker inspect -f '{{json .Mounts}}' NAME` lists every mount on a container. Check it whenever files "disappear".
 - A brand-new **named volume** is filled from the image on first use; a bind mount never is.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > A mount doesn't add, it replaces. Know what you're covering.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

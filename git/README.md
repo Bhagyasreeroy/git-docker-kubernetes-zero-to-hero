@@ -1,9 +1,9 @@
-# 🌿 Track 0: Git: Where Every Change Begins
+# Track 0: Git, where every change begins
 
-Before an app can be containerised or deployed, it has to be **written, saved, shared, reviewed and released**. That's Git. This track turns you into the teammate everyone wants: you commit cleanly, collaborate without overwriting anyone, review through pull requests, and stay calm when something breaks.
+Before you can put an app in a container or deploy it anywhere, someone has to write it, save it, share it, get it reviewed and release it. All of that happens in Git. People skip this track because "I already know `git push`", and then they're the ones who panic when a push gets rejected or a commit vanishes. By the end you'll commit cleanly, work alongside others without overwriting their changes, review through pull requests, and know which undo to reach for when something goes wrong.
 
-### 🥞 The story: you work at Vidyarthi Bhavan, Basavanagudi
-Bengaluru's legendary breakfast spot in Basavanagudi (since 1943): benne dosa, idli vada, filter coffee. *The website, team, prices and incidents in these labs are invented for teaching; they are not the restaurant's real systems.* Every lab is a day on its tech team, maintaining the menu website with **Lakshmi** (lead developer) and **Ravi** (intern). Real problems, real commands:
+### The story: you work at Vidyarthi Bhavan, Basavanagudi
+If you've been to Bengaluru, you've probably queued outside it: the breakfast place in Basavanagudi that's been serving benne dosa, idli vada and filter coffee since 1943. *The website, the team, the prices and the incidents in these labs are made up for teaching. They're not the restaurant's real systems.* Each lab is one day on their tech team, looking after the menu website with **Lakshmi** (lead developer) and **Ravi** (the intern). The problems are the ones every team runs into, and the commands are the real ones:
 
 | # | Lab | The situation | Time | Level |
 |---|---|---|---|---|

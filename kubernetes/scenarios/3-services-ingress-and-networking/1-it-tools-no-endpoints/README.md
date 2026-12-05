@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 Lakshmi's team runs a small "developer toolbox" (IT-Tools) for the whole class. Last week someone tidied the YAML and renamed a label while the rest of the team was at lunch. The deploy went green, `kubectl get pods` shows two happy `Running` Pods, and still every student gets a failed page. Nothing crashed. Nothing restarted. Nobody can get in.
 
 ![Diagram: the setup for S3.1, who talks to whom and what your mission is](../../images/k04-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Pods come and go, and every new Pod gets a new IP address. So you never talk to a Pod directly. You talk to a **Service**: one stable name and address (here `tools`) that sends your request to whichever Pods are alive right now.
 
 - How does a Service know *which* Pods? By **labels**. Every Pod carries labels (`app=tools`, `tier=backend`). The Service holds a **selector**: "send traffic to Pods that have *all* of these labels".
@@ -27,12 +27,12 @@ Pods come and go, and every new Pod gets a new IP address. So you never talk to 
                                    ✗  Pods say: app=tools, tier=backend  (no match: endpoints list is empty)
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A typo in Helm values** (`tier: fronted`) or one label renamed in a refactor: the app deploys fine and nothing can reach it (developer, platform team).
 - **A copy-pasted Service** whose selector still points at the old app's labels (SRE, on-call).
 - **Any "it works with port-forward to the Pod, but not through the Service" mystery**: check the endpoints first.
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -46,7 +46,7 @@ kubectl logs -f visitor -n k-04-no-endpoints
 ```
 You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -63,9 +63,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc tools -n k-04-no-endpoints -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc tools -n k-04-no-endpoints`).
-- **Shortcut:** `python3 z2h.py open S3.1` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S3.1` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The Pods say `Running` and `1/1`. Before you type a single command, say out loud:
 1. Is the *app* broken?
 2. If not, which object would you suspect first, and why?
@@ -75,7 +75,7 @@ The Pods say `Running` and `1/1`. Before you type a single command, say out loud
 The app is fine: a Pod that is `Running` and `1/1` Ready is doing its job. Suspect the thing *between* the visitor and the Pods: the Service. It is the only piece whose whole job is to find Pods, and finding is where this story goes wrong.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. The visitor's log already told us the symptom: requests fail.
 
 **1. Are the Pods OK?**
@@ -147,7 +147,7 @@ kubectl explain service.spec.selector
 ```
 It prints the documentation for that exact field, straight from your cluster's own API. Try `kubectl explain pod.metadata.labels` too. When you meet a field you do not know, `kubectl explain` beats searching the web, because it describes the version you are really running.
 
-## 🪤 The tempting wrong fix: restart the Pods
+## The tempting wrong fix: restart the Pods
 "Have you tried turning it off and on again?" Try it:
 ```bash
 kubectl delete pods -n k-04-no-endpoints -l app=tools
@@ -155,7 +155,7 @@ kubectl get pods -n k-04-no-endpoints --show-labels
 ```
 Two brand-new Pods appear, with exactly the same labels as before, so the Service *still* finds nothing. Restarting is great for a stuck process and useless for wrong wiring. The Pods were never the problem.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Service `tools` selects Pods labelled `app=tools` **and** `tier=frontend`. The Pods are labelled `tier=backend`. Nothing matches, so the Service has no endpoints and every request to `http://tools` has nowhere to go. The Pods are healthy; they're just invisible to the Service. Nothing is wrong with the app, the image or the cluster.
@@ -163,7 +163,7 @@ The Service `tools` selects Pods labelled `app=tools` **and** `tier=frontend`. T
 ![Diagram: the Service selector asks for tier=frontend but the Pods carry tier=backend, so there are no endpoints](../../images/k04-selector-mismatch.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-04-no-endpoints
@@ -189,7 +189,7 @@ kubectl apply -f app.yaml
 ```
 A Service's selector can be changed in place, so a plain apply is enough. Kubernetes notices the new selector, finds the two matching Pods and fills in the endpoints.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -228,22 +228,22 @@ Look back at the Pod log from step 5: with the endpoints filled in, the visitor'
 
 Or open http://localhost:8888 in your browser and try a tool, like the token generator. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 🎯 Key takeaways
+## What to remember
 - **A Service finds Pods by labels.** It sends traffic only to Ready Pods that match *all* of its selector.
 - **No match means no endpoints.** The Service still exists, which is why nothing looks broken.
 - **`Running` and `Ready` describe the Pod. They say nothing about whether a Service can find it.**
 - Debug path: Service `SELECTOR` → Pod `--show-labels` → `get endpointslices`. Compare character by character.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Running is not the same as reachable.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 Answer from memory, then peek.
 1. A Service has no endpoints but all its Pods are Ready. What do you compare?
 2. Does a Service find Pods by their Deployment, or by their labels?
@@ -256,7 +256,7 @@ Answer from memory, then peek.
 3. The replacement Pod gets the same labels from the same Deployment, so nothing changed.
 </details>
 
-## 🏋️ Now you try: more Services and labels
+## Now you try: more Services and labels
 You have seen the idea once, with every step explained. Two more scenarios use labels in a new way, each with less help:
 
 | # | Practice | What is new |

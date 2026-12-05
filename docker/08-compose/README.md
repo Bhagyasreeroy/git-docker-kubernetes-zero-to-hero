@@ -1,14 +1,16 @@
-# Lab D08: Docker Compose: the Whole Showdown in One Command
+# Lab D08 · Docker Compose: the Whole Showdown in One Command
 
 > ⏱ 50 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+Typing eight long `docker run` commands in the right order gets old very quickly. Compose puts all of it in one file you can read, review and commit. It's also your first real taste of the idea Kubernetes is built on: describe what you want, and let the tool make it so.
+
+## What you'll learn
 - Describe a whole application stack in one file, [`compose.yaml`](compose.yaml)
 - Start it, scale it, break it, and tear it down with single commands
 - Start-up order that actually works (`depends_on` + health checks)
 - Network segmentation, persistent volumes, and per-environment config
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 Lab D07 took about eight long commands. Compose turns that into **one file** and **one command**. You describe **what** should exist; Compose makes it so.
 ```
                     ┌─ network: web ───────────────┐   ┌─ network: data ───────┐
@@ -18,7 +20,7 @@ Lab D07 took about eight long commands. Compose turns that into **one file** and
 ```
 "Declare the desired state" is also the core idea of Kubernetes. You're already thinking like a platform engineer.
 
-## 🧪 Hands-on
+## Hands-on
 ```bash
 cd docker/08-compose
 ```
@@ -101,11 +103,11 @@ docker compose start redis
 ```
 The app containers stayed **running** the whole time. Only the health check told the truth.
 
-## 🏭 In production
+## In production
 - Compose is perfect for local development, CI integration tests, and small single-host deployments.
 - Multi-host, self-healing across machines, rolling updates, autoscaling: that's **Kubernetes**. The concepts map directly: service → Deployment + Service, volume → PVC, healthcheck → probes, `.env` → ConfigMap/Secret.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why does plain <code>depends_on: [redis]</code> not guarantee the app works at startup?</summary>
 
 It only waits for the Redis container to *start*, not to be *ready*. Use `condition: service_healthy`, and make the app retry, because dependencies can disappear at any time.
@@ -115,9 +117,9 @@ It only waits for the Redis container to *start*, not to be *ready*. Use `condit
 Each replica stored votes in its own memory, and requests were spread across replicas.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker compose down -v; rm -f .env; cd ../..
 ```
 
-➡️ Next: [D09: Health Checks & Restart Policies](../09-health-restart/README.md)
+➡️ Next: [D09 · Health Checks & Restart Policies](../09-health-restart/README.md)

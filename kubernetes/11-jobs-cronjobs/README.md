@@ -1,19 +1,21 @@
-# Lab K11: Jobs & CronJobs
+# Lab K11 · Jobs & CronJobs
 
 > ⏱ 30 min · 🟢 Beginner → 🟡 Intermediate
 
-## 🎯 What you'll learn
+Not everything should run forever. Backups, reports, a nightly reset: they run, finish and stop. That's what Jobs and CronJobs are for, and they fail in their own particular ways.
+
+## What you'll learn
 - Run tasks **to completion** (Job) and **on a schedule** (CronJob)
 - Parallelism, retries (`backoffLimit`), deadlines, and cleanup (TTL)
 - Debug a failing Job
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K11](images/lab-concept.svg)
 
 A Deployment keeps Pods **running forever**. A **Job** keeps creating Pods **until N of them succeed**. A **CronJob** creates a Job on a cron schedule.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Run the Jobs and the CronJob
 ```bash
@@ -49,13 +51,13 @@ Pause it without deleting:
 kubectl patch cronjob heartbeat -p '{"spec":{"suspend":true}}'
 ```
 
-## 🏭 In production
+## In production
 - Make jobs **idempotent**. They *will* be retried, sometimes run twice, and sometimes start late.
 - Set `activeDeadlineSeconds` so a hung job doesn't run forever, and `ttlSecondsAfterFinished` so finished Jobs don't pile up.
 - CronJob schedules use the controller's time zone (UTC on most clusters). Use `spec.timeZone: "Asia/Kolkata"` to be explicit.
 - Database migrations as a Job (or Helm hook) before a rollout are a very common pattern.
 
-## 🏆 Challenge
+## Challenge
 Write a Job that runs six Pods to completion, three at a time, and is stopped if it takes longer than two minutes.
 
 <details><summary>Check your answer</summary>
@@ -63,19 +65,19 @@ Write a Job that runs six Pods to completion, three at a time, and is stopped if
 `completions: 6`, `parallelism: 3` and `activeDeadlineSeconds: 120` in the Job spec.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why must Job Pods use <code>restartPolicy: Never</code> or <code>OnFailure</code>?</summary>
 
 `Always` would restart a container that finished successfully, so the Job would never complete.
 </details>
 
-## 🔥 Now break it
+## Now break it
 When a Job gives up:
 - [S2.4](../scenarios/2-workloads/4-leaderboard-reset-job/README.md): the nightly reset that ran three times and quit
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete -f kubernetes/11-jobs-cronjobs/jobs.yaml; kubectl delete job heartbeat-manual --ignore-not-found
 ```
 
-➡️ Next: [K12: Gateway API & Ingress](../12-gateway-ingress/README.md)
+➡️ Next: [K12 · Gateway API & Ingress](../12-gateway-ingress/README.md)

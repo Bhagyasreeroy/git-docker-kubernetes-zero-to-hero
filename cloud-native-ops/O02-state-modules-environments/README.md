@@ -3,6 +3,8 @@
 > ⏱ 60 min · 🟡 · Needs: [O01](../O01-terraform-first-steps/README.md) done, and the Infra Factory started: `./cloud-native-ops/projects/infra-factory/scripts/up.sh`
 > **You will:** look inside Terraform's memory, watch its lock refuse a second writer, see why modules exist, adopt something built by hand, and rename a resource without destroying it.
 
+O01 was one person on one laptop. Real teams share infrastructure, and that's where people get hurt: two applies at once, a lost state file, a rename that quietly destroys a database. This lab is about all three.
+
 ## 1. State: the architect's notebook
 Terraform keeps a record of everything it built. Without it, it cannot tell *"build this"* from *"it is already built"*.
 ```bash
@@ -34,7 +36,7 @@ Error: Error acquiring the state lock     Lock Info:  Operation: OperationTypeAp
 Terminal 2 was **refused**. In real life that second "person" is often the pipeline, and the lock stops both from writing the notebook at once. Type `no` in terminal 1, and the lock is released. (A crashed run can leave a stale lock: `kubectl -n tfstate delete lease lock-tfstate-default-iac-dev`, *only* when you are sure nobody is running.)
 
 ## 3. Modules: write a recipe once
-Open [`main.tf`](../projects/infra-factory/infra-repo/terraform/main.tf). Two blocks build a whole environment: `module "environment"` and `module "app"`. Open [`modules/environment/main.tf`](../projects/infra-factory/infra-repo/terraform/modules/environment/main.tf): the namespace, quota, defaults, network rules, role. A module is a **function**: variables in, resources and outputs out.
+Open [`main.tf`](../projects/infra-factory/infra-repo/terraform/main.tf). Two blocks build a whole environment: `module "environment"` and `module "app"`. Then open [`modules/environment/main.tf`](../projects/infra-factory/infra-repo/terraform/modules/environment/main.tf) and you'll find the namespace, quota, defaults, network rules and role. Think of a module as a **function**. Variables go in, resources and outputs come out.
 Why it matters: dev, staging and prod all call the **same** module with different numbers ([`envs/*.tfvars`](../projects/infra-factory/infra-repo/terraform/envs/)). Fix a bug in the module, and **every** environment gets the fix. Try:
 ```bash
 diff terraform/envs/dev.tfvars terraform/envs/prod.tfvars       # the ONLY differences between environments
@@ -87,9 +89,9 @@ moved {
 terraform destroy && cd ~ && rm -rf ~/tf-import
 ```
 
-## ✅ You can now
+## You can now
 Explain what state is and why it needs a lock and access control · see the lock refuse a writer · explain how modules and tfvars give three environments from one blueprint · adopt (`import`) and rename (`moved`) safely.
 **Next:** [O03 pipelines for infrastructure](../O03-iac-in-cicd/README.md).
 
-## 🧹 Clean up
+## Clean up
 `./cloud-native-ops/projects/infra-factory/scripts/cleanup.sh` (and `kubectl delete ns hand-made` if you stopped half way).

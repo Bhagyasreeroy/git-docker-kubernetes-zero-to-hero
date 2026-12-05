@@ -1,16 +1,16 @@
-# 🚦 Track 3: CI/CD, Automation, Monitoring & Observability
+# Track 3: CI/CD, automation, monitoring and observability
 
-**From "it works on my laptop" to "every commit is tested, scanned, shipped, watched, and someone is told when it breaks".**
+Getting code to run on your laptop is the easy part. The hard part is making sure every commit gets tested, scanned and shipped without someone clicking buttons, and that when production breaks at night, a person finds out before the customers do. That's what this track is about.
 
-You will build a small delivery factory (Git → Jenkins → registry → staging → production) and a full observability platform (Prometheus, Alertmanager, Grafana, Loki, Jaeger), then break things on purpose and fix them like an on-call engineer. Everything runs on **Docker Desktop or any Docker engine with Compose**. No cloud account, no Kubernetes needed (though [K20](../kubernetes/20-projects/README.md) shows the same ideas inside a cluster).
+You'll build a small delivery line (Git → Jenkins → registry → staging → production) and a monitoring setup with Prometheus, Alertmanager, Grafana, Loki and Jaeger. Then you break things on purpose and fix them the way an on-call engineer would. Everything runs on **Docker Desktop or any Docker engine with Compose**, with no cloud account and no Kubernetes needed. [K20](../kubernetes/20-projects/README.md) shows the same ideas inside a cluster if you want that too.
 
-```
-  ☕ one tiny app, the Chai Stall → ships through a pipeline you can read → is watched by a platform you can query
-  🚦 a failing test, a leaked secret and a buggy canary each get stopped by a different gate
-  🔔 break production on purpose → an alert email arrives before you finish typing → follow the failed request from graph to log line to trace
-```
+Along the way:
 
-## 🧭 Choose your edition
+- One tiny app, the Chai Stall, goes through a pipeline you can read line by line, and a platform you can query watches it.
+- A failing test, a leaked secret and a buggy canary each get stopped, and each by a different check.
+- You break production on purpose, the alert email lands before you've finished typing, and you follow that one failed request from a graph to a log line to a trace.
+
+## Choose your edition
 | | **☸️ Kubernetes edition** (main path) | 🐳 Docker Compose edition (fallback) |
 |---|---|---|
 | Needs | the course cluster (kind / Docker Desktop / minikube), `kubectl`, `helm` | Docker + Compose only |
@@ -20,12 +20,12 @@ You will build a small delivery factory (Git → Jenkins → registry → stagin
 
 > The ten labs below teach the concepts; the projects below run fully on Kubernetes. The lab steps still use the Compose edition and are being moved over.
 
-## 🎯 Who this is for
+## Who this is for
 Anyone can follow this track. If you can run `docker run` ([D01](../docker/01-first-steps/README.md)) and `git commit` ([G01](../git/01-first-repo/README.md)), you are ready. Never used Compose? Skim [D08](../docker/08-compose/README.md) first (20 minutes).
 
-## 🗺️ The journey
+## The journey
 
-| Lab | You will… | Wow moment | Time |
+| Lab | You will… | The moment it clicks | Time |
 |---|---|---|---|
 | [**C00** ⭐](C00-foundations/README.md) | **foundations**: CI vs CD, pipeline design, deployment strategies, the three pillars, SLI/SLO/SLA, incident response, with diagrams and a [quiz](C00-foundations/quiz.md) | 🧮 the error budget turns "99.9%" into 43 minutes | 90m |
 | [C01](C01-git-based-ci/README.md) | **Git-based CI**: run a pipeline by hand, then as **GitHub Actions** and **GitLab CI** (matrix, cache, artifacts, environments) | 🤖 a robot refuses your pull request | 60m |
@@ -42,7 +42,7 @@ Anyone can follow this track. If you can run `docker run` ([D01](../docker/01-fi
 
 > **Suggested path:** C00 → C01 → C02–C05 (then **Ship It**) → C06–C09 (then **See Everything**). The labs teach one topic at a time on the same running stack; the projects make you assemble and operate it end to end. In a hurry? Do the two projects: each one's README links to the lab that explains every step.
 
-## ✅ Syllabus coverage (nothing left out)
+## Syllabus coverage (nothing left out)
 
 | Topic | Where you learn and practise it |
 |---|---|
@@ -65,7 +65,7 @@ Anyone can follow this track. If you can run `docker run` ([D01](../docker/01-fi
 | CI/CD pipelines with Jenkins and GitHub Actions or GitLab CI | [Ship It](compose-edition/ship-it/README.md) |
 | Prometheus, Alertmanager and Grafana for application observability | [See Everything](compose-edition/see-everything/README.md) |
 
-## 🏁 Run the two projects (the commands, in order)
+## Run the two projects (the commands, in order)
 > 💻 **Best way to learn: run it on your own computer** in a kind cluster that stays up until you stop it. [Step-by-step guide](local-cluster/README.md) (`./cicd-observability/scripts/local-cluster.sh check` first tells you whether your machine can run it).
 
 **First time on this machine?** Get the course (if the folder already exists, git says so and you can ignore that) and go into it. Do NOT use `--depth`: Jenkins needs the full history.
@@ -83,7 +83,7 @@ git pull
 ./cicd-observability/scripts/forward.sh start          # open the doors: Jenkins :8081, Git :3001
 ./cicd-observability/scripts/new-app-repo.sh           # your own repo, pushed to the in-cluster Git server
 ```
-Then open Jenkins (http://localhost:8081, admin / `z2h-jenkins`) → **chai-stall → ci-cd → Build with Parameters** and follow [the project's phases](projects/ship-it/README.md#-the-phases).
+Then open Jenkins (http://localhost:8081, admin / `z2h-jenkins`) → **chai-stall → ci-cd → Build with Parameters** and follow [the project's phases](projects/ship-it/README.md#the-phases).
 **Check:** `./cicd-observability/projects/ship-it/scripts/verify.sh 3` · **Clean up:** `./cicd-observability/scripts/k8s-down.sh -y`
 
 ### See Everything (observability): about 2.5 GB free
@@ -103,7 +103,7 @@ $GD recover
 
 **Confirmed on a real cluster so far:** Ship It through the staging deploy (the approval, production release, blue/green and canary stages are not yet confirmed); See Everything: install, every check, and the `errors` incident with its alert email (the other four incidents are not yet confirmed).
 
-## 🧰 Before you start (10 minutes)
+## Before you start (10 minutes)
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git     # skip if you already have it. Do NOT use --depth: Jenkins needs the full history
 cd git-docker-kubernetes-zero-to-hero
@@ -128,7 +128,7 @@ cd git-docker-kubernetes-zero-to-hero
 
 > The passwords are for a lab on your own laptop. Never use fixed passwords like these for anything real: [C04](C04-artifacts-secrets-security/README.md) shows what to do instead.
 
-## ☕ The star of the show: the Chai Stall
+## The star of the show: the Chai Stall
 Every lab uses one small service, [`app/`](app/): ~230 lines of standard-library Python, no `pip install`. It behaves like a real production service:
 
 | Endpoint | What it shows |
@@ -143,7 +143,7 @@ Every lab uses one small service, [`app/`](app/): ~230 lines of standard-library
 
 Run its tests: `cd cicd-observability/app && python3 -m unittest discover -s tests -v`
 
-## 📁 What is where
+## What is where
 ```
 cicd-observability/
 ├── README.md                    you are here
@@ -156,12 +156,12 @@ cicd-observability/
     └── see-everything/  Prometheus · Alertmanager · Grafana · Loki · Alloy · Jaeger · Mailpit · runbook
 ```
 
-## 🧭 How every lab is built
+## How every lab is built
 🎯 what you'll learn → 🧠 the concept in 60 seconds (with a diagram) → 🧪 hands-on steps with expected output → 🏭 what changes in production → 🏆 a challenge (answer hidden) → ✅ checkpoint quiz (answers hidden) → 🧹 cleanup
 
 Projects add one thing: after each phase, run `./scripts/verify.sh N` and get a ✔ or ✖ with a hint. Nobody has to guess whether they did it right.
 
-## 🧹 Cleaning up (always safe, never touches your other labs)
+## Cleaning up (always safe, never touches your other labs)
 ```bash
 cd cicd-observability/compose-edition/ship-it
 ./deploy/deploy.sh clean          # removes the app containers the pipeline deployed (they are not part of Compose)
@@ -171,5 +171,5 @@ docker compose down -v            # (add -f docker-compose.shipit.yml if you use
 docker image prune -f
 ```
 
-## 🔭 Where next
+## Where next
 [K19](../kubernetes/19-observability/README.md) and [K20](../kubernetes/20-projects/README.md) run the same ideas **inside Kubernetes**: Jenkins agents as Pods, `kube-prometheus-stack`, alerts about Deployments. After this track, those labs will read like old friends.

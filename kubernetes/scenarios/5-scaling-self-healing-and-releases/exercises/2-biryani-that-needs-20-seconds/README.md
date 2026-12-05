@@ -10,14 +10,14 @@ Output columns and wording can differ a little between kubectl versions and clus
 
 > 🧭 **Practice lane: "Ready or alive?"** Problem 2 of 3, after [S5.x1](../1-doorbell-on-the-wrong-door/README.md). Same lesson as [S5.2](../../2-showdown-slow-start/README.md), a different kitchen: can you spot it, and fix it, with fewer hints?
 
-## 📖 The story
+## The story
 Lakshmi's biryani counter has one rule: good biryani cannot be rushed. It takes 20 seconds from the moment the stove goes on until the first plate is ready, which, by the standards of computers, is practically a geological age.
 
 The counter also has a very diligent manager (the **liveness probe**). He checks the kitchen 5 seconds after opening, then every 3 seconds, and if he gets two misses in a row he decides the cook has collapsed and **replaces the cook**. The new cook starts the same 20-second biryani. The manager checks at 5 seconds. You can see where this is going: a stall that has never served a single plate, and a manager who is extremely proud of how quickly he acts.
 
 ![Diagram: the setup for S5.x2, who talks to whom and what your mission is](../../../images/k35-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S5.x2](../../../images/k35-liveness-too-early.svg)
 
@@ -32,7 +32,7 @@ Kubernetes has three probes, and they answer three different questions:
 Liveness is for an app that **was running and got stuck**. It is the wrong tool for an app that is **still starting**. For slow starters there is the startup probe: it gives the app a generous window to come up, and the moment it passes, normal liveness takes over.
 
 
-## 🔮 Predict first: do the maths
+## Predict first: do the maths
 The liveness probe starts checking after `initialDelaySeconds: 5`, checks every `periodSeconds: 3`, and restarts the container after `failureThreshold: 2` misses. The biryani needs 20 seconds.
 1. Roughly how many seconds after start will the manager give up?
 2. Will the biryani ever be served?
@@ -43,7 +43,7 @@ The liveness probe starts checking after `initialDelaySeconds: 5`, checks every 
 2. Never. The biryani needs 20 s, the manager gives up at about 8 s, and the replacement cook starts the clock again. It is a perfect loop.
 </details>
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -56,7 +56,7 @@ Keep an eye on the `RESTARTS` column. (Ctrl+C to stop.) Meanwhile the visitor lo
 kubectl logs -f visitor -n k-35-slow-biryani
 ```
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -73,9 +73,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc biryani -n k-35-slow-biryani -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc biryani -n k-35-slow-biryani`).
-- **Shortcut:** `python3 z2h.py open S5.x2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S5.x2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔍 Investigate: you drive
+## Investigate: you drive
 **Q1. Is something restarting, and how fast?**
 <details><summary>💡 Hint</summary>
 Look at the <code>RESTARTS</code> column in the watch above. Is the number growing? Roughly how often?
@@ -100,7 +100,7 @@ kubectl get deployment biryani -n k-35-slow-biryani -o jsonpath='{.spec.template
 Work out when the manager gives up: `initialDelaySeconds + periodSeconds × (failureThreshold − 1)`. Compare it with the 20 seconds the biryani needs (the container's start command has a `sleep 20`).
 </details>
 
-## 🪤 The tempting fix that works, but is brittle
+## The tempting fix that works, but is brittle
 "Just make the manager more patient": raise `initialDelaySeconds` to 30.
 ```bash
 kubectl patch deployment biryani -n k-35-slow-biryani --type json \
@@ -112,39 +112,39 @@ This genuinely works: now the first check is at 30 s and the cook would only be 
 
 A startup probe is better: it waits *only as long as needed* (it stops the moment the app is up) and has a generous ceiling.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The app needs about 20 seconds to start. The liveness probe starts at 5 s and gives up after about 11 s, so the container is killed before it ever becomes ready, over and over. Liveness was asked to do a startup probe's job.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
 The reference fix adds a **startup probe** (up to 60 s to come up, checked every 2 s); liveness only begins after it passes. The raise-the-delay fix from the trap above also passes `./check.sh`: you now know which one you would rather defend in a review.
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 cd .. && ./check.sh
 ```
 It checks that both Pods are Ready, **and then watches for 12 seconds** to be sure there are no new restarts. ("Ready" once is not the same as "stable".)
 
-## 🎯 Key takeaways
+## What to remember
 - **Liveness restarts; readiness only withholds traffic; startup protects a slow beginning.**
 - **Do the maths:** `initialDelaySeconds + periodSeconds × (failureThreshold − 1)` is roughly how long an app has to start before liveness gives up on it.
 - **For slow starters, use a startup probe** instead of stretching liveness delays.
 - **`kubectl get events --sort-by=.lastTimestamp`** reads a Pod's story in order.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Do not judge a cook who is still arriving.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **JVM and big framework apps** that take 30 to 90 seconds to boot (developer).
 - **A cold start** on a slow node or a large image (SRE).
 - **"It works on my laptop, but restarts on the cluster"**, because the cluster is slower (everyone).
 
-## 🧹 Clean up
+## Clean up
 ```bash
 python3 cleanup.py
 ```

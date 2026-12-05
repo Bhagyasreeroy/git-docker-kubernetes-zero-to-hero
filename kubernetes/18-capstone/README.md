@@ -1,8 +1,8 @@
-# Lab K18: 🏆 Capstone: The Showdown Goes to Production
+# Lab K18 · 🏆 Capstone: The Showdown Goes to Production
 
 > ⏱ 90–120 min · 🔴 Advanced · Uses everything from D01–K17
 
-## 📖 The brief
+## The brief
 
 ![Diagram: the idea behind lab K18](images/lab-concept.svg)
 
@@ -95,7 +95,7 @@ Run each experiment **while the room is voting**. Before each one, ask the audie
 - [ ] A GitHub Actions pipeline: build → trivy scan → push → `kubectl apply -k`
 - [ ] **kube-prometheus-stack** and a Grafana dashboard of votes per second (lab [K19](../19-observability/README.md) installs the stack)
 
-## ✅ Production-readiness checklist
+## Production-readiness checklist
 - [ ] Images pinned, scanned, non-root (D05)
 - [ ] ≥2 replicas + PDB + topology spread (K04, K17)
 - [ ] Startup, liveness and readiness probes, with liveness never checking dependencies (K08)
@@ -110,7 +110,7 @@ Run each experiment **while the room is voting**. Before each one, ask the audie
 - [ ] Single entry point via Gateway (K12)
 - [ ] Everything in Git, applied with one command
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete -f kubernetes/18-capstone/gateway.yaml --ignore-not-found
 kubectl delete -k kubernetes/18-capstone/manifests      # also deletes the namespace and the Redis PVC

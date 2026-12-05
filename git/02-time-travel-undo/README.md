@@ -1,19 +1,19 @@
-# Lab G02: Time Travel & Undo: "Who Set Benne Dosa to ₹1?"
+# Lab G02 · Time Travel & Undo: "Who Set Benne Dosa to ₹1?"
 
 > ⏱ 50 min · 🟢 Beginner → 🟡 Intermediate · Map: [the undo diagram](../00-foundations/README.md#9-oops-which-undo-do-i-need)
 
-## 📖 The story
+## The story
 Monday, 8:05 a.m. The café phone won't stop ringing: the website says **benne dosa costs ₹1**. ☕💸
-Over the weekend, Ravi the intern "borrowed your laptop" to "tidy things up". Time to investigate like a professional: **find the evidence, fix it safely, prevent it next time.**
+Over the weekend, Ravi the intern "borrowed your laptop" to "tidy things up". Time to investigate properly. **Find the evidence, fix it safely, and make sure it can't happen again.**
 
-## 🚀 Start here
+## Start here
 ```bash
 ./git/scripts/lab-start.sh 02        # from the course repo: rebuilds ~/z2h-git/cafe with Ravi's weekend commits
 cd ~/z2h-git/cafe
 cat menu.md                          # | Benne Dosa | ₹1 |  😱
 ```
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: 🕵️ What happened while you were away?
 ```bash
@@ -111,7 +111,7 @@ git log --oneline -3             # restored 🛟
 ```
 > 🧠 `reset --hard` destroys **uncommitted** work for real, but committed work survives in the **reflog** for a while. A commit you reset away is no longer on any branch, so its entries expire after 30 days by default (`gc.reflogExpireUnreachable`); entries still on the branch last 90 days (`gc.reflogExpire`). After that, `git gc` may delete the commit. Knowing this saves careers.
 
-## 🗺️ Your undo cheat sheet
+## Your undo cheat sheet
 | Situation | Command | Safe after pushing? |
 |---|---|---|
 | Throw away edits in a file | `git restore <file>` | n/a (edits are lost) |
@@ -121,12 +121,12 @@ git log --oneline -3             # restored 🛟
 | Remove local commits | `git reset --hard <where>` | ❌ local only, destructive |
 | Find "lost" commits | `git reflog` | ✅ |
 
-## 🏆 Challenge
+## Challenge
 1. Use `git log -p -- hours.md` to see every change ever made to the hours file.
 2. Use `git log -S "Badam Milk"` to find the commit that **introduced** that text.
 3. Make a commit, `git reset --hard HEAD~1`, then rescue it with the reflog, without peeking at Step 8.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A bad commit is already on the shared main. revert or reset?</summary>
 
 `revert`. It adds an undo commit; teammates just pull it. `reset` rewrites history and breaks everyone else's copies.
@@ -136,4 +136,4 @@ git log --oneline -3             # restored 🛟
 No. Uncommitted edits it throws away were never saved by Git. That's why `git diff` comes first.
 </details>
 
-➡️ Next: [G03: Branches: Build the Cold Coffee Feature Safely](../03-branches/README.md)
+➡️ Next: [G03 · Branches: Build the Cold Coffee Feature Safely](../03-branches/README.md)

@@ -3,6 +3,8 @@
 > ⏱ 40 min · 🟢→🟡 · Needs: a cluster (`kubectl get nodes` works). Terraform gets installed for you.
 > **You will:** write a blueprint for a namespace and a ConfigMap, read a plan, change it, see a Secret (and why it is *not* secret), and tear it down.
 
+If you've never touched Terraform, good, this is where you start. Forty minutes from now you'll have written a blueprint, read a plan like a checklist, and seen with your own eyes why a Terraform "secret" isn't one.
+
 ## Step 0: install Terraform (1 minute)
 ```bash
 ./cloud-native-ops/projects/infra-factory/infra-repo/scripts/install-terraform.sh
@@ -99,7 +101,7 @@ terraform apply
 kubectl -n tf-first get secret admin -o jsonpath='{.data.token}' | base64 -d ; echo     # anyone with access reads it
 grep -c "s3cr3t-demo-token" terraform.tfstate                                            # ...and it is in the state file, in plain text
 ```
-Two lessons: **(1)** `sensitive = true` only hides it from *screen output*. **(2)** the **state** holds every secret in the clear, so *state is a secret*: this is why the infra-factory keeps it in a Secret in a locked namespace (`tfstate`) that only the pipeline's robot can read, instead of in a file on a laptop. Real teams go further: they keep the secret itself in a vault and let the cluster fetch it (External Secrets, Sealed Secrets, SOPS) so it never appears in Git or in state. See [O05](../O05-backup-security-cost/README.md).
+Two lessons: **(1)** `sensitive = true` only hides it from *screen output*. **(2)** The **state** holds every secret in plain text, so *the state file itself is a secret*. That's why the infra-factory keeps it in a Secret in a locked namespace (`tfstate`) that only the pipeline's robot can read, instead of in a file on a laptop. Real teams go further: they keep the secret itself in a vault and let the cluster fetch it (External Secrets, Sealed Secrets, SOPS) so it never appears in Git or in state. See [O05](../O05-backup-security-cost/README.md).
 
 ## Step 5: variables per environment, and destroy
 ```bash
@@ -109,11 +111,11 @@ kubectl get ns | grep tf- || echo "all gone"
 ```
 That `-var` is how one blueprint becomes three environments. The infra-factory does it with a file per environment (`envs/dev.tfvars`).
 
-## ✅ You can now
+## You can now
 Read a plan; explain `+ ~ - -/+`; explain why references create an order; spot drift; explain why state and Secrets need care.
 **Next:** [O02 state, modules, environments](../O02-state-modules-environments/README.md), then the real thing in [Infra Factory](../projects/infra-factory/README.md).
 
-## 🧹 Clean up
+## Clean up
 ```bash
 cd ~ && rm -rf ~/tf-first          # (terraform destroy above already removed the cluster objects)
 ```

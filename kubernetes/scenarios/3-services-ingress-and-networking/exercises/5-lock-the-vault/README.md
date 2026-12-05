@@ -6,10 +6,10 @@
 
 This is a **question exercise**: there is no `break/run.py`. You set the scene with the commands below, answer the questions with `kubectl`, then check the answers. Stuck? Open a hint first.
 
-## 📖 The story
+## The story
 A cluster is an open campus: any Pod can call any other Pod. A NetworkPolicy is a gate. The usual recipe is "deny everything into this namespace, then allow only the callers you name". The vault is a web server; the guard is allowed in; the thief is not.
 
-## 🛠 Set the scene
+## Set the scene
 ```bash
 # Needs a cluster that enforces NetworkPolicy (kind does; Docker Desktop and a plain minikube may not).
 kubectl create namespace ex-3-5
@@ -21,13 +21,13 @@ kubectl wait pod/guard pod/thief -n ex-3-5 --for=condition=Ready --timeout=120s
 kubectl rollout status deployment/vault -n ex-3-5 --timeout=120s
 ```
 
-## ❓ Your tasks
+## Your tasks
 1. Before any policy: can both `guard` and `thief` reach the vault? `kubectl exec guard -n ex-3-5 -- wget -qO- -T 3 http://vault`, then the same with `thief`.
 2. Lock it: `kubectl apply -n ex-3-5 -f - <<'EOF'` with a policy named `deny-all` that selects every Pod (`podSelector: {}`) and lists `Ingress` under `policyTypes` with no rules. Test both again.
 3. Let the guard in: add a second policy `allow-guard` that selects the vault Pods (`app: vault`) and allows ingress `from` Pods labelled `role: guard`. Test both once more.
 4. Why did the thief fail without any error message from Kubernetes?
 
-## 💡 Hints
+## Hints
 <details><summary>Hint 1</summary>
 
 A policy with no `ingress` rules and `policyTypes: [Ingress]` allows nothing in.
@@ -40,7 +40,7 @@ Policies add up: traffic is allowed if any policy allows it.
 
 </details>
 
-## ✅ Answers
+## Answers
 <details><summary>Open when you have tried every task</summary>
 
 1. Both print `the vault`. No policy means everything is allowed.
@@ -72,7 +72,7 @@ spec:
 
 </details>
 
-## 🧹 Clean up
+## Clean up
 ```bash
 kubectl delete namespace ex-3-5
 ```

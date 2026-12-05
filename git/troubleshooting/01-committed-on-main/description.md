@@ -1,13 +1,13 @@
 # G-01: Oops, I committed on main
 
-## 📖 The story
+## The story
 The Showdown team has one rule: every change goes through a pull request. You made two commits for the new title, "Rename the app to The Showdown" and "Bump the version to 1.1.0". Then you notice your prompt says **main**. Nothing is pushed yet.
 
-## 🔥 Symptoms
+## Symptoms
 - `git status` says `Your branch is ahead of 'origin/main' by 2 commits.`
 - A push from here would put your commits on the team's `main` without a review.
 
-## 🔍 Investigate
+## Investigate
 ```bash
 cd /tmp/z2h-git-ts/01-committed-on-main/you
 git status
@@ -36,5 +36,5 @@ bash ../check.sh
 The tempting `git switch -c feature/showdown-title` alone leaves `main` 2 commits ahead (`git branch -vv` shows it).
 </details>
 
-## 🏭 Production lesson
+## Production lesson
 Committing on the wrong branch happens to everyone. If it is **not pushed**, it is a 10-second fix. A shell prompt that shows the branch helps you notice.

@@ -10,12 +10,12 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and clusters. The ideas never change.
 
-## 📖 The story
+## The story
 Before the campus-fest launch, the security team at a Bengaluru startup runs a "hardening sprint". Their rule: the poll app may talk to Redis and nothing else. Ravi applies the NetworkPolicy, checks that Redis is still allowed, and goes home happy. The next morning Lakshmi opens the poll: not ready, nobody can vote. Redis is running. The Service is there. The policy even *allows* Redis. So what is blocked?
 
 ![Diagram: the setup for S3.5, who talks to whom and what your mission is](../../images/k13-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A **NetworkPolicy** is a firewall rule for Pods. By default every Pod can talk to everything. But the moment a policy **selects** a Pod for `Egress` (traffic going *out*), that Pod is on a guest list: anything not listed is dropped. Rules only ever *add* to the list; there is no "deny" rule, only "everything else is denied".
 
 And DNS is traffic too. To find `redis`, the Pod first sends a question to CoreDNS (the cluster's phone book, in the `kube-system` namespace) on **port 53**. Allowing "Redis on 6379" does not allow "the phone book on 53".
@@ -27,12 +27,12 @@ Think of a hostel with a strict gate list: "students may go to the library". You
  app Pod  --(2) connect  redis:6379     -->  Redis Pod                allowed, but never reached
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Zero-trust rollouts**: "default deny, then allow what is needed". The first allow-list nearly always forgets DNS (platform team, SRE).
 - **Compliance hardening sprints** (PCI, ISO 27001), where egress is locked down before an audit (security engineer, developer).
 - **Restricting outbound traffic** so a hacked Pod cannot phone home, which is great, until the Pod also cannot find its own database (developer).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -47,7 +47,7 @@ kubectl logs -f visitor -n k-13-lockdown
 ```
 (One line about every 7 seconds: each failed check takes 5 seconds to give up.) You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -64,9 +64,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc showdown -n k-13-lockdown -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc showdown -n k-13-lockdown`).
-- **Shortcut:** `python3 z2h.py open S3.5` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S3.5` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 A policy allows Redis on port 6379 and nothing else outbound. Before you look:
 1. Is Redis reachable by its IP address?
 2. Why can the app still not find it?
@@ -77,7 +77,7 @@ A policy allows Redis on port 6379 and nothing else outbound. Before you look:
 2. The app uses a *name*, and the lookup (DNS on port 53) is dropped, because the policy does not list it.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What does Kubernetes say about the app?** Start with the Pods: this is the symptom.
@@ -165,11 +165,11 @@ spec:
 ```
 (Key order can differ.) `policyTypes: Egress` plus a single rule: "to Redis Pods, port 6379". Nothing for port 53. That is the whole guest list.
 
-## 🪤 The tempting wrong fix: delete the policy
+## The tempting wrong fix: delete the policy
 "Security broke it, so remove the lockdown."
 That does bring the app back: with the policy gone, nothing blocks DNS any more. But you have just removed the protection the security team asked for, to fix a problem that only needed one more rule. (This one is text only: running it would undo the scenario.) The policy was right. It was incomplete.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The `lockdown` NetworkPolicy selects the app Pods for **Egress**, so everything outbound that isn't listed is dropped. It lists Redis on 6379 but not DNS. Before the app can connect to `redis` it must ask CoreDNS (in `kube-system`, port 53, UDP and TCP) for the address, and that question is silently dropped. The lookup times out after 5 seconds ("Try again"), and `/readyz` answers 503. Redis, the Service and the network path to Redis are all fine (connecting by IP works). The fix is to add a rule that allows DNS.
@@ -177,7 +177,7 @@ The `lockdown` NetworkPolicy selects the app Pods for **Egress**, so everything 
 ![Diagram: the lockdown policy allows Redis on 6379 but drops the DNS lookup on port 53](../../images/k13-lockdown-blocks-dns.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-13-lockdown
@@ -210,7 +210,7 @@ kubectl apply -f app.yaml
 ```
 Wait about fifteen seconds before you start verifying.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -268,23 +268,23 @@ cats
 ```
 Or open http://localhost:8888 in your browser and vote. Notice the policy only restricts what the app sends *out*: the browser could always reach the app. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 🎯 Key takeaways
+## What to remember
 - **Once a NetworkPolicy selects a Pod for Egress, everything not listed is blocked.** Allow-lists only add; there is no deny rule.
 - **DNS is traffic too.** Every egress policy needs a rule for port 53 (UDP and TCP) to CoreDNS in `kube-system`.
 - **Slow failure means dropped; instant failure means refused or unknown.** "Try again" after 5 seconds points at a firewall, not at a typo.
 - Debug path: the app's log (can't resolve) → resolve by hand (slow fail) → connect by IP (works!) → `get networkpolicy -o yaml` (no port 53).
 - Not every cluster enforces policies. Some clusters (often Docker Desktop or a default minikube) accept them and ignore them, so the same YAML "works" in dev and blocks in production.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > When everything breaks at once, suspect the shared thing: DNS.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What is the difference between ingress and egress rules?
 2. What happens to outbound traffic once a policy selects Pods for egress?
 3. What must an egress rule allow so that name-based access works?

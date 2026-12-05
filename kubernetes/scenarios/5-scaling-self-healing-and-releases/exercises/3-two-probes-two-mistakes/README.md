@@ -10,12 +10,12 @@ Output columns and wording can differ a little between kubectl versions and clus
 
 > 🧭 **Practice lane: "Ready or alive?"** The boss of the lane, after [S5.1](../../1-kanboard-never-ready/README.md), [S5.2](../../2-showdown-slow-start/README.md), [S5.x1](../1-doorbell-on-the-wrong-door/README.md) and [S5.x2](../2-biryani-that-needs-20-seconds/README.md). Nothing new to learn: use what you know when more than one thing is wrong.
 
-## 📖 The story
+## The story
 The thali counter has two managers. One (the **readiness probe**) decides whether customers may be let in. The other (the **liveness probe**) decides whether the cook is awake, and replaces him if not.
 
 Someone gave each manager the wrong instructions. One is told to check a page that does not exist. The other is told to knock on a door nobody answers. The result: customers are never let in, *and* the cook is replaced every few seconds. It is a very busy way to serve nothing.
 
-## 🏆 Boss rules
+## Boss rules
 - **First 5 minutes: no hints.** You have already met both probes.
 - **Read two columns, not one.** `READY` and `RESTARTS` are answering different questions.
 - **After every change, check the symptom again.** `./check.sh` tells you, any time, whether you are done.
@@ -23,7 +23,7 @@ Someone gave each manager the wrong instructions. One is told to check a page th
 
 ![Diagram: the setup for S5.x3, who talks to whom and what your mission is](../../../images/k36-context.svg)
 
-## 🧠 The concept
+## The concept
 
 ![Diagram: how the fault works in S5.x3](../../../images/k36-two-probes-two-faults.svg)
 
@@ -37,7 +37,7 @@ Nothing new, which is the point. Two probes can fail **independently**, and each
 If both are wrong at once, you see both. And fixing one reveals the other.
 
 
-## 🔮 Predict first
+## Predict first
 Before you break it: if both probes are wrong, and you fix **only** the liveness probe, what do you expect to see next? Write it down.
 
 <details><summary>Check your prediction</summary>
@@ -45,7 +45,7 @@ Before you break it: if both probes are wrong, and you fix **only** the liveness
 The restarts stop, but the Pods stay `0/1`: the readiness probe is still wrong, so the stall is still closed. (You will see this happen for real.)
 </details>
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -58,7 +58,7 @@ kubectl logs -f visitor -n k-36-two-probes
 ```
 Stop either with Ctrl+C.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -75,9 +75,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc thali -n k-36-two-probes -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc thali -n k-36-two-probes`).
-- **Shortcut:** `python3 z2h.py open S5.x3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S5.x3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔍 Investigate: you drive
+## Investigate: you drive
 **What is the first thing you look at?**
 <details><summary>💡 Tier 1: a nudge</summary>
 Two columns, two stories. One says "not ready". The other says "restarted". Treat them as <em>two</em> problems.
@@ -95,7 +95,7 @@ The events name each probe separately. Compare each probe's path and port with w
 Readiness is asking for a path that returns **404**. Liveness is knocking on a port that returns **connection refused**. They are two different mistakes in two different probes.
 </details>
 
-## 🪤 The tempting wrong fix: fix only one
+## The tempting wrong fix: fix only one
 Fix just the liveness probe (the loud one, because of the restarts):
 ```bash
 kubectl patch deployment thali -n k-36-two-probes --type json \
@@ -104,7 +104,7 @@ kubectl get pods -n k-36-two-probes -w
 ```
 The restarts stop, and it *feels* like progress. But look at `READY`: still `0/1`. The quiet bug was hiding behind the loud one. **Always re-check the symptom you care about (can customers be served?), not just the one you just fixed.**
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 Two independent mistakes:
@@ -112,33 +112,33 @@ Two independent mistakes:
 2. The **liveness** probe knocks on port `8081`, where nothing listens, so every check is refused and the container is restarted every few seconds.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
 The reference fix corrects both: readiness asks for `/`, liveness uses port `8080`. By hand, that is two edits to the same Deployment.
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 cd .. && ./check.sh
 ```
 It checks that both Pods are Ready, then watches for 12 seconds to confirm there are no new restarts.
 
-## 🎯 Key takeaways
+## What to remember
 - **`READY` and `RESTARTS` answer different questions.** Read both.
 - **Two probes can be wrong at once**, and fixing one reveals the other.
 - **After every change, re-check the real symptom** (can customers be served?).
 - **Probes should describe the app as it really is**: the right port and a page that exists.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Two managers need two instructions, and two checks.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Copy-pasted probe blocks** where one value was edited and the other was forgotten (developer).
 - **A new health endpoint** added to the app, but the probes still point at the old one (platform team).
 - **Two PRs touching the same Deployment**, each fine alone (everyone).
 
-## 🧹 Clean up
+## Clean up
 ```bash
 python3 cleanup.py
 ```

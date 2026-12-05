@@ -6,20 +6,20 @@
 
 ⬇️ First run downloads about 19 MB (`python:3.12-alpine`, probably already on your laptop from other scenarios). Do it before the session anyway. The trainer image is built on your machine from a short `Dockerfile`; there is no big Jupyter download in this one.
 
-## 📖 The story
-It's exam week at the college and your final-year project is a "model" that learns from a big dataset. You start the training in a container on the lab server (the kind of job you would normally run in a Jupyter notebook) and go for a filter coffee. When you come back, the output has stopped part-way through the epochs: no red error, no traceback, nothing. The container is just... gone. Your teammate says, *"Maybe Python crashed?"* Python did not crash. Someone else ended it.
+## The story
+It's exam week at college and your final-year project is a "model" that learns from a big dataset. You start the training in a container on the lab server (the kind of job you would normally run in a Jupyter notebook) and go for a filter coffee. When you come back, the output has stopped part-way through the epochs: no red error, no traceback, nothing. The container is just... gone. Your teammate says, *"Maybe Python crashed?"* Python did not crash. Someone else ended it.
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 **First, Compose in three sentences.** So far you typed long `docker run` lines with flags. A **`compose.yaml`** is a file that writes those flags down, so you read and edit them instead of retyping. `docker compose -f work/compose.yaml up -d` reads the file and does the `docker build` and `docker run` for you.
 
 **Now the bug's world.** A container is just a process on a machine that many other things share. When one of them stops without saying why, you do not guess: you read what you wrote down (the files) and what Docker recorded (`docker inspect`, logs, exit codes), and compare the two.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Kubernetes**: a Pod that restarts again and again with nothing useful in its logs (SRE, platform team; this is [scenario S5.5](../../../kubernetes/scenarios/5-scaling-self-healing-and-releases/5-ai-trainer-oomkilled/README.md)).
 - **A service that runs fine on a laptop and dies in production**, with nothing in its logs (developer).
 - **Data jobs on big files**: a nightly batch loads a file that grew this month (data engineer).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 
 `break/` holds three files: `trainer.py` (the "training"), `Dockerfile` (how to package it) and `compose.yaml` (how to run it). Run everything from this scenario folder. Make your own working copy and start it; `docker compose -f work/compose.yaml up -d --build` builds the image and starts the container in the background (`-f` says which compose file to use; `build: .` inside it is relative to the compose file's own folder, `work/`, not to the folder you type from). `./cleanup.sh` first is safe at any time and makes a repeat run start clean:
@@ -52,7 +52,7 @@ Real output of `python3 break/run.py` (shortened: the build log is left out, and
 ```
 The "training" starts, prints a few epochs, and then, part-way through, the container stops. Nothing shows on screen. No port to open: this one is all in the terminal.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Is it running? What state is it in?** (`-a` also lists containers that have stopped.)
@@ -123,7 +123,7 @@ docker inspect -f '{{.HostConfig.Memory}}' d06-trainer-1
 ```
 (Does the program need more than that? Each epoch loads 150 MB, five epochs: 750 MB. Open `work/trainer.py` and see.)
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 Docker's memory limit is a hard fence (a cgroup). Inside it the program keeps asking for memory and gets it, until the fence is full. Then the kernel's **OOM killer** (OOM = Out Of Memory) ends the process with `SIGKILL` (signal 9). A SIGKILL cannot be caught, so the program never gets to print an error. Docker records `OOMKilled=true`, and the exit code is **137 = 128 + 9**.
@@ -133,7 +133,7 @@ The training needs about **750 MB** (5 epochs x 150 MB); `compose.yaml` gives th
 Calibration: a bare Python process on this image uses about 10 MB, so epoch 1 fits (about 160 MB) and epoch 2 (about 310 MB) does not fit in 300 MB: the kill comes during epoch 2, never at the end. `memswap_limit: 300m` (same as `mem_limit`) means the container cannot borrow swap space either; without it, Docker Desktop would let it spill into swap and die a few epochs later, and the epoch would differ between machines.
 </details>
 
-## 🔧 Fix it
+## Fix it
 What changed: the memory limit, nothing else. `fix/` holds the corrected copy:
 ```bash
 diff break/compose.yaml fix/compose.yaml
@@ -160,7 +160,7 @@ docker compose -f work/compose.yaml up -d --build
 ```
 Or run `python3 fix/run.py`, which does the same from the corrected files (it makes a fresh `work/` and prints its commands).
 
-## ✅ Verify it yourself
+## Verify it yourself
 Right after `up -d --build`, watch the memory live (3 seconds in, mid-training):
 ```bash
 sleep 3; docker stats --no-stream d06-trainer-1
@@ -196,17 +196,17 @@ false 0
 ```
 Not killed, and a clean exit code **0**. (The outputs above come from one real run of the steps in this README, with pauses between commands; the build lines in the fix output were instant because the image was cached.)
 
-## 🎯 Key takeaways
+## What to remember
 - A `compose.yaml` is `docker run` flags written down; `docker compose config` shows what Compose will really use.
 - `mem_limit` (like `--memory`) is a hard fence (a cgroup). Go over it and the kernel kills the process, with no warning to the program.
 - Exit code **137 = 128 + 9 = SIGKILL**. `OOMKilled=true` in `docker inspect` is the proof it was memory.
 - The logs of an OOM kill just *stop*. Absence of an error is itself the clue.
 - Set limits from measured usage plus headroom (`docker stats`), and alert on OOM kills.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Exit 137 means someone killed it. Find out who, and why.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

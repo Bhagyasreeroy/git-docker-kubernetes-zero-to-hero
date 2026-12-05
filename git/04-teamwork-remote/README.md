@@ -1,8 +1,8 @@
-# Lab G04: Teamwork: Push, Pull, and the Rejected Push
+# Lab G04 · Teamwork: Push, Pull, and the Rejected Push
 
 > ⏱ 50 min · 🟡 Intermediate · Concept: [local and remote](../00-foundations/README.md#6-local-and-remote-everyone-has-the-full-history)
 
-## 📖 The story
+## The story
 Until now the menu lived only on your laptop. If it's stolen, the café's website history is gone. 😬 Lakshmi wants the code on the team's **shared repository**, and she'll start working on it too.
 
 To make this work **offline, on one laptop**, we'll simulate the whole team:
@@ -15,13 +15,13 @@ To make this work **offline, on one laptop**, we'll simulate the whole team:
 
 > 💡 Open **two terminal windows** side by side, labelled "YOU" and "LAKSHMI". It feels like real teamwork. In a classroom, pair up and let two people play the roles.
 
-## 🚀 Start here
+## Start here
 ```bash
 ./git/scripts/lab-start.sh 04
 cd ~/z2h-git/cafe
 ```
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Create "GitHub" and connect to it (terminal YOU)
 ```bash
@@ -108,7 +108,7 @@ cd ~/z2h-git/lakshmi && git pull && git log --oneline -3
 ```
 Both laptops and "GitHub" now hold identical history. That's a healthy team. ✅
 
-## 🧭 The daily routine (print this!)
+## The daily routine (print this!)
 ```bash
 git checkout main && git pull          # 1. start the day up to date
 git checkout -b feature/my-task        # 2. work on a branch
@@ -117,12 +117,12 @@ git pull --rebase origin main        # 3. catch up with the team before pushing
 git push -u origin feature/my-task   # 4. share it, then open a pull request (G06)
 ```
 
-## 🏭 At work
+## At work
 - `origin` is usually `git@github.com:company/repo.git` (SSH) or an HTTPS URL. You authenticate with an SSH key or a token, never your password.
 - **Pull before you push, every time.** A rejected push is Git protecting your teammate's work, not an error.
 - Never use `git push --force` on a shared branch. If you must rewrite your own feature branch, use `--force-with-lease`.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. fetch vs pull?</summary>
 
 `fetch` downloads new commits and updates `origin/main` but leaves your branch and files alone. `pull` fetches **and** integrates them into your current branch.
@@ -132,4 +132,4 @@ git push -u origin feature/my-task   # 4. share it, then open a pull request (G0
 The remote had a commit (Lakshmi's) that you didn't have. Pushing would have thrown it away, so Git refuses until you integrate it.
 </details>
 
-➡️ Next: [G05: Merge Conflicts: the Ghee Roast Dosa Price War](../05-merge-conflicts/README.md)
+➡️ Next: [G05 · Merge Conflicts: the Ghee Roast Dosa Price War](../05-merge-conflicts/README.md)

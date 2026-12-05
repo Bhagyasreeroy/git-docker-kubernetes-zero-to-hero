@@ -1,4 +1,4 @@
-# 📖 Chai Stall Runbook
+# Chai Stall Runbook
 
 > For the on-call engineer. Each section matches an alert's `Runbook:` link. **Mitigate first, diagnose later.**
 > Everything below works from `cicd-observability/compose-edition/see-everything/`.

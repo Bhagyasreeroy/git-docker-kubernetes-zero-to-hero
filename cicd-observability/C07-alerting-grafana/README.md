@@ -1,8 +1,10 @@
-# Lab C07: Alerting with Alertmanager, and Grafana Dashboards
+# Lab C07 · Alerting with Alertmanager, and Grafana Dashboards
 
 > ⏱ 60 min · 🟡 Intermediate · Needs: the See Everything stack running ([C06](../C06-prometheus/README.md), Step 1). Keep Mailpit open at **http://localhost:8025**: it is your inbox.
 
-## 🎯 What you'll learn
+Nobody watches dashboards at 2 a.m. Alerts do that for you, and a good alert is the difference between finding out from your monitoring and finding out from an angry customer. You'll break the app and get the email while you're still typing.
+
+## What you'll learn
 - The anatomy of an **alert rule**, and the life cycle **inactive → pending → firing → resolved**
 - What **Alertmanager** adds: **grouping, routing, silencing, inhibition**
 - How to receive a real **alert email** and read it
@@ -10,7 +12,7 @@
 - **Dashboards as code**: provisioned from files in Git
 - What makes an alert **good** (and why most alerts are bad)
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ```mermaid
 flowchart LR
@@ -27,7 +29,7 @@ flowchart LR
 
 **Prometheus decides *whether* an alert is firing. Alertmanager decides *who hears, how, and how often*.** They are separate on purpose, so you can have 20 Prometheus servers and one place that manages on-call routing.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Read an alert rule (5 min)
 Open [`prometheus/rules/alerts.yml`](../compose-edition/see-everything/prometheus/rules/alerts.yml):
@@ -159,7 +161,7 @@ To keep a dashboard you built in the UI: **Dashboard settings → JSON Model →
 
 > Grafana does not *store* data; it **asks** data sources (Prometheus, Loki, Jaeger, SQL, cloud APIs) and draws the answer. One dashboard can mix all three pillars; you will see that in C08.
 
-## 🏭 In production: what makes an alert good
+## In production: what makes an alert good
 - **Alert on symptoms users feel** (errors, latency, "orders failing"), **not on causes** ("CPU at 80%"). A CPU spike that hurts nobody should not wake anybody. Use cause metrics to *diagnose*, symptoms to *page*.
 - **Every page must be actionable and urgent.** If the right response is "ignore it until morning", it should be a ticket, not a page. **Alert fatigue** is a safety problem: people ignore the 50th false alarm, including the real one.
 - **Every alert links to a runbook** ([ours](../compose-edition/see-everything/docs/runbook.md)) and says *what it means, how to check, how to fix*.
@@ -167,7 +169,7 @@ To keep a dashboard you built in the UI: **Dashboard settings → JSON Model →
 - Route by **severity and team**; have a **dead-man's switch** (an always-firing alert that pages you when it *stops*, proving the alerting pipeline itself is alive).
 - **Review alerts** quarterly: delete the ones nobody acted on.
 
-## 🏆 Challenge
+## Challenge
 Add a new **warning** alert, `OrdersStopped`, that fires when the stall has had **no orders at all for 1 minute** (a quiet period that may mean the front door is broken, not that nobody is thirsty). Write the rule, **a promtool test for it**, and load it without restarting Prometheus.
 
 <details><summary>Check your answer</summary>
@@ -201,7 +203,7 @@ A test in `tests/rules_test.yml`:
 Run `promtool test rules`, then reload Prometheus **without a restart**: `curl -X POST localhost:9090/-/reload` (that works because the container runs with `--web.enable-lifecycle`). Prove it fires: `docker compose stop loadgen` and wait ~90 s. Restart `loadgen` to resolve it.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why does the alert wait (<code>for: 15s</code>) before firing?</summary>
 
 To ignore blips: one failed scrape or one slow second should not page a human. The condition must hold for the whole `for` period. (In production the wait is minutes, traded against detection speed.)
@@ -209,7 +211,7 @@ To ignore blips: one failed scrape or one slow second should not page a human. T
 
 <details><summary>2. Prometheus shows an alert as <em>firing</em>, but no email arrived. Name three places to look.</summary>
 
-(1) **Alertmanager** UI: is the alert there, or *suppressed* by a silence or an inhibit rule? (2) The **route**: did it match the receiver you expected? (3) The **receiver**: SMTP settings and the Alertmanager log (`docker compose logs alertmanager`). Also: is it still within `group_wait`/`group_interval`?
+(1) Open the **Alertmanager** UI. Is the alert there, or is a silence or an inhibit rule *suppressing* it? (2) Check the **route**. Did it match the receiver you expected? (3) Check the **receiver**, meaning the SMTP settings and the Alertmanager log (`docker compose logs alertmanager`). And one more: is it still inside `group_wait`/`group_interval`, so it simply hasn't been sent yet?
 </details>
 
 <details><summary>3. Why keep dashboards in Git?</summary>
@@ -222,7 +224,7 @@ Review (pull requests), history ("who removed that panel?"), reproducibility (a 
 Ask what the user feels when it happens. If nothing, it is a *cause* metric: put it on a dashboard, not in a pager. If it predicts an impending outage (for example, a disk filling), alert on the *prediction* (`predict_linear`) or on saturation of the resource that users depend on.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 `docker compose start chai-2 loadgen` (if you left anything stopped), and `curl -s -X DELETE localhost:8025/api/v1/messages` to empty the inbox.
 
 ➡️ Next: [C08 · Logs and traces](../C08-logs-and-traces/README.md)

@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and registries (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
-It's the night before the the college fest demo. Ravi is tidying the whiteboard's YAML, and while "cleaning up" the image line he drops one letter: `excalidrw` instead of `excalidraw`. He applies it, `kubectl` happily says `created`, and goes to get chai. When he comes back, the Pod is not running. It isn't crashing either. It just says `ImagePullBackOff`, and keeps saying it.
+## The story
+It's the night before the college fest demo. Ravi is tidying the whiteboard's YAML, and while "cleaning up" the image line he drops one letter: `excalidrw` instead of `excalidraw`. He applies it, `kubectl` happily says `created`, and goes to get chai. When he comes back, the Pod is not running. It isn't crashing either. It just says `ImagePullBackOff`, and keeps saying it.
 
 ![Diagram: the setup for S1.2, who talks to whom and what your mission is](../../images/k02-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S1.2](../../images/k02-bad-image-name.svg)
 
@@ -30,12 +30,12 @@ A container needs an **image** (the packaged app). Kubernetes doesn't carry imag
                   └── "never heard of it" ◀┘   wait 10s… 20s… 40s… up to 5 min, then try again
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A typo or a deleted tag in a deploy** (every developer): the pipeline is green, the Pods never start.
 - **Private registries:** the image exists, but the cluster has no credentials (`imagePullSecrets`). The error even says "may require authorization" (platform team, SRE).
 - **Registry rate limits** on busy days, when many nodes pull the same public image at once (SRE).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -50,7 +50,7 @@ kubectl logs -f visitor -n k-02-image-typo
 ```
 You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -67,9 +67,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc draw -n k-02-image-typo -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc draw -n k-02-image-typo`).
-- **Shortcut:** `python3 z2h.py open S1.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S1.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The image name has a one-letter typo. Before you look:
 1. Is the *app* crashing?
 2. Which command will show the real reason?
@@ -80,7 +80,7 @@ The image name has a one-letter typo. Before you look:
 2. `kubectl describe pod` (or `kubectl get events`). The reason is in the Events, not in the logs.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What state is the Pod in?**
@@ -124,7 +124,7 @@ excalidraw/excalidrw:latest@sha256:f7ee194addd607bf831d2af0f0a34463dd4225e426cf3
 ```
 Read the repository name slowly: `excalidraw/excalidrw`. A letter is missing (the `a` in `excalidraw`). The digest after `@sha256:` is the real, correct one, but it belongs to a repository that Docker Hub does not have under this name.
 
-## 🪤 The tempting wrong fix: delete the Pod
+## The tempting wrong fix: delete the Pod
 "Maybe it just needs a fresh start."
 ```bash
 kubectl delete pods -n k-02-image-typo -l app=draw
@@ -132,13 +132,13 @@ kubectl get pods -n k-02-image-typo
 ```
 A new Pod appears, and it fails to pull the same misspelled image for the same reason. The Pod was never the problem: the *name* in the Deployment is.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Deployment's image is `excalidraw/excalidrw`, one letter short of the real `excalidraw/excalidraw`. The registry has no such repository (or won't show it to us), so the kubelet's pull fails, again and again, with a growing wait between tries. `ErrImagePull` / `ImagePullBackOff` is only the symptom: the Events hold the cause. Nothing is wrong with the cluster, the app or the network.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-02-image-typo
@@ -164,7 +164,7 @@ kubectl apply -f app.yaml
 ```
 Kubernetes starts a new Pod with the right image and removes the stuck one. (The one-line alternative is `kubectl set image deploy/draw -n k-02-image-typo draw=excalidraw/excalidraw:latest@sha256:f7ee194addd607bf831d2af0f0a34463dd4225e426cf35199ef0b12a803398e9`.)
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -202,29 +202,29 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 ```
 Or open http://localhost:8888 in your browser and draw something. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch a pull that never works as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 kube_pod_container_status_waiting_reason{namespace="k-02-image-typo",reason=~"ErrImagePull|ImagePullBackOff"} == 1
 ```
 The reason flips between `ErrImagePull` and `ImagePullBackOff` as Kubernetes backs off. A real team alerts on this reason, because nothing crashes and nothing restarts.
 
-## 🎯 Key takeaways
+## What to remember
 - **The kubelet on each node pulls the image.** A failed pull is retried with a growing wait (about 10 s up to 5 min).
 - **`ErrImagePull` = the pull just failed. `ImagePullBackOff` = waiting before the next try.** Neither one tells you why.
 - **The why is in the Events** (`kubectl describe pod`): read the registry's exact words (`not found`, `pull access denied`, `toomanyrequests`).
 - A changed image means a new Pod, which pulls immediately: no need to wait out the back-off.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > BackOff means "I'm waiting to retry". The real error is in the Events.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What is the difference between `ErrImagePull` and `ImagePullBackOff`?
 2. Where do you find the real cause?
 3. Why does the wait between retries keep growing?

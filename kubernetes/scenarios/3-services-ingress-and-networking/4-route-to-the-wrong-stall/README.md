@@ -12,17 +12,17 @@ Output columns and wording can differ a little between kubectl versions and clus
 >
 > 🧰 **Needs a Gateway controller.** Install it once: `./scripts/install-gateway.sh`. (Gateway API is the modern successor of `Ingress`; the old community ingress-nginx controller was retired in March 2026. The ideas are the same: one front door, rules for who goes where.)
 
-## 📖 The story
+## The story
 The market has one front door and two stalls behind it. A **Gateway** is the door, and an **HTTPRoute** is the signboard just inside: *"/chai goes to the chai stall, /dosa goes to the dosa stall."* Last night a developer typed the dosa stall's name with one letter too many. The signboard now points at a stall that does not exist. The chai queue is happy. The dosa queue is looking at a door that politely returns an error.
 
-## 🏆 Rules of this one
+## Rules of this one
 - **Find the broken route, not the broken stall.** Both stalls are fine.
 - **The route explains itself.** Ask it.
 - **Questions only.**
 
 ![Diagram: the setup for S3.4, who talks to whom and what your mission is](../../images/k33-context.svg)
 
-## 🧠 The concept
+## The concept
 
 ![Diagram: how the fault works in S3.4](../../images/k33-httproute-wrong-backend.svg)
 
@@ -30,7 +30,7 @@ The market has one front door and two stalls behind it. A **Gateway** is the doo
 
 An HTTPRoute's `backendRefs` point at Services **by name**. If the name is wrong, Kubernetes accepts the route (it is valid YAML), but the controller reports it in the route's **status**: `ResolvedRefs: False`, `BackendNotFound`. The data plane then answers that path with an error. The chai path keeps working, so the symptom looks "half broken".
 
-## 🔮 Predict first
+## Predict first
 The /dosa rule names a Service that does not exist. Will `kubectl apply` complain? Will `/chai` still work? Write it down.
 
 <details><summary>Check your prediction</summary>
@@ -38,7 +38,7 @@ The /dosa rule names a Service that does not exist. Will `kubectl apply` complai
 No complaint: the route is valid YAML, and the API server does not check that a Service exists. `/chai` keeps working. Only `/dosa` fails. The problem shows up in the route's **status**, written by the controller.
 </details>
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -48,7 +48,7 @@ kubectl logs -f visitor -n k-33-gateway
 ```
 Stop the logs with Ctrl+C.
 
-## 🔍 Investigate: you drive
+## Investigate: you drive
 **What is the first thing you look at?**
 <details><summary>💡 Tier 1: a nudge</summary>
 The visitor says one path works and one does not. Ask the route what it thinks about its own backends.
@@ -66,41 +66,41 @@ Compare each `backendRefs` name in the route with the Services that exist.
 The route's status says `ResolvedRefs: False` with a message like `Service k-33-gateway/dossa not found`. The Services that exist are `chai` and `dosa`. The route names `dossa`.
 </details>
 
-## 🪤 The tempting wrong fix
+## The tempting wrong fix
 Recreate the Gateway, restart the controller, or add a Service called `dossa` "to make the error go away". The Gateway and the controller are healthy: the signboard has a typo. **Read the status the controller wrote before you touch the controller.**
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The `/dosa` rule's `backendRefs` points at a Service called `dossa`, which does not exist. The API server accepts it (a route may refer to something created later), but the Gateway controller marks `ResolvedRefs: False` and answers that path with an error. `/chai` is untouched.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
 The reference fix changes the backend name to `dosa`. By hand: `kubectl edit httproute menu -n k-33-gateway`. The status flips to `ResolvedRefs: True` within seconds.
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 cd .. && ./check.sh
 ```
 It checks that the route's references resolve and that the visitor sees ✅ on both paths.
 
-## 🎯 Key takeaways
+## What to remember
 - **Ingress and Gateway API are the front door.** Same job, newer shape.
 - **Routes name Services by name.** A typo is accepted, then reported in the status.
 - **`kubectl describe httproute` is the first command.** The controller writes its opinion there.
 - **One bad rule breaks one path**, not the whole door.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > The door is fine. Read the signboard.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A new route that "does nothing"** because the Service name or port is wrong (developer).
 - **Migrating from Ingress to Gateway API**, where each rule must still point at the right Service (platform team).
 
-## 🧹 Clean up
+## Clean up
 ```bash
 python3 cleanup.py
 ```

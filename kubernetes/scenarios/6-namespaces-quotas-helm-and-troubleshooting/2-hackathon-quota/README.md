@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 It is 2 AM at the BengaluruBuild 24-hour hackathon. Lakshmi from the organising team has built a "Hackathon team links" page, so every team can find the judges' scoring sheet, the demo order and the Wi-Fi password in one place. Ravi deploys it to the hackathon namespace that the organisers set up yesterday. `kubectl` says `deployment.apps/dashboard created`. Green. Everyone relaxes. But the page is not there, and a small visitor who checks it every few seconds keeps getting no answer. Strangely, there is no crashing Pod, no `Pending` Pod, no error Pod. Where did the Pods go?
 
 ![Diagram: the setup for S6.2, who talks to whom and what your mission is](../../images/k19-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S6.2](../../images/k19-quota-needs-requests.svg)
 
@@ -31,12 +31,12 @@ A shared cluster is like a shared hostel kitchen: if one team switches on every 
                                       └───── "forbidden: failed quota" ◀─────────┘   (no Pod is ever made)
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **One cluster, many teams.** The platform team gives each team a namespace with a quota so one noisy team can't eat the cluster (platform team, SRE).
 - **A new deploy to an old namespace.** The app worked in dev (no quota) and "mysteriously" creates nothing in the team namespace (developer).
 - **Cost control.** Cloud bills follow the CPU and memory you reserve; quotas keep a runaway `replicas: 500` from becoming a surprise invoice (FinOps, platform team).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -50,7 +50,7 @@ kubectl logs -f visitor -n k-19-hackathon
 ```
 (Times will differ.) You can stop it with Ctrl+C. We'll watch it again live when we fix things. (The visitor itself *does* run: it declares its own numbers, and we'll see why.)
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -67,9 +67,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc dashboard -n k-19-hackathon -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc dashboard -n k-19-hackathon`).
-- **Shortcut:** `python3 z2h.py open S6.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S6.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The namespace has a quota, and the Pod template declares no resources. Before you look:
 1. Does the Deployment have any Pods?
 2. Where will the error appear?
@@ -80,7 +80,7 @@ The namespace has a quota, and the Pod template declares no resources. Before yo
 2. On the **ReplicaSet**, not the Deployment: the refusal happens when the ReplicaSet tries to create a Pod.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. The visitor's log already told us the symptom: nobody answers.
 
 **1. Did the Deployment get what we asked for?** Start at the top: we asked for 2 replicas.
@@ -150,7 +150,7 @@ requests.memory  8Mi   256Mi
 ```
 There is plenty of budget left. Only the visitor uses a little (`Used`): so it is **not** about running out. It is about the Pods not stating their numbers. (And look: the visitor stated its own numbers, which is why it was allowed in. Check with `kubectl get pod visitor -n k-19-hackathon -o yaml | grep -A8 resources`.)
 
-## 🪤 The tempting wrong fix: restart the rollout
+## The tempting wrong fix: restart the rollout
 "Kick it again."
 ```bash
 kubectl rollout restart deployment dashboard -n k-19-hackathon
@@ -158,13 +158,13 @@ kubectl get deployment,rs -n k-19-hackathon
 ```
 A new ReplicaSet appears and is refused for exactly the same reason. A restart does not change what the Pod template says, and the quota still demands requests and limits.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The namespace has a ResourceQuota that covers CPU and memory. Because of that, the API server only accepts a Pod that declares `requests` and `limits` for both. The `dashboard` Deployment's Pod template declares none, so every time the ReplicaSet asks for a Pod the request is refused (`forbidden: failed quota … must specify …`) and no Pod is ever created. The refusal shows up as `FailedCreate` events on the ReplicaSet and as `ReplicaFailure` on the Deployment: not on any Pod, because there is no Pod. Nothing is wrong with the image, the config page or the Service.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-19-hackathon
@@ -207,7 +207,7 @@ kubectl apply -f app.yaml
 
 **Why add resources, and not raise the quota?** You *could* ask for a bigger quota, but here the budget was never the problem: the dashboard asks for very little (50m CPU and 32Mi per Pod), and the quota has room for many more. A quota is the platform team's decision, and the app team's job is to say what its Pods need. If the numbers truly don't fit, that is a conversation about the budget, not a reason to remove it. A platform team has another option: a **LimitRange** fills in default requests and limits for containers that omit them, so the quota would admit them. This namespace has none, which is why the Pods were refused; [S6.5](../5-surprise-limitrange-oom/README.md) shows the surprising side of a LimitRange. Whatever the source, keep the limits modest but not tiny: a Pod that tries to use more memory than its limit gets killed (you will meet exactly that in S5.5).
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -269,29 +269,29 @@ kubectl run test -n k-19-hackathon --image=busybox:1.36 --command -- sleep 60
 ```
 It is refused with the same `failed quota … must specify` message, right at your terminal, because no ReplicaSet sits in between to hide the error (the exact wording can differ by version). That is why the `visitor` Pod in this scenario declares its own requests and limits.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch a quota that is nearly spent as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 kube_resourcequota{namespace="k-19-hackathon"}
 ```
 Each quota gives a `hard` (the limit) and a `used` series per resource. A team that watches `used / hard` knows the quota is about to bite before a deploy creates nothing.
 
-## 🎯 Key takeaways
+## What to remember
 - **A quota is a budget for a namespace.** Once it covers CPU or memory, every Pod there must declare `requests` and `limits`, and all of them together must fit.
 - **Refused Pods are never created.** The "no" comes from the API server, so there is no Pod to describe. The evidence lives on the **ReplicaSet** (`FailedCreate` events) and shows as `ReplicaFailure` on the Deployment.
 - **The investigation path:** `get deploy` (0/2) → `get pods` (none) → `get rs` → `describe rs` (the reason) → `describe quota` (the budget).
 - Fix it on the side you own: tell Kubernetes what your Pods need. The budget itself is the platform team's call.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > When there are no Pods to describe, go one level up.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. Why are there no Pods at all?
 2. Where do you look when a Deployment shows `0/2`?
 3. What does the Pod template need?

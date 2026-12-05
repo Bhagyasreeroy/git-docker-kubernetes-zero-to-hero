@@ -274,7 +274,7 @@ The repository is private and you aren't logged in (`docker login`), or there's 
 
 ---
 
-### 🏆 Bonus
+### Bonus
 Explain to someone, **without notes**, why the industry moved from physical servers → VMs → containers, in under two minutes. If you can, you've truly understood D00. 🎉
 
-⬅️ [Back to D00](README.md) · ➡️ [D01: First Steps](../01-first-steps/README.md)
+⬅️ [Back to D00](README.md) · ➡️ [D01 · First Steps](../01-first-steps/README.md)

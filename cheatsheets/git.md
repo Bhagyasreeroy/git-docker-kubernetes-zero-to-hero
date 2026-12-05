@@ -1,4 +1,4 @@
-# 🌿 Git Cheat Sheet
+# Git Cheat Sheet
 
 Wherever two commands do the same job, both are shown: **classic** (`git checkout`, works everywhere, very common at work) and **modern** (`git switch` / `git restore`, Git 2.23+). Use whichever your team uses, and recognise both.
 

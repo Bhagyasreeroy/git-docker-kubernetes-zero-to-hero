@@ -1,8 +1,8 @@
-# Lab K00: Kubernetes Foundations: Why Orchestration Exists and How Kubernetes Thinks
+# Lab K00 · Kubernetes Foundations: Why Orchestration Exists and How Kubernetes Thinks
 
 > ⏱ 2.5–3 hours · 🟢 Beginner · assumes you've done [D00 Docker Foundations](../../docker/00-foundations/README.md) · 🧪 hands-on parts need a cluster ([setup](../../00-setup/README.md))
 
-By the end of this module you will be able to explain, **in your own words**:
+D00 was about one machine. This one is about what happens when you have fifty, and something breaks at 3 a.m. When you finish it, you should be able to explain all of this **in your own words**:
 
 - why running containers on **many** machines needs an orchestrator
 - where Kubernetes came from, and why the industry chose it
@@ -12,7 +12,7 @@ By the end of this module you will be able to explain, **in your own words**:
 - how Pods, Deployments, Services and friends fit together, and how a request finds its Pod
 - how Docker and Kubernetes relate (and why "Kubernetes killed Docker" is a myth)
 
-Same rhythm as D00: **Explain → Illustrate → Relate → Map to the real thing → Prove it → Quick check ⚡**
+It follows the same rhythm as D00: I explain an idea, draw it, tie it to something from daily life, map it to the real component, and then you prove it with a command. Each chapter ends with a quick check ⚡.
 
 <details><summary>📑 Contents</summary>
 
@@ -62,7 +62,7 @@ With 500 containers on 50 servers, **humans can't keep up**. You need software t
 | Where do passwords and config go? | deliver them safely to the right containers | **ConfigMaps & Secrets** |
 | What about the database's data? | attach storage that follows the container | **persistent volumes** |
 
-### ⚡ Quick check
+### Quick check
 <details><summary>Docker already restarts crashed containers (restart policies). Why isn't that enough?</summary>
 
 Docker manages **one machine**. If the whole machine dies, nothing on it restarts anywhere else. Docker also doesn't decide which of 50 machines has room, roll out versions across all of them, or give services stable names across machines. Those are cluster-wide jobs.
@@ -94,7 +94,8 @@ Docker manages **one machine**. If the whole machine dies, nothing on it restart
 > ⎈ **The name.** *Kubernetes* is Greek for **helmsman**: the person who steers the ship. That's why the logo is a ship's wheel. **K8s** = K + 8 letters + s. Docker's mascot is a whale carrying containers; Kubernetes steers the ship.
 
 ### Why did Kubernetes win?
-- **Battle-tested ideas** from Google's decade of Borg
+There were good alternatives, so it's worth knowing why this one stuck:
+- **Ideas proven at scale**, from Google's decade of running Borg
 - **Open governance** under the CNCF: no vendor lock-in
 - **Declarative API**: describe what you want, not how to get it
 - **Extensibility**: you can add your own object types and controllers (operators)
@@ -138,7 +139,7 @@ A **cluster** has two kinds of machines:
 
 > 🧠 **Golden rule:** nobody talks to anybody directly. Everything goes **through the API server**, and only the API server touches etcd. That's why you can add, replace or restart components without the cluster falling apart.
 
-### 🔬 Meet your cluster
+### Meet your cluster
 ```bash
 kubectl cluster-info
 kubectl get nodes -o wide
@@ -146,7 +147,7 @@ kubectl get pods -n kube-system -o wide
 ```
 In `kube-system` you'll see the control plane **running as Pods**: `etcd-…`, `kube-apiserver-…`, `kube-scheduler-…`, `kube-controller-manager-…`, plus `coredns-…`, `kube-proxy-…` and a CNI agent. **Kubernetes runs on Kubernetes.** (On managed clouds the control plane is hidden; you only see your nodes.)
 
-### ⚡ Quick check
+### Quick check
 <details><summary>1. Which component decides <i>where</i> a Pod runs, and which one actually <i>starts</i> it?</summary>
 
 The **kube-scheduler** decides (it writes the node name onto the Pod). The **kubelet** on that node starts it, through the container runtime.
@@ -160,7 +161,7 @@ In **etcd**, written there by the **API server**. No other component writes to e
 
 ## 5. The big idea: desired state and reconciliation
 
-If you remember only one thing from this module, make it this chapter.
+If you forget everything else on this page, keep this chapter. Almost every Kubernetes behaviour you'll be surprised by later comes back to it.
 
 ### Imperative vs declarative: the taxi 🚕
 
@@ -187,7 +188,7 @@ This one idea explains self-healing, scaling, rolling updates, and why "just del
 
 > ⚠️ Desired state is **reconciled, not magically guaranteed.** If no node has room, the new Pod waits in `Pending`. Kubernetes keeps *trying*, and tells you why it can't succeed (`kubectl describe`).
 
-### 🔬 Prove it: try to defeat the loop
+### Prove it: try to defeat the loop
 ```bash
 kubectl create deployment web --image=nginx:1.27-alpine --replicas=3
 kubectl get pods -l app=web -w          # leave this running in terminal 2
@@ -196,13 +197,13 @@ In terminal 1, delete everything, as fast as you like:
 ```bash
 kubectl delete pod -l app=web --wait=false
 ```
-Within seconds, three **new** Pods (new names) appear. You can't win: the ReplicaSet controller is faster than you. 😄
+Within seconds, three **new** Pods (new names) appear. You can't win. The ReplicaSet controller is faster than your fingers, and it never gets bored. 😄
 ```bash
 kubectl get events --sort-by=.metadata.creationTimestamp | tail -8     # see the controller's actions
 kubectl delete deployment web                                          # change the DESIRED state instead
 ```
 
-### ⚡ Quick check
+### Quick check
 <details><summary>Someone runs <code>kubectl delete pod</code> on a Pod owned by a Deployment "to stop the app". Why doesn't it stop?</summary>
 
 They changed the **actual** state, not the **desired** state. The controller sees 2 Pods where 3 are wanted and creates a replacement. To stop the app, change the desired state: scale to 0, or delete the Deployment.
@@ -229,7 +230,7 @@ They changed the **actual** state, not the **desired** state. The controller see
 
 > 🧠 Notice that **no component calls another directly**. Each one *watches* the API server for changes and reacts. Kill the scheduler for a minute and nothing breaks: Pods simply wait, and it catches up when it returns.
 
-### 🔬 Watch the chain reaction
+### Watch the chain reaction
 ```bash
 kubectl get events -w &                 # stream events in the background
 kubectl create deployment chain --image=nginx:1.27-alpine --replicas=2
@@ -359,7 +360,7 @@ They share the **same building blocks**: OCI images, containerd, runc, the Linux
 | 14 | `kubectl port-forward svc/web 8080:80` | reach a Service from your laptop for debugging | an API-server tunnel to one backing Pod | open http://localhost:8080 |
 | 15 | `kubectl scale deployment web --replicas=5` / `kubectl delete deployment web` | change the desired state | updates `spec.replicas` / deletes the Deployment (its RS and Pods follow) | 5 Pods / everything cleaned up |
 
-### 🔬 Run the whole story
+### Run the whole story
 ```bash
 kubectl config current-context
 kubectl get nodes
@@ -390,7 +391,7 @@ kubectl delete deployment web && kubectl delete service web
 
 ## 13. Recap, the final challenge, and the quiz
 
-### 🧠 The whole module on one card
+### The whole module on one card
 ```
 PROBLEM        many containers × many machines × failures × releases × traffic spikes
 ORCHESTRATOR   describe WHAT you want; the system does HOW, and keeps it true
@@ -403,7 +404,7 @@ NETWORK        every Pod has an IP · Services give stable names · only Ready P
 WITH DOCKER    same OCI images; Docker builds, Kubernetes orchestrates
 ```
 
-### 🏆 Final challenge: explain Kubernetes to a 10-year-old in 5 minutes
+### Final challenge: explain Kubernetes to a 10-year-old in 5 minutes
 Without notes, explain: (1) why one computer isn't enough; (2) what the "port authority" does; (3) what happens if a container crashes at night; (4) what "desired state" means, using the thermostat.
 
 <details><summary>💬 One possible answer (peek only after trying!)</summary>
@@ -417,7 +418,7 @@ Without notes, explain: (1) why one computer isn't enough; (2) what the "port au
 > It's like a thermostat: you don't turn the heater on and off yourself. You just say '22 degrees', and it keeps checking and fixing it, forever."
 </details>
 
-### 📝 Test yourself
+### Test yourself
 **[Take the K00 quiz →](quiz.md)** 50 questions: 20 conceptual, 10 scenarios, 10 architecture, 5 Docker vs Kubernetes, 5 troubleshooting. Answers included.
 
-➡️ **Next:** [K01: Tour of a Cluster](../01-cluster-tour/README.md). Time to meet these components on a real cluster.
+➡️ **Next:** [K01 · Tour of a Cluster](../01-cluster-tour/README.md). Enough theory. Let's go and meet these components on a real cluster.

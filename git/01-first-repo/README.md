@@ -1,16 +1,16 @@
-# Lab G01: Day 1 at Vidyarthi Bhavan: Your First Repository
+# Lab G01 · Day 1 at Vidyarthi Bhavan: Your First Repository
 
 > ⏱ 40 min · 🟢 Beginner · Needs: Git installed (`git --version`) · Concepts: [G00](../00-foundations/README.md)
 
-## 📖 The story
+## The story
 It's your first day on the café's tech team. 🎉 Lakshmi, the lead developer, hands you your first task:
 
 > *"Put our menu online, and track it with Git from minute one. In this team, if it isn't committed, it doesn't exist."*
 
-## 🎯 What you'll learn
+## What you'll learn
 `git config` · `git init` · `git status` · `git add` · `git commit` · `git log` · `git diff` · `git show`, and how to write commit messages people actually like.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Tell Git who you are (once per computer)
 Every commit is signed with a name and email. That's the "who" in "who changed the price?"
@@ -125,7 +125,7 @@ a9cca9d Add menu with 4 items
 ```
 🔍 Read it bottom-up: that's the story of your first day, saved forever.
 
-## ✍️ Commit messages: what real teams expect
+## Commit messages: what real teams expect
 | ❌ Unhelpful | ✅ Helpful |
 |---|---|
 | `update` | `Raise benne dosa to ₹130 (new ghee supplier)` |
@@ -135,17 +135,17 @@ a9cca9d Add menu with 4 items
 
 Rules of thumb: start with a verb ("Add", "Fix", "Remove"), keep it under about 60 characters, and say **why** if it isn't obvious. Many companies use **Conventional Commits** (`feat: add filter coffee`, `fix: sunday hours`), which you'll meet in G07.
 
-## 🏭 At work
+## At work
 - Your company usually gives you a **repository to clone** rather than starting with `git init`. You'll do that in G04.
 - Many teams set up a commit-message format check in CI, so `fix stuff` won't even be accepted.
 - Use your **work email** in `user.email`. It links your commits to your GitHub or GitLab account.
 
-## 🏆 Challenge
+## Challenge
 1. Add a `| Badam Milk | ₹90 |` row and commit it with a good message.
 2. Change **two** prices, but commit only **one** of them. (Hint: `git add -p menu.md` lets you pick individual changes.)
 3. Find out how many lines your first commit added, using only `git show`.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. What's the difference between "untracked", "modified" and "staged"?</summary>
 
 Untracked: Git has never been asked to look after the file. Modified: a tracked file changed since the last commit. Staged: the change is chosen for the next commit (`git add`).
@@ -155,4 +155,4 @@ Untracked: Git has never been asked to look after the file. Modified: a tracked 
 In the hidden `.git` folder at the top of the project. Delete it and the history is gone, but your current files stay.
 </details>
 
-➡️ Next: [G02: Time Travel & Undo: "Who set benne dosa to ₹1?"](../02-time-travel-undo/README.md)
+➡️ Next: [G02 · Time Travel & Undo: "Who set benne dosa to ₹1?"](../02-time-travel-undo/README.md)

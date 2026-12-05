@@ -1,15 +1,17 @@
-# Lab C08: Centralized Logging (Loki) and Traces (Jaeger)
+# Lab C08 · Centralized Logging (Loki) and Traces (Jaeger)
 
 > ⏱ 50 min · 🟡 Intermediate · Needs: the See Everything stack running ([C06](../C06-prometheus/README.md), Step 1), including `loki`, `alloy` and `jaeger`.
 
-## 🎯 What you'll learn
+A graph tells you something is wrong. It doesn't tell you what, or where. That's the job of logs and traces, and in this lab you follow one failed request from a spike on a graph to the exact log line to the slow step inside it.
+
+## What you'll learn
 - Why logs must be **centralized**, and what **structured (JSON) logging** buys you
 - How logs travel: **app → stdout → Alloy → Loki → Grafana**
 - **LogQL**: select streams, filter lines, parse JSON, filter on fields, turn logs into numbers
 - What a **trace** and a **span** are, and read one in **Jaeger**
 - **Join the three pillars**: metric alert → log lines → trace, using the `trace_id`
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 **Why centralize?** In the previous labs you used `docker compose logs chai-1`. That works for one container on your laptop. In production you have 40 instances that appear and disappear: a container's logs vanish **with** the container, and nobody can `ssh` into forty machines to `grep`. So a **log shipper** reads every container's output and sends it to one searchable place.
 
@@ -34,7 +36,7 @@ flowchart LR
 ```
 The Chai Stall writes the second kind. One JSON object per line, always with the same keys, is the single best logging habit.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Raw logs and where they go (5 min)
 ```bash
@@ -79,7 +81,7 @@ for p in 8091 8092; do curl -s -X POST "localhost:$p/chaos?error_rate=0.3"; done
 Re-run #5, #6, #8 and #10. Now you have failing requests to hunt.
 
 ### Step 3: Logs on the dashboard, next to the metrics (3 min)
-Open **Dashboards → Chai Stall: Service Overview** and scroll to **Logs**: a stacked bar of log lines per level (a metric *made from logs*) and below it **Recent errors**, a live log panel. Same time range, same page as the error-ratio graph. **When the error ratio line rises, you can read the lines that caused it, one scroll away.** That is the first join: *metrics tell you when, logs tell you what.*
+Open **Dashboards → Chai Stall: Service Overview** and scroll down to **Logs**. You'll see a stacked bar of log lines per level (a metric *made from logs*), and under it **Recent errors**, a live log panel. Same time range, same page as the error-ratio graph. **When the error ratio line rises, you can read the lines that caused it, one scroll away.** That is the first join: *metrics tell you when, logs tell you what.*
 
 ### Step 4: Traces: one request's journey (10 min)
 A **trace** is the story of one request; a **span** is one chapter in it (a unit of work with a start, an end, a name, and attributes). In a real system a single click crosses a web server, an API, a database and a cache, producing a tree of spans. The trace shows **where the time went**.
@@ -124,13 +126,13 @@ for p in 8091 8092; do curl -s -X POST "localhost:$p/chaos/reset"; done
 - **Volume costs money.** Log events that someone will *use*; sample the noisy ones; set **retention** (this Loki keeps 48 h).
 - **Logs are not metrics.** Counting errors from log lines (#9, #10) works for a quick look, but alerts and SLOs should rest on real **metrics** (cheap, exact, fast).
 
-## 🏭 In production
+## In production
 - **Collection:** a log agent on every node (Alloy, Fluent Bit, Vector) or a sidecar; in Kubernetes a DaemonSet reading `/var/log/pods`.
 - **Storage:** Loki on object storage (S3/GCS), or Elasticsearch/OpenSearch, or a managed service. Plan **retention** and **access control** (logs contain sensitive facts).
 - **Traces:** apps use the **OpenTelemetry** SDK or auto-instrumentation and send OTLP to an **OpenTelemetry Collector**, which fans out to Jaeger/Tempo/a vendor. Production systems **sample** traces (keep 1–10%, plus all errors and slow ones) because keeping every span is expensive.
 - **Correlation everywhere:** put `trace_id` in logs, and **exemplars** (a trace id attached to a metric sample) in histograms, so even a latency graph can link to a slow trace.
 
-## 🏆 Challenge
+## Challenge
 Without opening the dashboard, find out **which of the two instances logged more than 5 server errors in the last 5 minutes** (with chaos on, it will be both; with chaos off, none). Write a single LogQL metric query that returns only instances over the threshold.
 
 <details><summary>Check your answer</summary>
@@ -141,7 +143,7 @@ sum by (service) (count_over_time({service=~"chai-.*"} | json | __error__="" | s
 `count_over_time` turns lines into a count per instance; the trailing `> 5` is a **filter on the result** (like a PromQL comparison), so only instances above 5 are returned. This works for a quick look. For an *alert* you would count with a Prometheus metric: `sum by (instance_name) (increase(http_requests_total{status=~"5.."}[5m])) > 5`: cheaper and exact.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why does Loki ask you to start with <code>{service="…"}</code>?</summary>
 
 Only labels are indexed. The label selector narrows to a few log streams quickly; the rest of the query then greps through only those lines.
@@ -162,7 +164,7 @@ The shared **`trace_id`**, written into every log line and every span, plus a li
 Metrics are cheap, exact and evaluated every few seconds; log queries scan text, depend on parsing (a malformed line can break them) and cost more. Use logs to *investigate*, metrics to *alert*.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 `for p in 8091 8092; do curl -s -X POST "localhost:$p/chaos/reset"; done` (if you have not already).
 
 ➡️ Next: [C09 · SLIs, SLOs, SLAs and incident response](../C09-slo-incident-response/README.md)

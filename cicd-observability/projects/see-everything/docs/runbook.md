@@ -1,4 +1,4 @@
-# 📖 Chai Stall Runbook (Kubernetes)
+# Chai Stall Runbook (Kubernetes)
 
 > For whoever is on call. Each section matches the `Runbook:` link inside an alert email. **Stop the pain first, find the cause later.**
 > Open the doors once: `./cicd-observability/scripts/forward.sh start observability`

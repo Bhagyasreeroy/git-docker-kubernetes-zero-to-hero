@@ -1,17 +1,19 @@
-# Lab D01: First Steps, and the Image Arcade 🕹️
+# Lab D01 · First Steps, and the Image Arcade 🕹️
 
 > ⏱ 30–60 min (the arcade is pick-and-choose) · 🟢 Absolute beginner · Needs: Docker installed ([setup](../../00-setup/README.md))
 >
 > 🧭 New to containers? Do **[D00 Docker Foundations](../00-foundations/README.md)** first: it explains *why* everything in this lab works.
 
-## 🎯 What you'll learn
+This is the lab where people usually grin for the first time. One command, a few seconds, and there's a game, a web server or a whole code editor running on your laptop. Then you delete it and it leaves nothing behind. Once you've felt that, you'll understand why every team adopted containers.
+
+## What you'll learn
 - Check that Docker is installed and working
 - The Docker **client** vs the Docker **engine**
 - What *really* happens when you type `docker run`
 - That a 3-second command can give you a video game, a web server, or an aquarium, and **why that changes everything**
 - How to get **VS Code, Jupyter, a whiteboard and a PDF toolkit** running in one command each, and remove them without a trace
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ```
   You ──▶ docker CLI (client) ──API──▶ Docker Engine (daemon) ──▶ containers
@@ -25,7 +27,7 @@
 
 > 🎤 *The promise:* "It works on my machine" becomes "It works on **every** machine", because the machine travels inside the box.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Is Docker here?
 ```bash
@@ -47,19 +49,19 @@ Read the output. Docker just did four things: **contacted** the engine → **pul
 
 ---
 
-## 🕹️ The Image Arcade
+## The Image Arcade
 Every one of these is **one command**. Nothing to install, nothing to configure, and nothing left behind (`--rm`). Pick what you like: you don't need to do them all.
 
 | # | Stall | Why you'll love it | Download |
 |---|---|---|---|
-| 1 | 🍄 [Mario in your browser](#-1-a-full-video-game-from-the-internet-in-your-browser) | a whole game, zero installs | ~1 GB |
-| 2 | 🌈 [Terminal toys](#-2-terminal-toys) | rainbow cats, fish, a train | ~200 MB |
-| 3 | 🌍 [Ask the internet from a 10 MB box](#-3-ask-the-internet-from-a-10-mb-box) | Bengaluru weather, QR codes, instant command help | 10 MB |
-| 4 | 🎓 [Student survival kit](#-4-the-student-survival-kit-real-apps-one-command-each) | VS Code, Jupyter, whiteboard, dev tools, PDF toolkit | 25 MB – 1 GB each |
-| 5 | 🐳 [Docker's welcome page](#-5-dockers-own-welcome-page) | your first web page from a container | small |
-| 6 | 🌐 [A server that says who it is](#-6-a-web-server-that-tells-you-who-it-is) | meet load balancing (later) | small |
+| 1 | 🍄 [Mario in your browser](#1-a-full-video-game-from-the-internet-in-your-browser) | a whole game, zero installs | ~1 GB |
+| 2 | 🌈 [Terminal toys](#2-terminal-toys) | rainbow cats, fish, a train | ~200 MB |
+| 3 | 🌍 [Ask the internet from a 10 MB box](#3-ask-the-internet-from-a-10-mb-box) | Bengaluru weather, QR codes, instant command help | 10 MB |
+| 4 | 🎓 [Student survival kit](#4-the-student-survival-kit-real-apps-one-command-each) | VS Code, Jupyter, whiteboard, dev tools, PDF toolkit | 25 MB – 1 GB each |
+| 5 | 🐳 [Docker's welcome page](#5-dockers-own-welcome-page) | your first web page from a container | small |
+| 6 | 🌐 [A server that says who it is](#6-a-web-server-that-tells-you-who-it-is) | meet load balancing (later) | small |
 
-### 🍄 1. A full video game, from the internet, in your browser
+### 1. A full video game, from the internet, in your browser
 ```bash
 docker run -d --rm --name mario -p 8600:8080 pengbai/docker-supermario
 ```
@@ -72,7 +74,7 @@ docker stop mario
 ```
 > 🍎 On Apple Silicon you may see a *platform (linux/amd64) does not match* warning. Docker is **emulating an Intel CPU** to run it. That's containers plus emulation, and it's still one command.
 
-### 🌈 2. Terminal toys
+### 2. Terminal toys
 One image, `wernight/funbox`, packs a box of silly terminal programs. The word **after** the image name picks which program runs inside the container. Try them one at a time:
 
 | Run this | What you'll see | How it ends |
@@ -103,10 +105,10 @@ bin  boot  dev  etc  examples  home  lib  lib64  media  menu.sh  mnt  opt  proc 
 
 🔍 Each run starts a **brand-new** container, and `--rm` deletes it the moment it exits. Containers are **disposable**.
 
-### 🌍 3. Ask the internet from a 10 MB box
+### 3. Ask the internet from a 10 MB box
 `curlimages/curl` is a **tiny** container (about 10 MB) whose only job is to fetch a web page and print it. Some websites answer in plain text made for terminals. Let's use them.
 
-#### ☁️ a. Weather, in three levels: one line → a clear card → the full picture
+#### a. Weather, in three levels: one line → a clear card → the full picture
 **Level 1: one line.** The quickest answer:
 ```bash
 docker run --rm curlimages/curl:8.11.1 -s "wttr.in/Bengaluru?format=3"
@@ -174,7 +176,7 @@ Weather report: Bengaluru
 Want 3 days? Remove `?0`: `docker run --rm curlimages/curl:8.11.1 -s "wttr.in/Bengaluru?n"` shows a table for today, tomorrow and the day after (noon and night).
 </details>
 
-#### 🌙 b. The moon, drawn in your terminal
+#### b. The moon, drawn in your terminal
 ```bash
 docker run --rm curlimages/curl:8.11.1 -s "wttr.in/Moon"
 ```
@@ -191,7 +193,7 @@ docker run --rm curlimages/curl:8.11.1 -s "wttr.in/Moon"
 So tonight it's a **thin crescent**, shrinking towards a new moon. The simple version is in the Level 2 card above: `🌙 Moon: 🌘`.
 </details>
 
-#### 🔳 c. QR codes and 📖 instant command help
+#### c. QR codes and 📖 instant command help
 | Run this | What you get |
 |---|---|
 | `docker run --rm curlimages/curl:8.11.1 -s qrenco.de/https://github.com/vellankikoti` | 🔳 a **scannable QR code** of a GitHub profile: scan it with your phone! Put **your** username at the end |
@@ -203,10 +205,10 @@ So tonight it's a **thin crescent**, shrinking towards a new moon. The simple ve
 
 🔍 The container lived for about one second: it started, fetched one page, printed it and vanished. Many real containers work exactly like this: **one job, then exit**.
 
-### 🎓 4. The student survival kit: real apps, one command each
+### 4. The student survival kit: real apps, one command each
 Fun is good. **Useful** is better. These are real tools that students install, break and reinstall all the time. With Docker you install **nothing**: run it, use it, stop it, and your laptop is exactly as it was.
 
-#### 💻 a. VS Code in your browser
+#### a. VS Code in your browser
 ```bash
 docker run -d --rm --name vscode -p 127.0.0.1:8090:8080 -v "$PWD:/home/coder/project" codercom/code-server:latest --auth none
 ```
@@ -236,7 +238,7 @@ docker ps --format '{{.Names}}  {{.Ports}}'     # must show 0.0.0.0:8090->8080/t
 | *Incorrect password* | the password doesn't match `PASSWORD=` | check for typos, or `docker rm -f vscode` and start again with a simpler password |
 </details>
 
-#### 📓 b. Jupyter Lab, for your Python / data science / ML classes
+#### b. Jupyter Lab, for your Python / data science / ML classes
 ```bash
 docker run -d --rm --name jupyter -p 127.0.0.1:8888:8888 -v "$PWD:/home/jovyan/work" quay.io/jupyter/base-notebook:latest
 docker logs jupyter 2>&1 | grep -m1 "127.0.0.1:8888"     # copy this link (it includes your login token)
@@ -268,33 +270,33 @@ docker ps --format '{{.Names}}  {{.Ports}}'     # must show 0.0.0.0:8888->8888/t
 🔍 Same app, same image. Only **where you're allowed to knock from** changed. That's what the IP part of `-p` controls: `127.0.0.1` = only from inside this machine, nothing (or `0.0.0.0`) = from anywhere.
 </details>
 
-#### 🎨 c. Excalidraw: a whiteboard for group projects and exam diagrams
+#### c. Excalidraw: a whiteboard for group projects and exam diagrams
 ```bash
 docker run -d --rm --name whiteboard -p 8091:80 excalidraw/excalidraw:latest
 ```
 Open **http://localhost:8091** and sketch: architecture diagrams, flowcharts, mind maps. Export as PNG or SVG straight into your report. Then `docker stop whiteboard`.
 
-#### 🧰 d. IT-Tools: 80+ handy tools in one 25 MB box
+#### d. IT-Tools: 80+ handy tools in one 25 MB box
 ```bash
 docker run -d --rm --name tools -p 8092:80 corentinth/it-tools:latest
 ```
 Open **http://localhost:8092**. A JSON formatter, a password generator, a QR code maker, Base64, hash, UUID, Unix-time and unit converters… everything you usually google "online converter" for, running **privately on your laptop**. Then `docker stop tools`.
 
-#### 📄 e. Bonus: Stirling-PDF, a PDF toolkit for assignments (big download: ~1 GB, do it on good Wi-Fi)
+#### e. Bonus: Stirling-PDF, a PDF toolkit for assignments (big download: ~1 GB, do it on good Wi-Fi)
 ```bash
 docker run -d --rm --name pdf -p 8093:8080 stirlingtools/stirling-pdf:latest
 ```
 Wait ~30 seconds, then open **http://localhost:8093**: **merge** your assignment PDFs, **compress** them under the upload limit, convert Word or images to PDF, add page numbers, rotate, split… 🔒 Your documents **never leave your laptop**, unlike random "free PDF" websites. Then `docker stop pdf`.
 
-> 🎯 **The big idea:** you just "installed" five real applications in minutes, and **uninstalled them perfectly** with `docker stop` and `docker rmi`: no leftover files, no broken settings. This is why developers love Docker: **try anything, risk nothing**.
+> 🎯 **The big idea:** you just "installed" five real applications in a few minutes, and **removed them completely** with `docker stop` and `docker rmi`. No leftover files, no broken settings. This is the reason developers fall for Docker. You can **try anything, and risk nothing**.
 
-### 🐳 5. Docker's own welcome page
+### 5. Docker's own welcome page
 ```bash
 docker run -d --rm --name welcome -p 8088:80 docker/welcome-to-docker
 ```
 Open **http://localhost:8088**, then `docker stop welcome`.
 
-### 🌐 6. A web server that tells you who it is
+### 6. A web server that tells you who it is
 ```bash
 docker run -d --rm --name hello -p 8089:80 nginxdemos/hello
 ```
@@ -318,18 +320,18 @@ docker --help
 docker run --help | head -40
 ```
 
-## 🏭 In production
+## In production
 - CI servers run `docker version` / `docker info` first, to fail fast when a build machine is broken.
 - Servers don't use Docker Desktop. They run **Docker Engine** or **containerd** on Linux. Kubernetes nodes run containerd, and your images run there unchanged, because images follow an open standard (OCI).
 
-## 🏆 Challenge
+## Challenge
 1. Run Mario on port **9999** instead. Which number in `-p` did you change, and why?
 2. Run **two** Marios at once on different ports. Are they sharing a game?
 3. Find the size of every image you pulled today: `docker images --format '{{.Repository}}:{{.Tag}} → {{.Size}}'`
 4. Run VS Code **and** Jupyter at the same time, both pointed at the same folder. Create a file in one: does it appear in the other? Why?
 5. Generate a QR code that opens **this** repo, and scan it with your phone.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. "Cannot connect to the Docker daemon". Is Docker installed?</summary>
 
 The client is (it printed the error). The **engine** isn't running.
@@ -347,7 +349,7 @@ An image is the sealed, read-only package; a container is a running instance of 
 `docker stop` the containers (with `--rm` they're deleted automatically), then `docker rmi` the images. Nothing was installed on your laptop itself; the only thing left is your own files in your folder, which is exactly what you want.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f mario welcome hello vscode jupyter whiteboard tools pdf 2>/dev/null; docker container prune -f
 ```
@@ -356,4 +358,4 @@ Free up disk space too (the student kit images are big):
 docker rmi codercom/code-server:latest quay.io/jupyter/base-notebook:latest excalidraw/excalidraw:latest corentinth/it-tools:latest stirlingtools/stirling-pdf:latest 2>/dev/null
 ```
 
-➡️ Next: [D02: Images & the Container Lifecycle](../02-images-containers-lifecycle/README.md)
+➡️ Next: [D02 · Images & the Container Lifecycle](../02-images-containers-lifecycle/README.md)

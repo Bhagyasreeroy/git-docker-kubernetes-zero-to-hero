@@ -1,4 +1,4 @@
-# 🏁 Projects (Kubernetes edition)
+# Projects (Kubernetes edition)
 
 Two end-to-end projects for this track. They run **inside the Kubernetes cluster you already know**, so every step uses something you already know. Each project installs with one script, **checks itself** with `verify.sh`, and removes itself with `cleanup.sh`.
 

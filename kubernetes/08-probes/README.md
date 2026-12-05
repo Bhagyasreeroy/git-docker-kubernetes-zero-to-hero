@@ -1,14 +1,16 @@
-# Lab K08: Health Probes: Startup, Liveness, Readiness
+# Lab K08 · Health Probes: Startup, Liveness, Readiness
 
 > ⏱ 50 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+Probes are tiny bits of YAML that decide whether Kubernetes restarts your app or stops sending it traffic. Get them right and the cluster quietly heals itself. Get them wrong and a short database hiccup turns into a full outage. You'll see both.
+
+## What you'll learn
 - The three probe types and what Kubernetes **does** when each fails
 - Protect slow-starting apps with a **startupProbe**
 - Watch readiness remove a Pod from load balancing, without restarting it
 - The anti-pattern that turns a database blip into a full outage
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K08](images/lab-concept.svg)
 
@@ -20,7 +22,7 @@
 
 > "Running" ≠ "Ready". The `READY` column (`1/1`) is driven by the readiness probe.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Deploy without Redis first
 Start fresh: `kubectl delete deploy redis --ignore-not-found`. Read [`deployment.yaml`](deployment.yaml), then:
@@ -88,13 +90,13 @@ exec:      { command: ["redis-cli","ping"] }   # exit code 0 = success
 grpc:      { port: 9090 }                      # gRPC health checking protocol
 ```
 
-## 🏭 In production
+## In production
 - **Liveness must never check dependencies.** If the database is down and liveness checks it, every Pod restarts at once, recovers at once, and hammers the database at the same time.
 - Make probe endpoints **cheap**: no heavy queries, and respond in milliseconds.
 - Pair readiness with **graceful shutdown**: on SIGTERM, start failing readiness, finish in-flight requests, then exit.
 - Tune `timeoutSeconds`. The 1s default is too short for some JVM or Python apps under load and causes flapping.
 
-## 🏆 Challenge
+## Challenge
 Write a readiness probe that asks for the path `/nope`. Predict `READY` and `RESTARTS`. Then make the *liveness* probe ask for `/nope` instead and predict again.
 
 <details><summary>Check your answer</summary>
@@ -102,7 +104,7 @@ Write a readiness probe that asks for the path `/nope`. Predict `READY` and `RES
 Readiness failing: `READY 0/1`, `RESTARTS 0` (no traffic, no restart). Liveness failing: `RESTARTS` keeps climbing, because the kubelet restarts the container.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A Pod is <code>Running</code> but shows <code>0/1</code> and RESTARTS is 0. Which probe is failing?</summary>
 
 The readiness probe (or the startup probe is still in progress). Liveness failures would increase RESTARTS.
@@ -112,9 +114,9 @@ The readiness probe (or the startup probe is still in progress). Liveness failur
 The startupProbe adapts: it passes as soon as the app is up, even if that's fast, and allows up to `failureThreshold × periodSeconds` if it's slow. After startup, liveness can stay sensitive.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete -f kubernetes/08-probes/ -f kubernetes/stack/ --ignore-not-found
 ```
 
-➡️ Next: [K09: Resources, QoS & Quotas](../09-resources-qos/README.md)
+➡️ Next: [K09 · Resources, QoS & Quotas](../09-resources-qos/README.md)

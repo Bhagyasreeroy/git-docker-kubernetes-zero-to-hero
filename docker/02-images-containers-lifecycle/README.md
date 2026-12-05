@@ -1,14 +1,16 @@
-# Lab D02: Images & the Container Lifecycle
+# Lab D02 · Images & the Container Lifecycle
 
 > ⏱ 40 min · 🟢 Beginner
 
-## 🎯 What you'll learn
+One of the most common beginner questions is "my container starts and then immediately dies, what did I do wrong?" Usually nothing. This lab explains exactly why it happens, and after it you'll never be confused by it again.
+
+## What you'll learn
 - Image vs container, explained in practical terms
 - Image names: `registry/repository:tag` and digests
 - The container lifecycle: created → running → stopped → removed
 - **Why a container stops when its main process exits.** This is the #1 beginner surprise.
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 | | Image | Container |
 |---|---|---|
@@ -27,7 +29,7 @@ created ──start──▶ running ──(main process exits / docker stop)─
 
 > **Golden rule:** a container lives exactly as long as its **main process (PID 1)** lives.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Part A: Images
 
@@ -131,17 +133,17 @@ docker rm -f c1                               # container removed, and the file 
 ```
 🔍 Each container gets its **own writable layer** on top of the shared read-only image. When you remove the container, the layer and your file go with it. Lab D06 shows how to keep data.
 
-## 🏭 In production
+## In production
 - **Never use `:latest` in production.** You can't tell what version is running, and rollbacks become guesswork. Use explicit versions (`nginx:1.27.3-alpine`) or digests.
 - **Treat containers as cattle, not pets.** You don't fix a broken container by hand; you replace it with a new one from a fixed image. Kubernetes is built on this idea.
 - Exit code **137** in production almost always triggers the question "was it OOM-killed?" (see Lab D11).
 
-## 🏆 Challenge
+## Challenge
 1. Run `docker run -d --name web2 nginx:1.27-alpine` and stop it with `docker stop`. What exit code do you get, and why is it 0 and not 143? (Hint: nginx handles SIGTERM gracefully.)
 2. Find all images on your machine larger than 100MB. (Hint: `docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}'`)
 3. Make a container that prints the date every 2 seconds forever. Then stop it.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A container shows "Exited (0)" a second after starting. Is something broken?</summary>
 
 Not necessarily. Its main process finished successfully. If you expected a long-running service, the command is wrong. For example, it ran a script that ended instead of a server that keeps running.
@@ -155,9 +157,9 @@ Not necessarily. Its main process finished successfully. If you expected a long-
 They share the read-only image layers, but each has its own writable layer. Changes in one are invisible to the other.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f web short longer ok failed web2 2>/dev/null; docker container prune -f
 ```
 
-➡️ Next: [D03: Working Inside Containers](../03-inside-containers/README.md)
+➡️ Next: [D03 · Working Inside Containers](../03-inside-containers/README.md)
