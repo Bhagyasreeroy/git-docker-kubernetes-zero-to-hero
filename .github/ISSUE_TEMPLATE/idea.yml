@@ -1,0 +1,16 @@
+name: 💡 Idea for a lab, scenario or improvement
+description: Suggest something new, or a way to make a lab clearer.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should learners be able to do, see or understand afterwards?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Which track or lab does it belong to?
+      placeholder: e.g. Docker, after D07
