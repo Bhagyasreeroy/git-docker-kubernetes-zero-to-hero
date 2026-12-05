@@ -17,7 +17,9 @@ What's inside: 58 labs, 85 break-and-fix incidents and exercises, and 8 projects
 
 **Rather read it as a website, with search?** It's here: **[vellankikoti.github.io/git-docker-kubernetes-zero-to-hero](https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/)**
 
-![The Showdown: a live Cats vs Dogs voting app with a load-balancing card, live health counter, Pod wall and a "Crash this server" button](assets/showdown.png)
+[![The course map: five tracks from Git to Docker, Kubernetes, CI/CD and observability, and cloud-native ops, with what each covers, the projects, and how the Showdown app grows from one container to a self-healing, autoscaling system](assets/course-map.png)](assets/course-map.png)
+
+<sub>The whole course at a glance. Click the map to open it full size, or see the [lab-by-lab roadmap](ROADMAP.md).</sub>
 
 A few things you'll actually do:
 
@@ -52,6 +54,10 @@ Every lab uses the same small app, a **live Cats vs Dogs voting page** ([`apps/`
 | **Live health** counter (OK / failed) | proof of zero-downtime deployments |
 | **Storage badge**: memory vs Redis | why state must live outside containers |
 | **"One more thing…"** banner | new versions and config changes rolling out |
+
+![The Showdown in a browser: Cats vs Dogs vote counts, a "served by" card showing which container answered, a live health counter, a "Crash this server" button, and the Pod wall](assets/showdown.png)
+
+<sub>What you'll see in D03, running in one container. The yellow badge warns that the votes live in the container's memory, which is the problem you fix in D06. Later the "served by" card and the Pod wall fill up with many containers, and then many Pods.</sub>
 
 It's about 250 lines of plain Python and one HTML page. There's no framework and no `pip install`, so nothing gets between you and Docker or Kubernetes.
 
@@ -186,7 +192,7 @@ git-docker-kubernetes-zero-to-hero/
 ├── cicd-observability/      C00–C09 + 2 projects: Jenkins, GitHub Actions, GitLab CI, Prometheus, Grafana, Loki, Jaeger
 ├── cloud-native-ops/        O00–O06 + 2 projects: Terraform, policy as code, autoscaling, backup and restore, cost, DORA
 ├── .github/workflows/       chai-stall-ci.yml (the Chai Stall pipeline) · site.yml (publishes the website)
-├── assets/                  screenshots and the social preview image
+├── assets/                  the course map (edit course-map.html), screenshots, social preview
 ├── mkdocs.yml               website settings (built by scripts/site/build.py)
 ├── cheatsheets/             git.md · docker.md · kubectl.md · cicd-observability.md · cloud-native-ops.md
 ├── scripts/                 check-prereqs.sh · install-metrics-server.sh · install-monitoring.sh · install-jenkins.sh · load-image.sh · link-check.py
