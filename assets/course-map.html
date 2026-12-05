@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<!--
+  The course map shown at the top of the README and the website.
+  Edit this file, then re-render the image (needs Node and Playwright):
+    node assets/render-course-map.js
+-->
+<html lang="en"><head><meta charset="utf-8"><title>Course map</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #e8ebf7;
+         background: radial-gradient(circle at 92% 0%, #263a8f 0, transparent 40%), radial-gradient(circle at 0% 100%, #173b4f 0, transparent 40%), #0e1324;
+         padding: 44px 48px 36px; }
+  h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.5px; }
+  h1 span { color: #ff6b6f; }
+  .sub { font-size: 19px; color: #aab2d6; margin-top: 8px; }
+  .stats { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .stat { background: #1b2343; border: 1px solid #323d6e; border-radius: 999px; padding: 7px 16px; font-size: 16px; color: #cfd5f2; }
+  .stat b { color: #5eead4; font-size: 17px; }
+
+  .tracks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; margin-top: 30px; position: relative; }
+  .track { border-radius: 16px; padding: 18px 18px 16px; background: #151c36; border: 1px solid #2b3563; position: relative; display: flex; flex-direction: column; }
+  .track:not(:last-child)::after { content: "➜"; position: absolute; right: -24px; top: 34px; color: #6b76b3; font-size: 22px; }
+  .tag { font-size: 12.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+  .track h2 { font-size: 22px; margin-top: 4px; line-height: 1.15; }
+  .meta { font-size: 13.5px; color: #9ba4cc; margin-top: 6px; }
+  .bar { height: 4px; border-radius: 4px; margin: 12px 0 12px; }
+  .label { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #8c95c2; margin: 10px 0 6px; font-weight: 700; }
+  ul { list-style: none; padding: 0; }
+  li { font-size: 14.5px; line-height: 1.45; color: #dfe3f6; padding-left: 14px; position: relative; }
+  li::before { content: ""; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  li i { color: #9ba4cc; font-style: normal; }
+  .story { margin-top: auto; padding-top: 12px; font-size: 13.5px; color: #c8cdea; border-top: 1px dashed #303a69; }
+  .story b { color: #fff; }
+  .pill { display: inline-block; font-size: 12.5px; padding: 3px 9px; border-radius: 999px; margin: 3px 4px 0 0; background: #1f2850; border: 1px solid #36427a; color: #d4d9f3; }
+  .t0 { --c: #4ade80; } .t0 .tag { color: #4ade80; } .t0 .bar { background: #4ade80; }
+  .t1 { --c: #38bdf8; } .t1 .tag { color: #38bdf8; } .t1 .bar { background: #38bdf8; }
+  .t2 { --c: #a78bfa; } .t2 .tag { color: #a78bfa; } .t2 .bar { background: #a78bfa; }
+  .t3 { --c: #fbbf24; } .t3 .tag { color: #fbbf24; } .t3 .bar { background: #fbbf24; }
+  .t4 { --c: #fb7185; } .t4 .tag { color: #fb7185; } .t4 .bar { background: #fb7185; }
+
+  .row { display: grid; grid-template-columns: 1.55fr 1fr; gap: 26px; margin-top: 26px; }
+  .panel { background: #151c36; border: 1px solid #2b3563; border-radius: 16px; padding: 18px 22px; }
+  .panel h3 { font-size: 19px; }
+  .panel .note { font-size: 14px; color: #9ba4cc; margin-top: 4px; }
+
+  /* the Showdown architecture */
+  .arch { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .node { border-radius: 12px; padding: 10px 12px; text-align: center; background: #1d2648; border: 1px solid #3a4682; min-width: 120px; }
+  .node .n { font-size: 15px; font-weight: 700; }
+  .node .d { font-size: 12.5px; color: #9ba4cc; margin-top: 2px; }
+  .node.many { box-shadow: 6px 6px 0 -1px #1d2648, 6px 6px 0 0 #3a4682, 12px 12px 0 -1px #1d2648, 12px 12px 0 0 #3a4682; }
+  .arrow { color: #6b76b3; font-size: 20px; }
+  .growth { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 18px; }
+  .step { background: #111833; border: 1px solid #28315c; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #cdd3ef; line-height: 1.35; }
+  .step b { display: block; font-size: 12px; letter-spacing: 1px; color: var(--c); margin-bottom: 2px; }
+
+  .loop { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+  .loop div { background: #111833; border: 1px solid #28315c; border-radius: 10px; padding: 9px 11px; font-size: 14px; color: #dfe3f6; }
+  .loop div span { color: #5eead4; font-weight: 700; margin-right: 6px; }
+  .runs { margin-top: 14px; font-size: 14px; color: #aab2d6; }
+  .runs b { color: #fff; }
+  .foot { margin-top: 22px; display: flex; justify-content: space-between; font-size: 14px; color: #8c95c2; }
+  .foot b { color: #cfd5f2; }
+</style></head>
+<body>
+  <h1>Git, Docker &amp; Kubernetes: <span>Zero to Hero</span> · the course map</h1>
+  <div class="sub">Five tracks, in order. Each one adds one tool to what you already know, and you break every idea on purpose before you move on.</div>
+  <div class="stats">
+    <div class="stat"><b>58</b> labs</div>
+    <div class="stat"><b>85</b> break-and-fix incidents &amp; exercises</div>
+    <div class="stat"><b>8</b> projects for your CV</div>
+    <div class="stat"><b>~55 h</b> of labs</div>
+    <div class="stat"><b>0</b> cloud accounts needed</div>
+  </div>
+
+  <div class="tracks">
+    <div class="track t0">
+      <div class="tag">Track 0 · Git</div>
+      <h2>Every change starts here</h2>
+      <div class="meta">8 labs · ~7 h · needs only Git</div>
+      <div class="bar"></div>
+      <ul>
+        <li>commits, staging, history</li>
+        <li>undo: revert, restore, reflog</li>
+        <li>branches &amp; merge conflicts</li>
+        <li>push, pull, the rejected push</li>
+        <li>pull requests &amp; code review</li>
+        <li>tags, releases, <i>git bisect</i></li>
+      </ul>
+      <div class="label">Practice</div>
+      <span class="pill">🔥 10 Git emergencies</span>
+      <div class="story"><b>Story:</b> the tech team at Vidyarthi Bhavan. Who set benne dosa to ₹1?</div>
+    </div>
+
+    <div class="track t1">
+      <div class="tag">Track 1 · Docker</div>
+      <h2>Package it once, run it anywhere</h2>
+      <div class="meta">12 labs · ~11 h · + Docker</div>
+      <div class="bar"></div>
+      <ul>
+        <li>images, containers, PID 1</li>
+        <li>Dockerfiles, multi-stage, cache</li>
+        <li>volumes: data that survives</li>
+        <li>networks, DNS, the <i>localhost</i> trap</li>
+        <li>Compose: the stack in one file</li>
+        <li>health checks, limits, hardening</li>
+      </ul>
+      <div class="label">Practice</div>
+      <span class="pill">🔥 15 Docker incidents</span>
+      <div class="story"><b>Story:</b> the Showdown, plus Mario, Jupyter and VS Code from one command.</div>
+    </div>
+
+    <div class="track t2">
+      <div class="tag">Track 2 · Kubernetes</div>
+      <h2>Run it on many machines, and let it heal</h2>
+      <div class="meta">21 labs · ~20 h · + a small cluster</div>
+      <div class="bar"></div>
+      <ul>
+        <li>Pods, Deployments, Services</li>
+        <li>rolling updates &amp; rollback</li>
+        <li>config, Secrets, probes</li>
+        <li>storage, StatefulSets, Jobs</li>
+        <li>Gateway API canaries, autoscaling</li>
+        <li>RBAC, NetworkPolicy, Pod Security</li>
+        <li>Helm, Prometheus, Grafana</li>
+      </ul>
+      <div class="label">Practice &amp; projects</div>
+      <span class="pill">🔥 30 scenarios + 30 exercises</span><span class="pill">🏁 4 projects</span>
+      <div class="story"><b>Story:</b> college fest night. The whole room votes while you deploy.</div>
+    </div>
+
+    <div class="track t3">
+      <div class="tag">Track 3 · CI/CD &amp; Observability</div>
+      <h2>Ship every commit, and see everything</h2>
+      <div class="meta">10 labs · ~11 h · + Helm</div>
+      <div class="bar"></div>
+      <ul>
+        <li>GitHub Actions, GitLab CI</li>
+        <li>Jenkins: pipelines &amp; Job DSL</li>
+        <li>secrets, artifacts, security gates</li>
+        <li>blue/green &amp; canary deploys</li>
+        <li>Prometheus, Alertmanager, Grafana</li>
+        <li>Loki logs, Jaeger traces</li>
+        <li>SLOs, error budgets, incidents</li>
+      </ul>
+      <div class="label">Projects</div>
+      <span class="pill">🏁 Ship It</span><span class="pill">🏁 See Everything</span>
+      <div class="story"><b>Story:</b> the Chai Stall. Break production, get the alert email first.</div>
+    </div>
+
+    <div class="track t4">
+      <div class="tag">Track 4 · Cloud-Native Ops</div>
+      <h2>Build it from code, run it like a business</h2>
+      <div class="meta">7 labs · ~6 h · + Helm</div>
+      <div class="bar"></div>
+      <ul>
+        <li>Terraform: plan, apply, state</li>
+        <li>modules &amp; environments</li>
+        <li>infrastructure in a pipeline</li>
+        <li>policy as code (no to <i>latest</i>)</li>
+        <li>backup &amp; restore, RPO / RTO</li>
+        <li>cost, DORA metrics</li>
+        <li>EKS · GKE · AKS</li>
+      </ul>
+      <div class="label">Projects</div>
+      <span class="pill">🏁 Infra Factory</span><span class="pill">🏁 Production Ready</span>
+      <div class="story"><b>Story:</b> IPL Match Day. Survive the last-over rush.</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="panel">
+      <h3>The Showdown: one app that grows with you through Docker and Kubernetes</h3>
+      <div class="note">A live Cats vs Dogs vote the whole room opens on their phones. It's small on purpose, so the only new thing in each lab is the idea you're learning.</div>
+      <div class="arch">
+        <div class="node"><div class="n">📱 Phones</div><div class="d">the audience votes</div></div>
+        <div class="arrow">➜</div>
+        <div class="node"><div class="n">Gateway</div><div class="d">one entry, canary split</div></div>
+        <div class="arrow">➜</div>
+        <div class="node"><div class="n">frontend</div><div class="d">nginx</div></div>
+        <div class="arrow">➜</div>
+        <div class="node many"><div class="n">api × N</div><div class="d">Python, scales itself</div></div>
+        <div class="arrow">➜</div>
+        <div class="node"><div class="n">Redis</div><div class="d">votes that survive</div></div>
+        <div class="arrow">⇢</div>
+        <div class="node"><div class="n">Prometheus</div><div class="d">watches it all</div></div>
+      </div>
+      <div class="growth">
+        <div class="step t1"><b>D03</b>one container. Replace it and the votes vanish</div>
+        <div class="step t1"><b>D06 – D08</b>Redis + volume, three tiers, one Compose file</div>
+        <div class="step t2"><b>K04 – K06</b>Pods self-heal, Services, v2 ships mid-vote with 0 errors</div>
+        <div class="step t2"><b>K12 – K13</b>10% canary through a Gateway, the Pod wall grows by itself</div>
+        <div class="step t2"><b>K18 – K19</b>locked down, survives chaos, every graph in Grafana</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>How every lab works</h3>
+      <div class="loop">
+        <div><span>1</span>The idea in a minute, with a diagram</div>
+        <div><span>2</span>Hands-on steps, with the output to expect</div>
+        <div><span>3</span>What changes in production</div>
+        <div><span>4</span>A challenge, answer hidden</div>
+        <div><span>5</span>A quick quiz</div>
+        <div><span>6</span>Break the same idea on purpose, then fix it</div>
+      </div>
+      <div class="runs"><b>Runs on your laptop:</b> Docker Desktop · kind · minikube, or Killercoda in a browser. Install only what the next track needs.</div>
+      <div class="runs"><b>Tested:</b> every Kubernetes scenario has an automated test that breaks and fixes it on a real cluster.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div><b>Start:</b> 00-setup (Git only, 5 minutes) → G00 Git Foundations</div>
+    <div>github.com/vellankikoti/git-docker-kubernetes-zero-to-hero · free, MIT</div>
+  </div>
+</body></html>
