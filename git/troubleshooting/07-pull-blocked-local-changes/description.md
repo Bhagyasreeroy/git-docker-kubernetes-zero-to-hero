@@ -1,4 +1,4 @@
-# G-07: git pull refuses: "local changes would be overwritten"
+# G-07 · git pull refuses: "local changes would be overwritten"
 
 ## 📖 The story
 You are halfway through an edit in `api/app.py` (a 30-second cap for `/api/burn`), not ready to commit. Lakshmi asks you to pull her urgent change for the fest final. `git pull` refuses.

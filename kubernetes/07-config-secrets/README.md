@@ -1,4 +1,4 @@
-# Lab K07: ConfigMaps & Secrets: Change Tonight's Poll Without Rebuilding
+# Lab K07 · ConfigMaps & Secrets: Change Tonight's Poll Without Rebuilding
 
 > ⏱ 45 min · 🟡 Intermediate
 

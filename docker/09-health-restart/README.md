@@ -1,4 +1,4 @@
-# Lab D09: Health Checks & Restart Policies
+# Lab D09 · Health Checks & Restart Policies
 
 > ⏱ 35 min · 🟡 Intermediate
 

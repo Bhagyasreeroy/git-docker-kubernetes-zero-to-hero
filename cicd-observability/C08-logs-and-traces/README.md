@@ -1,4 +1,4 @@
-# Lab C08: Centralized Logging (Loki) and Traces (Jaeger)
+# Lab C08 · Centralized Logging (Loki) and Traces (Jaeger)
 
 > ⏱ 50 min · 🟡 Intermediate · Needs: the See Everything stack running ([C06](../C06-prometheus/README.md), Step 1), including `loki`, `alloy` and `jaeger`.
 

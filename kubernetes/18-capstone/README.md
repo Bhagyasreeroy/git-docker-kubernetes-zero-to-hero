@@ -1,4 +1,4 @@
-# Lab K18: 🏆 Capstone: The Showdown Goes to Production
+# Lab K18 · 🏆 Capstone: The Showdown Goes to Production
 
 > ⏱ 90–120 min · 🔴 Advanced · Uses everything from D01–K17
 

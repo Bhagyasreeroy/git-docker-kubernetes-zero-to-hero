@@ -1,4 +1,4 @@
-# Lab K02: Pods: the Smallest Deployable Unit
+# Lab K02 · Pods: the Smallest Deployable Unit
 
 > ⏱ 50 min · 🟢 Beginner
 

@@ -1,4 +1,4 @@
-# Lab K04: Deployments: Self-Healing You Can *See*
+# Lab K04 · Deployments: Self-Healing You Can *See*
 
 > ⏱ 45 min · 🟢 Beginner
 

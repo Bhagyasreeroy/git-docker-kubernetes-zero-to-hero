@@ -1,4 +1,4 @@
-# Lab K15: Network Policies: a Firewall Between Pods
+# Lab K15 · Network Policies: a Firewall Between Pods
 
 > ⏱ 40 min · 🟡 Intermediate → 🔴 Advanced
 

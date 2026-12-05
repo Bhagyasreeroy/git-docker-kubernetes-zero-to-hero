@@ -2,7 +2,7 @@
 
 > **A reference submission.** Every task of the assessment is solved here, step by step, with the manifests, the `kubectl` commands, the output to expect, a screenshot to take and the explanation to write. Use it to understand the answer, then **do your own** with your own names, your own screenshots and your own words. Reviewers compare submissions against this one.
 
-⏱ about 60 minutes · Needs: any Kubernetes cluster (kind, minikube, Docker Desktop, Killercoda, iximuz) and `kubectl`.
+⏱ about 60 minutes · Needs: any Kubernetes cluster (kind, minikube, Docker Desktop, Killercoda, iximiuz) and `kubectl`.
 
 ## 🎯 What is asked, and where it is answered
 | # | Task | Marks | Solved in |
@@ -108,7 +108,7 @@ curl -s localhost:8080 | head -5                             # or open http://lo
 <head>
 <title>Welcome to nginx!</title>
 ```
-Browser lab (Killercoda, iximuz)? Add `--address 0.0.0.0` and open the lab's port panel for **8080**. No port-forward? Test from *inside* the cluster: `kubectl -n assessment run test --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- webapp` (the Service name works as a web address inside the namespace).
+Browser lab (Killercoda, iximiuz)? Add `--address 0.0.0.0` and open the lab's port panel for **8080**. No port-forward? Test from *inside* the cluster: `kubectl -n assessment run test --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- webapp` (the Service name works as a web address inside the namespace).
 📸 **Screenshot:** `get svc,endpoints` **and** the browser page (or the `curl` output).
 📝 **Explain:** "A ClusterIP Service gives the Pods one stable address and load-balances across them. Its selector `app: webapp` matches the Pods' label, which is why the endpoints list shows both Pod IPs. If the selector were wrong, the endpoints would be empty (see Task 7)."
 

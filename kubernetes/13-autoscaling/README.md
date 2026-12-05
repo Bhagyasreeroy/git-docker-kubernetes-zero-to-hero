@@ -1,4 +1,4 @@
-# Lab K13: Autoscaling with the HorizontalPodAutoscaler
+# Lab K13 · Autoscaling with the HorizontalPodAutoscaler
 
 > ⏱ 40 min · 🟡 Intermediate
 

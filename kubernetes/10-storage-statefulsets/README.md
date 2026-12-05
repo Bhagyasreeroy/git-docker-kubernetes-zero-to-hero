@@ -1,4 +1,4 @@
-# Lab K10: Storage & StatefulSets
+# Lab K10 · Storage & StatefulSets
 
 > ⏱ 50 min · 🟡 Intermediate
 

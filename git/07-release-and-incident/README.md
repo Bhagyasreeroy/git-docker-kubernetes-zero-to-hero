@@ -1,4 +1,4 @@
-# Lab G07: Release Day & the Friday Incident 🚨
+# Lab G07 · Release Day & the Friday Incident 🚨
 
 > ⏱ 50 min · 🟡 Intermediate → 🔴 Advanced · Concept: [the big picture](../00-foundations/README.md#10-the-big-picture-git--docker--kubernetes)
 

@@ -1,4 +1,4 @@
-# Lab K06: Rolling Updates: "One More Thing…" 🦄
+# Lab K06 · Rolling Updates: "One More Thing…" 🦄
 
 > ⏱ 50 min · 🟡 Intermediate
 

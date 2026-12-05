@@ -1,4 +1,4 @@
-# Lab D07: Container Networking: Wiring Up Three Tiers
+# Lab D07 · Container Networking: Wiring Up Three Tiers
 
 > ⏱ 45 min · 🟡 Intermediate
 

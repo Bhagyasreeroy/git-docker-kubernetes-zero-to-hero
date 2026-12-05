@@ -8,10 +8,10 @@
 
 > 🧭 **Before you begin (30 seconds, same for every project)**
 > 1. Open a terminal **in the course folder** (the one that contains `cicd-observability/` and `cloud-native-ops/`). Check with `ls`. Every command below is written to run from there, so you never need `cd`.
-> 2. `kubectl get nodes` must show every node **Ready**. If it errors, fix your cluster first (kind, minikube, Docker Desktop, Killercoda or iximuz all work).
+> 2. `kubectl get nodes` must show every node **Ready**. If it errors, fix your cluster first (kind, minikube, Docker Desktop, Killercoda or iximiuz all work).
 > 3. Run **one project at a time**. Finished? Run its `cleanup.sh` before starting another.
 > 4. Every step ends with a ✔ or ✖ line. If you see a ✖, read the `→` hint under it. Still stuck? Copy that line and what is printed after it, and ask.
-> 5. In a browser lab (Killercoda, iximuz) pages like Grafana open through the lab's **port / Traffic** panel, not `localhost`; each step says which port.
+> 5. In a browser lab (Killercoda, iximiuz) pages like Grafana open through the lab's **port / Traffic** panel, not `localhost`; each step says which port.
 > 6. 📝 **This is a demo, not production.** On a small lab (under about 2.6 GB free) the scripts print a *DEMO MODE* / *SMALL LAB* notice and switch to **smaller demo sizes** by themselves (for example Jenkins with a 512 MB Java heap, Prometheus keeping 2 hours of data); force the normal sizes with `SMALL_LAB=0`. A real cluster would give each of these tools more room (for example Jenkins about 2 GB, Prometheus several GB) and would run them on separate nodes. If a Pod stays Pending or keeps restarting, memory is the reason: free some or use a bigger cluster.
 > 7. 💻 **Best way to learn: your own computer.** [Run every project on a local kind cluster](../../local-cluster/README.md) that stays up until you stop it (`local-cluster.sh check` tells you if your machine is ready).
 
@@ -141,10 +141,10 @@ Open the doors into the cluster, then create **your own** copy of the app:
 
 So a bug fix in how a stage works reaches everyone with one command and **no file is ever copied into your repo**. The same split exists in companies: a platform team owns the shared pipeline logic, product teams own their code and a small pipeline definition.
 
-### 🌐 Using Killercoda or iximuz Labs (a browser lab)?
+### 🌐 Using Killercoda or iximiuz Labs (a browser lab)?
 In a browser lab the cluster and your terminal live in a remote VM, so `http://localhost:8081` in *your* browser is **not** that VM. Two things make it work:
 
-1. **`forward.sh start` detects the lab** (user `laborant`, a machine called `controlplane`, or Killercoda/iximuz markers) and listens on **all interfaces** instead of only `127.0.0.1`, because the lab's "open a port" feature reaches the VM from outside and cannot see a loopback-only listener. (Force it with `forward.sh start --lab`; force local-only with `--local`.)
+1. **`forward.sh start` detects the lab** (user `laborant`, a machine called `controlplane`, or Killercoda/iximiuz markers) and listens on **all interfaces** instead of only `127.0.0.1`, because the lab's "open a port" feature reaches the VM from outside and cannot see a loopback-only listener. (Force it with `forward.sh start --lab`; force local-only with `--local`.)
 2. **Expose each port with your lab's port feature** and open the link it gives you:
 
 | Door | Port to expose | Killercoda |
@@ -155,7 +155,7 @@ In a browser lab the cluster and your terminal live in a remote VM, so `http://l
 | Staging | `8082` | same, `8082` (after the first pipeline run) |
 | Production | `8090` | same, `8090` |
 
-In **iximuz Labs** use the lab's own port-exposing panel with the same port numbers. Inside the lab terminal nothing changes: `curl`, `git push` and `kubectl` keep using `http://localhost:PORT`.
+In **iximiuz Labs** use the lab's own port-exposing panel with the same port numbers. Inside the lab terminal nothing changes: `curl`, `git push` and `kubectl` keep using `http://localhost:PORT`.
 
 > Jenkins and Gitea were tested behind a proxy that changes the client address (current Jenkins no longer ties its CSRF token to the client address, so *Build Now* works behind a lab proxy without any special setting). A yellow "reverse proxy set up is broken" notice in Jenkins' bell menu can appear in a lab; it is cosmetic and can be dismissed. If a page loads but a button fails, tell us which one.
 
@@ -828,7 +828,7 @@ The mail catcher and Envoy Gateway stay (other projects use them): `kubectl dele
 | `k8s-up.sh`: Jenkins "did not finish installing" | `kubectl -n cicd logs jenkins-0 -c jenkins \| tail -30` (plugins download needs internet); run the script again |
 | build Pod `ImagePullBackOff` for `gcr.io/kaniko-project/...` | the node cannot reach gcr.io: check the node's internet / proxy (on kind, `./scripts/load-image.sh` can preload images) |
 | `forward.sh start` shows `○ jenkins stopped` (or production) | it now prints kubectl's own reason and a hint under each stopped door. Usual causes: the Pod is not Ready yet (`kubectl -n cicd get pods`: `jenkins-0` must be `2/2 Running`), or that local port is taken. Fix it, then run `forward.sh start` again. Logs: `/tmp/z2h-forward-<name>.log` |
-| In a Killercoda / iximuz lab the URLs do not open | the lab's browser cannot see `127.0.0.1` inside the VM. `forward.sh start --lab` (automatic for user `laborant`) listens on `0.0.0.0`; then expose the port with the lab's port feature (see the box in Phase 2) |
+| In a Killercoda / iximiuz lab the URLs do not open | the lab's browser cannot see `127.0.0.1` inside the VM. `forward.sh start --lab` (automatic for user `laborant`) listens on `0.0.0.0`; then expose the port with the lab's port feature (see the box in Phase 2) |
 | Jenkins answers **403 No valid crumb** to *Build Now* behind a proxy / lab | an old Jenkins version: this course pins Jenkins 2.580, which does not do this. Run `./cicd-observability/scripts/k8s-up.sh` again, then `kubectl -n cicd delete pod jenkins-0` |
 | a fix was merged into the course repo but your pipeline still behaves the old way | stage logic is platform-owned: `git pull` in the course repo, then `./cicd-observability/scripts/k8s-up.sh` (it republishes the ConfigMap `z2h-pipeline`; the next build uses it). Only a change to the *shape* of the pipeline (the `Jenkinsfile` itself) needs a new repo: `new-app-repo.sh ~/chai-stall2` |
 | `Deploy to staging` is red | the log now prints **the evidence before rolling back**: scroll to the `──── ` sections (Helm's message, Deployment and Pods, events, ReplicaSet conditions, container logs). `ReplicaSet conditions: FailedCreate … violates PodSecurity` = the namespace refused the Pod (S4.5); `Failed to pull image` = S1.2; `0/1 nodes are available` = S1.1 |

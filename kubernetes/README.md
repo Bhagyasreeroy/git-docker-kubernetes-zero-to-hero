@@ -1,10 +1,10 @@
-# ☸️ Track 2: Kubernetes
+# Track 2: Kubernetes
 
-By the end of this track you can deploy, expose, update, scale, secure, and debug real applications on Kubernetes, and explain *why* each production practice exists.
+This is the big one. By the end you'll deploy an app, expose it, update it while people are using it, scale it, lock it down and debug it when it breaks. More importantly, you'll be able to explain *why* each production habit exists, which is what interviewers actually ask about.
 
-## ✅ Before you start: six things to set up (about 35 minutes, once)
+## Before you start: six things to set up (about 35 minutes, once)
 
-You cannot master Kubernetes in a few hours, and nobody expects that. The goal is smaller and more useful: after these sessions you are **familiar with every moving part and confident moving around a cluster**. These six tools are what a real engineer has open on day one.
+Let me be honest: nobody masters Kubernetes in a few hours, and you shouldn't expect to. The goal here is smaller and far more useful. After these sessions every moving part should feel familiar, and you should be comfortable finding your way around a cluster without a tutorial open. These six tools are what an engineer has open on their first day on the job.
 
 | # | Set up | Why you want it | Time |
 |---|---|---|---|

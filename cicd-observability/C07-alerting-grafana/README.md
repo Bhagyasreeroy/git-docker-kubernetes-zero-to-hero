@@ -1,4 +1,4 @@
-# Lab C07: Alerting with Alertmanager, and Grafana Dashboards
+# Lab C07 · Alerting with Alertmanager, and Grafana Dashboards
 
 > ⏱ 60 min · 🟡 Intermediate · Needs: the See Everything stack running ([C06](../C06-prometheus/README.md), Step 1). Keep Mailpit open at **http://localhost:8025**: it is your inbox.
 

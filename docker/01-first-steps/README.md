@@ -1,4 +1,4 @@
-# Lab D01: First Steps, and the Image Arcade 🕹️
+# Lab D01 · First Steps, and the Image Arcade 🕹️
 
 > ⏱ 30–60 min (the arcade is pick-and-choose) · 🟢 Absolute beginner · Needs: Docker installed ([setup](../../00-setup/README.md))
 >

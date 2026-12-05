@@ -1,4 +1,4 @@
-# Lab D02: Images & the Container Lifecycle
+# Lab D02 · Images & the Container Lifecycle
 
 > ⏱ 40 min · 🟢 Beginner
 

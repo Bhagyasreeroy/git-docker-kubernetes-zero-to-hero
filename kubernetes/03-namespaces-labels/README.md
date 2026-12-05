@@ -1,4 +1,4 @@
-# Lab K03: Namespaces, Labels & Selectors
+# Lab K03 · Namespaces, Labels & Selectors
 
 > ⏱ 30 min · 🟢 Beginner
 

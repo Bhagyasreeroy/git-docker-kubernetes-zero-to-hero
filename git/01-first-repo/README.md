@@ -1,4 +1,4 @@
-# Lab G01: Day 1 at Vidyarthi Bhavan: Your First Repository
+# Lab G01 · Day 1 at Vidyarthi Bhavan: Your First Repository
 
 > ⏱ 40 min · 🟢 Beginner · Needs: Git installed (`git --version`) · Concepts: [G00](../00-foundations/README.md)
 

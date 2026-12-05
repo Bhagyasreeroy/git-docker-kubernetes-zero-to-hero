@@ -7,10 +7,10 @@
 
 > 🧭 **Before you begin (30 seconds, same for every project)**
 > 1. Open a terminal **in the course folder** (the one that contains `cicd-observability/` and `cloud-native-ops/`). Check with `ls`. Every command below is written to run from there, so you never need `cd`.
-> 2. `kubectl get nodes` must show every node **Ready**. If it errors, fix your cluster first (kind, minikube, Docker Desktop, Killercoda or iximuz all work).
+> 2. `kubectl get nodes` must show every node **Ready**. If it errors, fix your cluster first (kind, minikube, Docker Desktop, Killercoda or iximiuz all work).
 > 3. Run **one project at a time**. Finished? Run its `cleanup.sh` before starting another.
 > 4. Every step ends with a ✔ or ✖ line. If you see a ✖, read the `→` hint under it. Still stuck? Copy that line and what is printed after it, and ask.
-> 5. In a browser lab (Killercoda, iximuz) pages like Grafana open through the lab's **port / Traffic** panel, not `localhost`; each step says which port.
+> 5. In a browser lab (Killercoda, iximiuz) pages like Grafana open through the lab's **port / Traffic** panel, not `localhost`; each step says which port.
 > 6. 📝 **This is a demo, not production.** On a small lab (under about 2.6 GB free) the scripts print a *DEMO MODE* / *SMALL LAB* notice and switch to **smaller demo sizes** by themselves (for example Jenkins with a 512 MB Java heap, Prometheus keeping 2 hours of data); force the normal sizes with `SMALL_LAB=0`. A real cluster would give each of these tools more room (for example Jenkins about 2 GB, Prometheus several GB) and would run them on separate nodes. If a Pod stays Pending or keeps restarting, memory is the reason: free some or use a bigger cluster.
 > 7. 💻 **Best way to learn: your own computer.** [Run every project on a local kind cluster](../../../cicd-observability/local-cluster/README.md) that stays up until you stop it (`local-cluster.sh check` tells you if your machine is ready).
 

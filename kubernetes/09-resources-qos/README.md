@@ -1,4 +1,4 @@
-# Lab K09: Resources, QoS & Quotas
+# Lab K09 · Resources, QoS & Quotas
 
 > ⏱ 50 min · 🟡 Intermediate
 

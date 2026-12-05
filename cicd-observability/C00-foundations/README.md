@@ -1,4 +1,4 @@
-# Lab C00: Foundations: Why Pipelines, Why Observability
+# Lab C00 · Foundations: Why Pipelines, Why Observability
 
 > ⏱ 90 min · 🟢 Beginner · Needs: nothing installed. Read it with a coffee, then take the [quiz](quiz.md).
 >

@@ -1,4 +1,4 @@
-# Lab C04: Artifacts, Secrets and Pipeline Security
+# Lab C04 · Artifacts, Secrets and Pipeline Security
 
 > ⏱ 60 min · 🟡→🔴 · Needs: the Ship It stack running with at least two successful `ci-cd` builds ([C02](../C02-jenkins-pipelines/README.md)).
 

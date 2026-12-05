@@ -1,4 +1,4 @@
-# Lab D06: Volumes & Persistent Data
+# Lab D06 · Volumes & Persistent Data
 
 > ⏱ 40 min · 🟢 Beginner → 🟡 Intermediate
 

@@ -1,4 +1,4 @@
-# Lab D03: Meet the Showdown: ports, logs, exec, inspect
+# Lab D03 · Meet the Showdown: ports, logs, exec, inspect
 
 > ⏱ 45 min · 🟢 Beginner
 

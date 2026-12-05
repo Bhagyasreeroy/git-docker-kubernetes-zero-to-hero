@@ -1,6 +1,6 @@
 # Git, Docker & Kubernetes: Zero to Hero 🌿 🐳 ☸️
 
-**A free, hands-on DevOps course. From your first `git commit` to running a hardened, self-healing, autoscaling app on Kubernetes, with a live audience voting on it from their phones.**
+**A free, hands-on DevOps course. You start with your first `git commit` and finish running an app on Kubernetes that heals itself, scales itself and survives a room full of people voting on it from their phones.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/read%20it%20as%20a-website-indigo.svg)](https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/)
@@ -9,34 +9,38 @@
 [![Assessment CI](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/assessment-ci.yml/badge.svg)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/assessment-ci.yml)
 [![Cloud-native ops CI](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/cloud-native-ops-ci.yml/badge.svg)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/cloud-native-ops-ci.yml)
 
-Learn **Git**, **Docker**, **Kubernetes**, **CI/CD** (Jenkins, GitHub Actions, GitLab CI), **monitoring and observability** (Prometheus, Grafana, Loki, Jaeger) and **Terraform** by doing: 58 labs, 83 break-and-fix incidents and exercises, and 8 projects for your CV. Made for complete beginners: students, teachers, career-switchers, and non-tech professionals. Everything runs on **Docker Desktop**, **kind**, **minikube**, or a free browser sandbox like **Killercoda**. No cloud account needed.
+Hi, I'm Koti. I teach **Git**, **Docker**, **Kubernetes**, **CI/CD** (Jenkins, GitHub Actions, GitLab CI), **monitoring** (Prometheus, Grafana, Loki, Jaeger) and **Terraform**, and this repo is the course I run, written down so you can do it on your own laptop.
 
-📖 **Prefer reading it as a website, with search?** → **[vellankikoti.github.io/git-docker-kubernetes-zero-to-hero](https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/)**
+Most tutorials I see stop at the happy path. You copy ten commands, they work, and the first real outage still feels like a foreign language. So in this course you break things on purpose. You delete Pods while people are voting, you push a typo that takes the whole room down, you leak a secret through a "masked" pipeline log, and then you fix it while you still remember what broke.
+
+What's inside: 58 labs, 83 break-and-fix incidents and exercises, and 8 projects you can put on your CV. If you have never opened a terminal, that's fine. I wrote it for students, teachers, people switching careers and people who don't work in tech at all. Everything runs on **Docker Desktop**, **kind**, **minikube** or a free browser sandbox like **Killercoda**. You don't need a cloud account or a credit card.
+
+**Rather read it as a website, with search?** It's here: **[vellankikoti.github.io/git-docker-kubernetes-zero-to-hero](https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/)**
 
 ![The Showdown: a live Cats vs Dogs voting app with a load-balancing card, live health counter, Pod wall and a "Crash this server" button](assets/showdown.png)
 
-```
-  🕵️ Find who set benne dosa to ₹1 at Vidyarthi Bhavan, then hunt a bug with git bisect in seconds
-  🍄 Play Mario from a container in 3 seconds
-  🐱🐶 Build & ship a live voting app the whole room uses from their phones
-  💀 Delete every server and watch Kubernetes bring them back
-  🦄 "One more thing…": release a new version mid-vote with 0 failed requests
-  🔥 Break things on purpose, 53 times, and fix them like a pro (plus 30 exercises)
-  🚦 Ship every commit through a pipeline, then get an alert email before your users notice
-```
+A few things you'll actually do:
+
+- Find out who changed the benne dosa price to ₹1 at Vidyarthi Bhavan, then use `git bisect` to catch the commit that broke the menu.
+- Play Mario in your browser, served from a container you started a few seconds ago.
+- Run a voting app that everyone in the room opens on their phone, and watch the votes land live.
+- Delete every server and watch Kubernetes bring them back before anyone notices.
+- Ship a new version while people are still voting, with zero failed requests.
+- Break things 53 times on purpose and fix each one, plus 30 exercises where you dig for answers yourself.
+- Push a commit through a pipeline, break production, and get the alert email before your users complain.
 
 ---
 
-## 🎯 Who this is for
-- **Never touched a terminal?** Start at [00-setup](00-setup/README.md), then **Track 0 · Git** ([G00](git/00-foundations/README.md)), then [D00 Docker Foundations](docker/00-foundations/README.md). Each track opens with the why and how, using stories and diagrams, before any command. Every command after that is given and explained.
-- **Used Docker a bit?** Jump to [D05 production Dockerfiles](docker/05-production-dockerfiles/README.md) or [Kubernetes K01](kubernetes/01-cluster-tour/README.md).
-- **Know the basics, want the debugging muscle?** Go straight to the [Kubernetes scenarios](kubernetes/scenarios/README.md): 30 break-and-fix scenarios in six sections, plus 30 exercises. Each starts from a diagram, makes you predict, then lets you investigate with `kubectl`; a `./check.sh` tells you when you are done.
-- **Here for CI/CD, monitoring and observability?** Go to [Track 3: CI/CD & Observability](cicd-observability/README.md): ten labs and two projects (Jenkins + GitHub Actions/GitLab CI, then Prometheus + Alertmanager + Grafana), all on plain Docker Compose.
-- **Here for Terraform, production operations and DevOps in the cloud?** Go to [Track 4: Cloud-Native DevOps and Infrastructure as Code](cloud-native-ops/README.md): seven short labs and two projects (build dev, staging and prod with Terraform and a pipeline, then make the app production-ready), all on the cluster you already have.
-- **Teaching this?** Read [🎤 SHOWTIME.md](SHOWTIME.md), a keynote-style run-of-show with timings, lines, and "wow" moments.
+## Where should you start?
+- **Never touched a terminal?** Do [00-setup](00-setup/README.md) first, then Git ([G00](git/00-foundations/README.md)), then [D00 Docker Foundations](docker/00-foundations/README.md). Each track starts with the *why*, told through stories and diagrams, before you type anything. After that I give you every command and explain what it does.
+- **Used Docker a bit already?** Skip ahead to [D05 production Dockerfiles](docker/05-production-dockerfiles/README.md) or [Kubernetes K01](kubernetes/01-cluster-tour/README.md).
+- **Know the basics but freeze when something breaks?** Go to the [Kubernetes scenarios](kubernetes/scenarios/README.md): 30 break-and-fix scenarios in six sections, plus 30 exercises. Each one shows you a diagram, asks you to guess what's wrong, then lets you find out with `kubectl`. A `./check.sh` tells you when you've got it.
+- **Here for CI/CD and monitoring?** Go to [Track 3: CI/CD & Observability](cicd-observability/README.md). Ten labs and two projects (Jenkins with GitHub Actions or GitLab CI, then Prometheus, Alertmanager and Grafana), all on plain Docker Compose.
+- **Here for Terraform and running things in production?** Go to [Track 4: Cloud-Native DevOps and Infrastructure as Code](cloud-native-ops/README.md). Seven short labs and two projects: build dev, staging and prod with Terraform and a pipeline, then get the app ready for a real rush. It all runs on the cluster you already have.
+- **Teaching this to a class?** Read [SHOWTIME.md](SHOWTIME.md). It's my run-of-show for a live session: timings, what I say, and the moments where the room usually reacts.
 
-## 🐱🐶 The star of the show: *The Showdown*
-Every lab uses one small, fun app: a **live voting app** ([`apps/`](apps/)).
+## The app you'll use everywhere: *The Showdown*
+Every lab uses the same small app, a **live Cats vs Dogs voting page** ([`apps/`](apps/)). I picked one app on purpose. When you already know what it should look like, you notice the moment something is off.
 
 | What you see in the browser | What it teaches |
 |---|---|
@@ -47,12 +51,12 @@ Every lab uses one small, fun app: a **live voting app** ([`apps/`](apps/)).
 | **Storage badge**: memory vs Redis | why state must live outside containers |
 | **"One more thing…"** banner | new versions and config changes rolling out |
 
-It's ~250 lines of standard-library Python plus one HTML page: no frameworks, no `pip install`, nothing to distract from Docker and Kubernetes.
+It's about 250 lines of plain Python and one HTML page. There's no framework and no `pip install`, so nothing gets between you and Docker or Kubernetes.
 
-## 🗺️ The journey
+## The tracks
 
-### 🌿 Track 0: Git ([overview](git/README.md)): where every change begins
-| Lab | You will… | Wow moment |
+### Track 0: Git ([overview](git/README.md)): where every change begins
+| Lab | You will… | The moment it clicks |
 |---|---|---|
 | [G00](git/00-foundations/README.md) ⭐ | **foundations**: why version control, commits, branches, remotes, the team workflow (9 diagrams + quiz) | 🗺️ the "which undo do I need?" map |
 | [G01](git/01-first-repo/README.md) | init, add, commit, log, diff | your first save point |
@@ -65,8 +69,8 @@ It's ~250 lines of standard-library Python plus one HTML page: no frameworks, no
 | [🔥 G-scenarios](git/troubleshooting/README.md) | **8 Git emergencies** | |
 
 
-### 🐳 Track 1: Docker ([overview](docker/README.md))
-| Lab | You will… | Wow moment |
+### Track 1: Docker ([overview](docker/README.md))
+| Lab | You will… | The moment it clicks |
 |---|---|---|
 | [D00](docker/00-foundations/README.md) ⭐ | **foundations**: why containers exist, VM vs containers, Docker architecture, namespaces, cgroups, layers (12 diagrams + 50-question quiz) | 🤯 two Linux distros, one kernel |
 | [D01](docker/01-first-steps/README.md) | install check, first containers, **Image Arcade** | 🍄 Mario in your browser in one command |
@@ -82,8 +86,8 @@ It's ~250 lines of standard-library Python plus one HTML page: no frameworks, no
 | [D11](docker/11-limits-security/README.md) | limits, OOM, non-root, hardening | the fully hardened `docker run` |
 | [🔥 Docker scenarios](docker/scenarios/README.md) | **15 break-and-fix incidents** | |
 
-### ☸️ Track 2: Kubernetes ([overview](kubernetes/README.md))
-| Lab | You will… | Wow moment |
+### Track 2: Kubernetes ([overview](kubernetes/README.md))
+| Lab | You will… | The moment it clicks |
 |---|---|---|
 | [K00](kubernetes/00-foundations/README.md) ⭐ | **foundations**: why orchestration, architecture as a container port, desired state & reconciliation (9 diagrams + 50-question quiz) | ⎈ try to out-delete the controller |
 | [K01](kubernetes/01-cluster-tour/README.md) | cluster tour, kubectl essentials | Kubernetes runs on Kubernetes |
@@ -109,8 +113,8 @@ It's ~250 lines of standard-library Python plus one HTML page: no frameworks, no
 | [K20 🏁](kubernetes/20-projects/README.md) | **two 30-minute projects**: Jenkins ships to your cluster, monitoring emails you when it breaks | 📬 build it live, break it, get the email |
 | [🔥 Kubernetes scenarios](kubernetes/scenarios/README.md) | **30 core scenarios in six syllabus sections, 4 minutes each**, plus 30 exercises (five per section, a 30-minute finale among them) | 🧯 every one has a diagram, a `check.sh`, and a test |
 
-### 🚦 Track 3: CI/CD, Automation, Monitoring & Observability ([overview](cicd-observability/README.md))
-| Lab | You will… | Wow moment |
+### Track 3: CI/CD, Automation, Monitoring & Observability ([overview](cicd-observability/README.md))
+| Lab | You will… | The moment it clicks |
 |---|---|---|
 | [C00](cicd-observability/C00-foundations/README.md) ⭐ | **foundations**: CI vs CD, pipeline design, deployment strategies, metrics/logs/traces, SLI/SLO/SLA, incident response ([quiz](cicd-observability/C00-foundations/quiz.md)) | 🧮 "99.9%" is 43 minutes |
 | [C01](cicd-observability/C01-git-based-ci/README.md) | **Git-based CI**: GitHub Actions and GitLab CI | 🤖 a robot refuses your pull request |
@@ -125,8 +129,8 @@ It's ~250 lines of standard-library Python plus one HTML page: no frameworks, no
 | [🏁 Ship It](cicd-observability/projects/ship-it/README.md) | a CI/CD factory with Jenkins and GitHub Actions / GitLab CI | 🚀 a commit reaches production on its own |
 | [🏁 See Everything](cicd-observability/projects/see-everything/README.md) | Prometheus, Alertmanager and Grafana (+ logs and traces) | 🔔 break it, get the email, find the cause |
 
-### ☁️ Track 4: Cloud-Native DevOps, Infrastructure as Code & Production Operations ([overview](cloud-native-ops/README.md))
-| Lab | You will… | Wow moment |
+### Track 4: Cloud-Native DevOps, Infrastructure as Code & Production Operations ([overview](cloud-native-ops/README.md))
+| Lab | You will… | The moment it clicks |
 |---|---|---|
 | [O00](cloud-native-ops/O00-foundations/README.md) ⭐ | **foundations**: IaC, Terraform vocabulary, the cloud-native workflow, reliability, DORA | 🏗️ "the blueprint is the backup" |
 | [O01](cloud-native-ops/O01-terraform-first-steps/README.md) | **Terraform first steps**: plan, apply, drift, a Secret that is not secret | 🔍 read a plan like a detective |
@@ -138,7 +142,7 @@ It's ~250 lines of standard-library Python plus one HTML page: no frameworks, no
 | [🏁 Infra Factory](cloud-native-ops/projects/infra-factory/README.md) | **Terraform + a pipeline** build environments and deploy a containerised app | 🚀 a commit builds prod, after a human says yes |
 | [🏁 Production Ready](cloud-native-ops/projects/production-ready/README.md) | the **end-to-end project**: CI/CD + Kubernetes + monitoring + policy + backup + cost + DORA | 🪔 survive the Diwali rush |
 
-## 🚀 Quick start
+## Try it in two minutes
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
 cd git-docker-kubernetes-zero-to-hero
@@ -149,23 +153,23 @@ docker run -d --name showdown -p 8080:8080 z2h/api:1.0
 open http://localhost:8080            # 🐱 vs 🐶  (Linux: xdg-open; or just open the URL in a browser)
 ```
 
-## 🧪 Tested, not just written
-Every Kubernetes break-and-fix scenario has an automated test that runs against a real [kind](https://kind.sigs.k8s.io/) cluster (Kubernetes v1.37); the read-and-answer question exercises have none. One command (`./tests/scenarios/k8s.sh`) runs each scenario twice: break it, check the symptom, fix it, check it is fixed, clean up, and make sure nothing is left behind. The harness lives in [`tests/scenarios/`](tests/scenarios/); it needs a throwaway cluster and refuses to run against any other. The lab manifests (K02 to K18) have a lighter check: `./tests/labs/validate-labs.sh` asks the cluster's API server to validate every file, without starting a single Pod.
+## Does it actually work?
+A tutorial that stops working a week after it is published is worse than none, so the labs here are tested. Every Kubernetes break-and-fix scenario has an automated test that runs against a real [kind](https://kind.sigs.k8s.io/) cluster (Kubernetes v1.37); the read-and-answer question exercises have none. One command (`./tests/scenarios/k8s.sh`) runs each scenario twice: break it, check the symptom, fix it, check it is fixed, clean up, and make sure nothing is left behind. The harness lives in [`tests/scenarios/`](tests/scenarios/); it needs a throwaway cluster and refuses to run against any other. The lab manifests (K02 to K18) have a lighter check: `./tests/labs/validate-labs.sh` asks the cluster's API server to validate every file, without starting a single Pod.
 
 Track 4 checks itself too: `./cloud-native-ops/scripts/selftest.sh` (Terraform validity, policy unit tests, scripts, links), and `./cloud-native-ops/projects/infra-factory/tests/iac-test.sh` runs real Terraform against a throwaway cluster.
 
 The CI/CD track has its own check: `./cicd-observability/scripts/selftest.sh` runs the app's tests, validates every YAML/JSON file, the Compose files and the GitHub Actions workflow, **unit-tests the Prometheus alert rules** with `promtool`, and checks every link.
 
-## 🔥 The Troubleshooting Arena
+## Troubleshooting practice
 ```bash
 ./labs.sh            # interactive menu: the Git scenarios (Docker and Kubernetes ones are run by hand)
 ./labs.sh list       # every scenario, by track
 ```
 Docker and Kubernetes scenarios are run by hand from their folders: see [docker/scenarios/README.md](docker/scenarios/README.md) and [kubernetes/scenarios/README.md](kubernetes/scenarios/README.md). `./labs.sh docker clean` and `./labs.sh k8s clean` reset them all.
 
-83 real-world incidents and exercises (8 Git, 15 Docker, 60 Kubernetes): committed secrets, rejected pushes and lost commits in Git; leaked keys and vanishing data in Docker; crash loops, OOM kills, DNS failures, broken selectors, RBAC denials, NetworkPolicy outages, stuck rollouts, and more. Each has a story, symptoms, hints, and a hidden answer. Then level up with 35 more in [troubleshoot-kubernetes-like-a-pro](https://github.com/vellankikoti/troubleshoot-kubernetes-like-a-pro).
+There are 83 incidents and exercises in all: 8 for Git, 15 for Docker and 60 for Kubernetes. They're the problems people actually hit at work. Someone commits a secret, a push gets rejected, a commit goes missing. An API key leaks into an image, data disappears with a container. Pods crash-loop, get OOM-killed, can't resolve DNS, lose their Service to a wrong label, get denied by RBAC, get cut off by a NetworkPolicy, or sit in a rollout that never finishes. Each one comes with a short story, the symptoms you'd see, hints if you get stuck, and the answer hidden until you want it. When you've done them all, there are 35 more in [troubleshoot-kubernetes-like-a-pro](https://github.com/vellankikoti/troubleshoot-kubernetes-like-a-pro).
 
-## 📁 Repository layout
+## What's where
 ```
 git-docker-kubernetes-zero-to-hero/
 ├── SHOWTIME.md              🎤 instructor run-of-show
@@ -188,19 +192,21 @@ git-docker-kubernetes-zero-to-hero/
 └── labs.sh                  🔥 Git scenario runner + `docker clean` / `k8s clean`
 ```
 
-## 🧭 How every lab is built
-🎯 what you'll learn → 🧠 the concept in 60 seconds (with a diagram) → 🧪 hands-on steps with expected output → 🏭 what changes in production → 🏆 a challenge you solve yourself (answer hidden) → ✅ checkpoint quiz (answers hidden) → 🔥 scenarios that break the same idea → 🧹 cleanup
+## How a lab is laid out
+Every lab follows the same order, so you always know where you are. It opens with what you'll learn and the idea in about a minute, with a diagram. Then you get the hands-on steps, each with the output you should expect. After that comes what's different in production, a challenge to solve yourself, and a short quiz (answers hidden for both). It closes with the troubleshooting scenarios that break the same idea, and a cleanup.
 
-## 📚 Cheat sheets
+## Cheat sheets
 [Git](cheatsheets/git.md) (checkout *and* switch) · [Docker](cheatsheets/docker.md) · [kubectl](cheatsheets/kubectl.md) · [Cloud-native ops](cheatsheets/cloud-native-ops.md) · [CI/CD & observability](cheatsheets/cicd-observability.md)
 
-## 🤝 Contributing, questions and license
-- 🐞 A lab step failed, or the output looks different on your machine? [Open an issue](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/issues/new/choose): it helps the next learner.
-- 🛠️ Want to fix a typo, add a scenario or translate a lab? Read [CONTRIBUTING.md](CONTRIBUTING.md).
-- 📜 Free to use, teach and adapt under the [MIT License](LICENSE). Running a workshop or a college course with it? A link back is appreciated.
+## Found a problem? Want to help?
+- If a step failed or your output looks different, [open an issue](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/issues/new/choose). Tell me your setup and what you saw. I'd rather fix it once than have the next person hit it too.
+- If you want to fix a typo, add a scenario or translate a lab, [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
+- It's all under the [MIT License](LICENSE), so you can use it, teach from it and change it. If you run it in a workshop or a college course, I'd love to hear about it, and a link back helps more people find it.
 
-## ⭐ If this helped you
-Please **[star the repository](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero)**. It is the simplest way to help other beginners find it, and to keep new labs coming. Share it with a friend who is just starting out.
+## If this helped you
+A **[star on the repo](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero)** genuinely helps. It's how other beginners find the course. And if you have a friend who is just starting out, send it to them.
+
+Koti
 
 ---
-*Learn the **why**, then the command.*
+*First the why. Then the command.*

@@ -1,4 +1,4 @@
-# Lab K16: Pod Security: securityContext & Pod Security Standards
+# Lab K16 · Pod Security: securityContext & Pod Security Standards
 
 > ⏱ 40 min · 🟡 Intermediate → 🔴 Advanced
 

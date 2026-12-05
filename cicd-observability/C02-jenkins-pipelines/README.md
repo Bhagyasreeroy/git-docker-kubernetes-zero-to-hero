@@ -1,4 +1,4 @@
-# Lab C02: Jenkins Architecture and Pipeline as Code
+# Lab C02 · Jenkins Architecture and Pipeline as Code
 
 > ⏱ 75 min · 🟡 Intermediate · Needs: [C00](../C00-foundations/README.md), Docker + Compose, about 2 GB of free memory, ports 8080, 5001, 8090.
 

@@ -1,4 +1,4 @@
-# Lab D10: Registries, Tags & Image Distribution
+# Lab D10 · Registries, Tags & Image Distribution
 
 > ⏱ 35 min · 🟡 Intermediate
 

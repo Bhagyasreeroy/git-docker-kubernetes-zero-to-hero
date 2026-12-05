@@ -1,4 +1,4 @@
-# Lab G02: Time Travel & Undo: "Who Set Benne Dosa to ₹1?"
+# Lab G02 · Time Travel & Undo: "Who Set Benne Dosa to ₹1?"
 
 > ⏱ 50 min · 🟢 Beginner → 🟡 Intermediate · Map: [the undo diagram](../00-foundations/README.md#9-oops-which-undo-do-i-need)
 

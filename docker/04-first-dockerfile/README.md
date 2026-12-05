@@ -1,4 +1,4 @@
-# Lab D04: Your First Dockerfile: Package the Showdown Yourself
+# Lab D04 · Your First Dockerfile: Package the Showdown Yourself
 
 > ⏱ 45 min · 🟢 Beginner
 

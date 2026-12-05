@@ -1,4 +1,4 @@
-# Lab G04: Teamwork: Push, Pull, and the Rejected Push
+# Lab G04 · Teamwork: Push, Pull, and the Rejected Push
 
 > ⏱ 50 min · 🟡 Intermediate · Concept: [local and remote](../00-foundations/README.md#6-local-and-remote-everyone-has-the-full-history)
 

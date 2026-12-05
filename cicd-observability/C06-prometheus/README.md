@@ -1,4 +1,4 @@
-# Lab C06: Metrics and Prometheus
+# Lab C06 · Metrics and Prometheus
 
 > ⏱ 60 min · 🟡 Intermediate · Needs: [C00](../C00-foundations/README.md), Docker + Compose, about 2 GB of free memory, ports 3000, 9090, 9093, 8025, 16686, 3100, 8091, 8092.
 >

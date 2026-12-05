@@ -1,4 +1,4 @@
-# Lab K11: Jobs & CronJobs
+# Lab K11 · Jobs & CronJobs
 
 > ⏱ 30 min · 🟢 Beginner → 🟡 Intermediate
 

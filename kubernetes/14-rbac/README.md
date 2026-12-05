@@ -1,4 +1,4 @@
-# Lab K14: RBAC & ServiceAccounts: Who Can Do What
+# Lab K14 · RBAC & ServiceAccounts: Who Can Do What
 
 > ⏱ 40 min · 🟡 Intermediate
 

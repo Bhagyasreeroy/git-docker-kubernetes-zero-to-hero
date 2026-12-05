@@ -1,4 +1,4 @@
-# Lab G03: Branches: Build the Cold Coffee Feature Without Breaking Anything
+# Lab G03 · Branches: Build the Cold Coffee Feature Without Breaking Anything
 
 > ⏱ 40 min · 🟢 Beginner → 🟡 Intermediate · Concept: [branches](../00-foundations/README.md#5-branches-a-safe-draft-copy)
 

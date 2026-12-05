@@ -1,4 +1,4 @@
-# Lab C03: Job DSL and Dynamic Pipelines
+# Lab C03 · Job DSL and Dynamic Pipelines
 
 > ⏱ 45 min · 🟡 Intermediate · Needs: [C02](../C02-jenkins-pipelines/README.md) done and the Ship It stack running (`docker compose ps` shows `jenkins`, `registry`, `router`).
 

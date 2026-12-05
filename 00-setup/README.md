@@ -1,6 +1,8 @@
-# 00: Setup: Get Ready in 15 Minutes
+# Setup: get ready in 15 minutes
 
-Pick **one** option. Everything in this course works on all of them.
+Do this the day before, not five minutes before the session. Downloads on conference Wi-Fi are slow, and you don't want to spend the first hour watching a progress bar.
+
+Pick **one** option below. Every lab in the course works on all four, so choose whatever your laptop is happiest with.
 
 | Option | Best for | Docker labs | Kubernetes labs | Multi-node (K17) |
 |---|---|---|---|---|

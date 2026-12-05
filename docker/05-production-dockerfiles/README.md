@@ -1,4 +1,4 @@
-# Lab D05: Production-Grade Dockerfiles
+# Lab D05 · Production-Grade Dockerfiles
 
 > ⏱ 60 min · 🟡 Intermediate
 

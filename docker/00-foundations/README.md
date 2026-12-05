@@ -1,4 +1,4 @@
-# Lab D00: Docker Foundations: Why Containers Exist and How Docker Really Works
+# Lab D00 · Docker Foundations: Why Containers Exist and How Docker Really Works
 
 > ⏱ 2.5–3 hours · 🟢 Absolute beginner: no IT background needed · 🧪 hands-on parts need Docker ([setup](../../00-setup/README.md))
 

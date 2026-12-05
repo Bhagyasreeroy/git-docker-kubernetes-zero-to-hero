@@ -1,23 +1,23 @@
-# ☁️ Track 4: Cloud-Native DevOps, Infrastructure as Code and Production Operations
+# Track 4: Cloud-native DevOps, infrastructure as code and production operations
 
-**From "it runs on my cluster" to "I can rebuild it from a file, change it safely, scale it, back it up, secure it, count its cost, and prove how well my team delivers".**
+"It runs on my cluster" is a good start, but production asks more of you. Can you rebuild the whole thing from a file if the cluster disappears tonight? Can you change it without fear, scale it, back it up, lock it down, say what it costs, and show how well your team actually delivers? This track gets you there.
 
-You will build whole environments with **Terraform**, ship them with a **pipeline that asks before it acts**, then make the app **production-ready**: autoscaling, load balancing, admission policies, tested backups, a night shift that saves money, and DORA metrics read from real release history. Everything runs **on a Kubernetes cluster you already have** (kind, minikube, Docker Desktop, Killercoda, iximuz). No cloud account, no bill.
+You'll build entire environments with **Terraform**, roll them out through a **pipeline that waits for a human to say yes**, and then get the app ready for a real rush. That means autoscaling, load balancing, admission policies, backups you've actually restored, a night-time schedule that saves money, and DORA metrics worked out from real release history. It all runs **on the Kubernetes cluster you already have** (kind, minikube, Docker Desktop, Killercoda or iximiuz). You don't need a cloud account, and nobody sends you a bill.
 
-```
-  🧱 a text file builds dev, staging and prod: same blueprint, three sizes
-  🔍 terraform plan = the architect's drawing, read BEFORE a single brick is laid
-  🛂 a robot inspector refuses "latest" images and ownerless namespaces before anything is built
-  💾 wipe the predictions ledger, restore the backup, count: 1000 again
-  🔥 final-over rush: the autoscaler adds Pods, one is killed mid-rush, fans barely notice
-  🕵️ four real company disasters, and the one lock that would have saved each
-```
+What it looks like in practice:
 
-## 🎯 Who this is for
+- One text file builds dev, staging and prod. Same blueprint, three sizes.
+- You read `terraform plan` the way you'd read an architect's drawing: before a single brick goes down.
+- An automated inspector refuses `latest` images and namespaces with no owner, before anything gets built.
+- You wipe the predictions ledger, restore it from backup, and count: 1000 again.
+- It's the last over of the match and traffic spikes. The autoscaler adds Pods, you kill one mid-rush, and the fans barely notice.
+- You walk through four real company outages and the one safeguard that would have prevented each.
+
+## Who this is for
 You can run `kubectl apply` ([K04](../kubernetes/04-deployments/README.md)) and have seen a pipeline ([Ship It](../cicd-observability/projects/ship-it/README.md)). Never used Terraform? Perfect: [O01](O01-terraform-first-steps/README.md) starts from zero in 40 minutes.
 
-## 🗺️ The journey
-| Lab | You will… | Wow moment |
+## The labs
+| Lab | You will… | The moment it clicks |
 |---|---|---|
 | [**O00** ⭐](O00-foundations/README.md) | **foundations**: IaC, the Terraform vocabulary, the cloud-native workflow, reliability, DORA | 🏗️ "the blueprint is the backup" |
 | [**O01**](O01-terraform-first-steps/README.md) | **Terraform first steps**: plan, apply, drift, a Secret that is not secret | 🔍 read a plan like a detective |

@@ -1,4 +1,4 @@
-# Lab K19: See Everything: Helm, Prometheus & Grafana
+# Lab K19 · See Everything: Helm, Prometheus & Grafana
 
 > ⏱ 60 min · 🟡 Intermediate · Needs: K01 to K09, about 2 GB of free memory, `helm` ([install](https://helm.sh/docs/intro/install/))
 

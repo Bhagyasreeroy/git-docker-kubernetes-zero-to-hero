@@ -1,4 +1,4 @@
-# Lab K05: Services & DNS: Stable Names for Changing Pods
+# Lab K05 · Services & DNS: Stable Names for Changing Pods
 
 > ⏱ 50 min · 🟢 Beginner → 🟡 Intermediate
 

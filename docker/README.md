@@ -1,6 +1,8 @@
-# 🐳 Track 1: Docker
+# Track 1: Docker
 
-By the end of this track you can package any app into an image, run multi-container systems with Compose, and debug containers like an on-call engineer.
+"It works on my machine" is where this track starts. By the end you'll package an app into an image anyone can run, wire several containers together with Compose, and look inside a misbehaving container the way an on-call engineer does at 2 a.m.: logs first, then `exec`, then `inspect`.
+
+If you're new, don't skip D00. It's long, but it's where containers stop being magic and start being a Linux process with a few clever limits around it.
 
 | # | Lab | Time | Level |
 |---|---|---|---|
@@ -18,6 +20,6 @@ By the end of this track you can package any app into an image, run multi-contai
 | D11 | [Resource Limits & Security](11-limits-security/README.md) | 45m | 🟡→🔴 |
 | 🔥 | [Break-and-fix scenarios D01 … D15](scenarios/README.md) | 3–4h | 🟢→🟡 |
 
-**The story arc:** D03 ends with a cliffhanger (votes vanish when the container is replaced). D06 fixes it with Redis + volumes, D07 adds load balancing, and D08 packages it all with Compose and releases v2 🦄.
+**How the labs connect:** D03 ends badly on purpose. You replace the container and every vote is gone. D06 gets them back for good with Redis and a volume, D07 puts a load balancer in front, and D08 packs the whole thing into one Compose file and ships v2.
 
-➡️ Next track: [☸️ Kubernetes](../kubernetes/README.md)
+Next track: [Kubernetes](../kubernetes/README.md)

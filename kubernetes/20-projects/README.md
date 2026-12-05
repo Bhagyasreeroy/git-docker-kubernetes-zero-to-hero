@@ -1,4 +1,4 @@
-# Lab K20: Build Real Things: Two Projects, 30 Minutes Each
+# Lab K20 · Build Real Things: Two Projects, 30 Minutes Each
 
 > ⏱ 70 min (2 × 30 min + setup) · 🟡 Intermediate · Needs: K01 to K09 and K19, about 4 GB of free memory, `helm`
 >

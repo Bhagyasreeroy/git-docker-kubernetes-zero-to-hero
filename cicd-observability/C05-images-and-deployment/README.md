@@ -1,4 +1,4 @@
-# Lab C05: Container Image Builds and Deployment Strategies
+# Lab C05 · Container Image Builds and Deployment Strategies
 
 > ⏱ 75 min · 🟡 Intermediate · Needs: the Ship It stack running ([C02](../C02-jenkins-pipelines/README.md)). You run everything below from your **terminal**; the pipeline version is at the end.
 >

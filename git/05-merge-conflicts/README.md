@@ -1,4 +1,4 @@
-# Lab G05: Merge Conflicts: the Ghee Roast Dosa Price War 🥞⚔️
+# Lab G05 · Merge Conflicts: the Ghee Roast Dosa Price War 🥞⚔️
 
 > ⏱ 40 min · 🟡 Intermediate · Concept: [merge conflicts](../00-foundations/README.md#8-merge-conflicts)
 

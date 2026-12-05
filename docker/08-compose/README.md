@@ -1,4 +1,4 @@
-# Lab D08: Docker Compose: the Whole Showdown in One Command
+# Lab D08 · Docker Compose: the Whole Showdown in One Command
 
 > ⏱ 50 min · 🟡 Intermediate
 

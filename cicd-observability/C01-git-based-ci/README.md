@@ -1,4 +1,4 @@
-# Lab C01: Git-based CI: GitHub Actions and GitLab CI
+# Lab C01 · Git-based CI: GitHub Actions and GitLab CI
 
 > ⏱ 60 min · 🟢→🟡 · Needs: [C00](../C00-foundations/README.md), Docker, and (for Steps 3 and 4) a free GitHub account. GitLab is optional.
 

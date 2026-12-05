@@ -1,6 +1,6 @@
 # 💻 Run every project on your own computer (kind)
 
-**Best way to learn.** Browser labs (Killercoda, iximuz) are small and disappear after an hour. On your own computer the cluster lives **until you stop it**: break things, come back tomorrow, `pause` it when you go for chai.
+**Best way to learn.** Browser labs (Killercoda, iximiuz) are small and disappear after an hour. On your own computer the cluster lives **until you stop it**: break things, come back tomorrow, `pause` it when you go for chai.
 
 > 🧠 **kind** = *Kubernetes IN Docker*. It runs a whole Kubernetes node as one Docker container. Same `kubectl`, same `helm`, same projects. Delete it any time; nothing is left behind.
 

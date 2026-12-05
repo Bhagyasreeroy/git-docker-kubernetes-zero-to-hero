@@ -1,4 +1,4 @@
-# Lab C09: SLIs, SLOs, SLAs and Incident Response
+# Lab C09 · SLIs, SLOs, SLAs and Incident Response
 
 > ⏱ 75 min · 🟡→🔴 · Needs: the See Everything stack running with the dashboard and the inbox open ([C06](../C06-prometheus/README.md) to [C08](../C08-logs-and-traces/README.md)).
 >

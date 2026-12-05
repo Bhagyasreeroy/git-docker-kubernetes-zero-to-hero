@@ -1,4 +1,4 @@
-# Lab K08: Health Probes: Startup, Liveness, Readiness
+# Lab K08 · Health Probes: Startup, Liveness, Readiness
 
 > ⏱ 50 min · 🟡 Intermediate
 

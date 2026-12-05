@@ -1,4 +1,4 @@
-# Lab G00: Git Foundations: Why Every Change Starts with Git
+# Lab G00 · Git Foundations: Why Every Change Starts with Git
 
 > ⏱ 60–90 min · 🟢 Absolute beginner · no Git knowledge needed · hands-on starts in [G01](../01-first-repo/README.md)
 

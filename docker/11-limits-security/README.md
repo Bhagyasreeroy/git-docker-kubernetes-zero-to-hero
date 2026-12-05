@@ -1,4 +1,4 @@
-# Lab D11: Resource Limits & Container Security
+# Lab D11 · Resource Limits & Container Security
 
 > ⏱ 45 min · 🟡 Intermediate → 🔴 Advanced
 

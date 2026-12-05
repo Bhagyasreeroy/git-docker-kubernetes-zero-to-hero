@@ -1,4 +1,4 @@
-# Lab K17: Scheduling & Availability: Where Pods Run, and Staying Up During Maintenance
+# Lab K17 · Scheduling & Availability: Where Pods Run, and Staying Up During Maintenance
 
 > ⏱ 60 min · 🔴 Advanced · Best with a **multi-node** cluster ([kind multi-node setup](../../00-setup/README.md#option-b-docker--kind)). Killercoda also has 2 nodes.
 

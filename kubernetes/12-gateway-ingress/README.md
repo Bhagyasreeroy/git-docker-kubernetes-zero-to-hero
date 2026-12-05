@@ -1,4 +1,4 @@
-# Lab K12: Gateway API: Canary Releases You Can Watch 🦄
+# Lab K12 · Gateway API: Canary Releases You Can Watch 🦄
 
 > ⏱ 60 min · 🟡 Intermediate → 🔴 Advanced
 

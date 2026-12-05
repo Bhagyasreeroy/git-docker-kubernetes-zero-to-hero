@@ -1,16 +1,16 @@
-# 🚦 Track 3: CI/CD, Automation, Monitoring & Observability
+# Track 3: CI/CD, automation, monitoring and observability
 
-**From "it works on my laptop" to "every commit is tested, scanned, shipped, watched, and someone is told when it breaks".**
+Getting code to run on your laptop is the easy part. The hard part is making sure every commit gets tested, scanned and shipped without someone clicking buttons, and that when production breaks at night, a person finds out before the customers do. That's what this track is about.
 
-You will build a small delivery factory (Git → Jenkins → registry → staging → production) and a full observability platform (Prometheus, Alertmanager, Grafana, Loki, Jaeger), then break things on purpose and fix them like an on-call engineer. Everything runs on **Docker Desktop or any Docker engine with Compose**. No cloud account, no Kubernetes needed (though [K20](../kubernetes/20-projects/README.md) shows the same ideas inside a cluster).
+You'll build a small delivery line (Git → Jenkins → registry → staging → production) and a monitoring setup with Prometheus, Alertmanager, Grafana, Loki and Jaeger. Then you break things on purpose and fix them the way an on-call engineer would. Everything runs on **Docker Desktop or any Docker engine with Compose**, with no cloud account and no Kubernetes needed. [K20](../kubernetes/20-projects/README.md) shows the same ideas inside a cluster if you want that too.
 
-```
-  ☕ one tiny app, the Chai Stall → ships through a pipeline you can read → is watched by a platform you can query
-  🚦 a failing test, a leaked secret and a buggy canary each get stopped by a different gate
-  🔔 break production on purpose → an alert email arrives before you finish typing → follow the failed request from graph to log line to trace
-```
+Along the way:
 
-## 🧭 Choose your edition
+- One tiny app, the Chai Stall, goes through a pipeline you can read line by line, and a platform you can query watches it.
+- A failing test, a leaked secret and a buggy canary each get stopped, and each by a different check.
+- You break production on purpose, the alert email lands before you've finished typing, and you follow that one failed request from a graph to a log line to a trace.
+
+## Choose your edition
 | | **☸️ Kubernetes edition** (main path) | 🐳 Docker Compose edition (fallback) |
 |---|---|---|
 | Needs | the course cluster (kind / Docker Desktop / minikube), `kubectl`, `helm` | Docker + Compose only |
@@ -20,12 +20,12 @@ You will build a small delivery factory (Git → Jenkins → registry → stagin
 
 > The ten labs below teach the concepts; the projects below run fully on Kubernetes. The lab steps still use the Compose edition and are being moved over.
 
-## 🎯 Who this is for
+## Who this is for
 Anyone can follow this track. If you can run `docker run` ([D01](../docker/01-first-steps/README.md)) and `git commit` ([G01](../git/01-first-repo/README.md)), you are ready. Never used Compose? Skim [D08](../docker/08-compose/README.md) first (20 minutes).
 
 ## 🗺️ The journey
 
-| Lab | You will… | Wow moment | Time |
+| Lab | You will… | The moment it clicks | Time |
 |---|---|---|---|
 | [**C00** ⭐](C00-foundations/README.md) | **foundations**: CI vs CD, pipeline design, deployment strategies, the three pillars, SLI/SLO/SLA, incident response, with diagrams and a [quiz](C00-foundations/quiz.md) | 🧮 the error budget turns "99.9%" into 43 minutes | 90m |
 | [C01](C01-git-based-ci/README.md) | **Git-based CI**: run a pipeline by hand, then as **GitHub Actions** and **GitLab CI** (matrix, cache, artifacts, environments) | 🤖 a robot refuses your pull request | 60m |

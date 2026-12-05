@@ -1,4 +1,4 @@
-# Lab G06: Pull Requests & Code Review: How Teams Really Merge
+# Lab G06 · Pull Requests & Code Review: How Teams Really Merge
 
 > ⏱ 60 min · 🟡 Intermediate · Concept: [how real teams ship a change](../00-foundations/README.md#7-how-real-teams-ship-a-change)
 

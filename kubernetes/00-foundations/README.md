@@ -1,4 +1,4 @@
-# Lab K00: Kubernetes Foundations: Why Orchestration Exists and How Kubernetes Thinks
+# Lab K00 · Kubernetes Foundations: Why Orchestration Exists and How Kubernetes Thinks
 
 > ⏱ 2.5–3 hours · 🟢 Beginner · assumes you've done [D00 Docker Foundations](../../docker/00-foundations/README.md) · 🧪 hands-on parts need a cluster ([setup](../../00-setup/README.md))
 

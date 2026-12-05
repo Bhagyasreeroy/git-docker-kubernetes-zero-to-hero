@@ -1,4 +1,4 @@
-# Lab K01: Tour of a Kubernetes Cluster
+# Lab K01 · Tour of a Kubernetes Cluster
 
 > ⏱ 50 min · 🟢 Beginner · Needs: a running cluster ([setup](../../00-setup/README.md))
 >
