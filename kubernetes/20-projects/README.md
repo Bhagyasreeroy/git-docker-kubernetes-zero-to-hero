@@ -47,7 +47,7 @@ kubectl auth can-i create deployments -n kube-system --as=system:serviceaccount:
 
 ### Step 3: Create the first job (5 min)
 In Jenkins (http://localhost:8081): **New Item** → name `deploy-showdown` → **Pipeline** → OK. Under **Pipeline**, choose **Pipeline script from SCM**:
-- SCM: **Git**, Repository URL: `https://github.com/vellankikoti/docker-k8s-zero-to-hero.git` (or your own fork)
+- SCM: **Git**, Repository URL: `https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git` (or your own fork)
 - Branch: `*/main`
 - Script Path: `kubernetes/20-projects/Jenkinsfile.deploy`
 

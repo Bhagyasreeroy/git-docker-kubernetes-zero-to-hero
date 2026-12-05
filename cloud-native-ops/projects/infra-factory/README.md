@@ -30,8 +30,8 @@ Your job here: **be that platform engineer.** Everything you build lives in your
 
 ## 🧭 Before you begin (30 seconds)
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git     # skip if you already have it. Do NOT use --depth
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git     # skip if you already have it. Do NOT use --depth
+cd git-docker-kubernetes-zero-to-hero
 git pull
 kubectl get nodes                                                          # every node must say Ready
 ./cloud-native-ops/projects/infra-factory/scripts/up.sh --basic            # installs the terraform program + a place for its state (about 1 minute)
@@ -769,7 +769,7 @@ kubectl get ns ipl-legacy --show-labels
 
 **Get ready (3 minutes, once):** the app image must exist in the in-cluster registry. This also installs a small registry and builds the IPL Match Day image *inside* your cluster:
 ```bash
-cd ~/docker-k8s-zero-to-hero      # (your course folder: run this from where you cloned it)
+cd ~/git-docker-kubernetes-zero-to-hero      # (your course folder: run this from where you cloned it)
 ./cloud-native-ops/projects/infra-factory/scripts/up.sh
 cp -r cloud-native-ops/chart/match-day ~/ipl-infra/chart        # the Helm chart, into YOUR folder
 cd ~/ipl-infra
@@ -922,7 +922,7 @@ kubectl -n ipl-dev get pods          # a second Pod appears
 (Dev may stay at 2. `check.sh 7` accepts 1 or 2 for dev. Want it back to 1? Change the number back and `terraform apply`, `yes` again.)
 2. **A new version** rolls out as a rolling update. First build the new image, then apply with the new tag **for one run only**:
 ```bash
-cd ~/docker-k8s-zero-to-hero && ./cloud-native-ops/scripts/ensure-match-image.sh 1.0.1 && cd ~/ipl-infra
+cd ~/git-docker-kubernetes-zero-to-hero && ./cloud-native-ops/scripts/ensure-match-image.sh 1.0.1 && cd ~/ipl-infra
 terraform apply -var image_tag=1.0.1          # the plan says 3 to change: one release per environment. Type  yes
 helm history match-day -n ipl-dev          # two revisions: Terraform and Helm agree
 terraform apply                              # no -var: back to 1.0.0 (rolling update again). Type  yes. Do this one: the check below needs it
@@ -1034,7 +1034,7 @@ deny contains msg if {
 
 ▶ **Run** (needs about 3 GB free; skip on a small lab). This installs Jenkins and a Git server and publishes the **finished reference repository** (read it in [`infra-repo/`](infra-repo/), and its story in [`docs/finished-repo-and-pipeline.md`](docs/finished-repo-and-pipeline.md)) with a Jenkins job:
 ```bash
-cd ~/docker-k8s-zero-to-hero
+cd ~/git-docker-kubernetes-zero-to-hero
 ./cloud-native-ops/projects/infra-factory/scripts/up.sh --pipeline
 ./cicd-observability/scripts/forward.sh start
 ```
@@ -1057,7 +1057,7 @@ terraform state list                # nothing printed: Terraform remembers nothi
 ✅ **Check:** `./cloud-native-ops/projects/infra-factory/scripts/check.sh 10`
 Last, remove the state store and everything else the project installed (safe to run twice):
 ```bash
-cd ~/docker-k8s-zero-to-hero
+cd ~/git-docker-kubernetes-zero-to-hero
 ./cloud-native-ops/projects/infra-factory/scripts/cleanup.sh -y
 ```
 

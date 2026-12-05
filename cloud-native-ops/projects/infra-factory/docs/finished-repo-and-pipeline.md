@@ -42,8 +42,8 @@ You run the servers for one **IPL Match Day** app. It works. Now you want **thre
 ## 🧰 Step 0: get ready ⭐ (3 minutes)
 **First time on this machine?** Get the course (if the folder already exists, git says so and you can ignore that) and go into it. Do NOT use `--depth`: Jenkins needs the full history.
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
+cd git-docker-kubernetes-zero-to-hero
 git pull
 ```
 Then start it:

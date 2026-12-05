@@ -40,8 +40,8 @@ Your **IPL Match Day** app is fine on a normal Tuesday. Then the final arrives: 
 ## 🧰 Step 0: build it all ⭐ (8 minutes, checks itself)
 **First time on this machine?** Get the course (if the folder already exists, git says so and you can ignore that) and go into it. Do NOT use `--depth`: Jenkins needs the full history.
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
+cd git-docker-kubernetes-zero-to-hero
 git pull
 ```
 Then start it:

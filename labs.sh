@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 🔥 Troubleshooting scenario runner for docker-k8s-zero-to-hero
+# 🔥 Troubleshooting scenario runner for git-docker-kubernetes-zero-to-hero
 #
 #   ./labs.sh                     interactive menu
 #   ./labs.sh git 02              break Git scenario G-02 (sandbox in /tmp/z2h-git-ts/<scenario>)

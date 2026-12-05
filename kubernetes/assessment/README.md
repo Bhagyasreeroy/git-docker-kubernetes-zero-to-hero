@@ -20,8 +20,8 @@
 
 ## 🧰 Before you start
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git     # skip if you already have it
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git     # skip if you already have it
+cd git-docker-kubernetes-zero-to-hero
 git pull
 kubectl get nodes                      # every node must say Ready
 ```

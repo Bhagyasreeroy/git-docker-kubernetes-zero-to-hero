@@ -56,8 +56,8 @@ GitHub Actions only runs on a repository **you** own, so fork this one:
 2. In your fork, open the **Actions** tab and press **I understand my workflows, go ahead and enable them**.
 3. Clone your fork (full clone, not `--depth`) and make a branch:
 ```bash
-git clone https://github.com/<your-username>/docker-k8s-zero-to-hero.git
-cd docker-k8s-zero-to-hero
+git clone https://github.com/<your-username>/git-docker-kubernetes-zero-to-hero.git
+cd git-docker-kubernetes-zero-to-hero
 git switch -c my-first-ci
 ```
 

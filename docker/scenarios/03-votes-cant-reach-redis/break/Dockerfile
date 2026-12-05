@@ -9,7 +9,7 @@ LABEL z2h.scenario=d03
 
 # 2. Metadata, visible in `docker inspect`.
 LABEL org.opencontainers.image.title="z2h-showdown" \
-      org.opencontainers.image.description="Cats vs Dogs live voting app for docker-k8s-zero-to-hero"
+      org.opencontainers.image.description="Cats vs Dogs live voting app for git-docker-kubernetes-zero-to-hero"
 
 # 3. Sensible Python defaults for containers.
 ENV PYTHONDONTWRITEBYTECODE=1 \

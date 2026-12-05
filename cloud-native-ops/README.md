@@ -49,8 +49,8 @@ In a hurry? Do the two projects: each one has a ⭐ live path.
 
 **First time on this machine?** Get the course (if the folder already exists, git says so and you can ignore that) and go into it. Do NOT use `--depth`: Jenkins needs the full history.
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
+cd git-docker-kubernetes-zero-to-hero
 git pull
 ```
 **Open a terminal in the course folder (the one with `cicd-observability/` and `cloud-native-ops/` inside) and stay there: every command below runs from it.** **Rules that prevent most problems:** run **one project at a time** and run its `cleanup` before the next (a small lab cannot hold two) · start from a healthy cluster (`kubectl get nodes` Ready, `kubectl -n kube-system get pods` all Running; every `up.sh` checks this) · Kubernetes **1.30 or newer** · `git pull` first · if a line shows ✖, read its `→` hint, and if you are stuck, copy that line and everything after it.
@@ -80,8 +80,8 @@ $GD list          # then: $GD rush | kill | policy | restore | skew
 
 ## 🧰 Before you start
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git     # skip if you already have it
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git     # skip if you already have it
+cd git-docker-kubernetes-zero-to-hero
 kubectl get nodes                                                          # your cluster answers
 ```
 Terraform is installed for you (no sudo, checksum-verified) by the first `up.sh`. Docker is needed only for the policy checker `conftest` (`$TF dev policy`); without it the scripts tell you what to do.
