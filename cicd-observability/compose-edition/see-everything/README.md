@@ -2,6 +2,8 @@
 
 > **The goal:** *Configure Prometheus monitoring, Alertmanager alerts and Grafana dashboards for application observability.*
 >
+> In plain words: you'll know something is wrong before your users tell you, and you'll be able to find out why in minutes, not hours.
+>
 > ⏱ 2–3 hours · 🟡→🔴 · Needs: Docker + Compose, ~2 GB free memory, ports 3000 / 9090 / 9093 / 8025 / 16686 / 3100 / 8091 / 8092 free. Best after labs [C06](../../C06-prometheus/README.md) to [C09](../../C09-slo-incident-response/README.md).
 >
 > **After every phase run `./scripts/verify.sh N`**: ✔ or ✖ with a hint.

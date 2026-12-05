@@ -2,6 +2,8 @@
 
 > ⏱ 60 min · 🟡 Intermediate · Needs: the See Everything stack running ([C06](../C06-prometheus/README.md), Step 1). Keep Mailpit open at **http://localhost:8025**: it is your inbox.
 
+Nobody watches dashboards at 2 a.m. Alerts do that for you, and a good alert is the difference between finding out from your monitoring and finding out from an angry customer. You'll break the app and get the email while you're still typing.
+
 ## What you'll learn
 - The anatomy of an **alert rule**, and the life cycle **inactive → pending → firing → resolved**
 - What **Alertmanager** adds: **grouping, routing, silencing, inhibition**

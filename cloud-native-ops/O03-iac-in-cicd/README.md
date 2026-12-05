@@ -3,6 +3,8 @@
 > ⏱ 60 min · 🟡→🔴 · Needs: [O02](../O02-state-modules-environments/README.md) and the full platform (`./cloud-native-ops/projects/infra-factory/scripts/up.sh --pipeline`)
 > **Topics:** CI/CD-driven infrastructure deployment · automated provisioning and change management · container image lifecycle · configuration and secret management across environments · operational security.
 
+Running `terraform apply` from your own laptop works until the day it doesn't. Here infrastructure changes go through the same path as code: a plan everyone can read, rules that say no automatically, and a human who says yes before anything is built.
+
 ## 1. Why a pipeline at all?
 By hand, "apply" depends on **who** runs it, **from which laptop**, with **which credentials**, at **what mood**. A pipeline gives you one place, one identity, one record.
 ```

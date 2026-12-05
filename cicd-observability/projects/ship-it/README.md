@@ -2,6 +2,8 @@
 
 > **The goal:** *Create CI/CD pipelines using Jenkins and GitHub Actions or GitLab CI with automated build and deployment stages.*
 >
+> In plain words: you push a commit, and without anyone clicking anything it gets tested, built, checked and released, and if the release is bad it gets rolled back.
+>
 > ⏱ 2–3 hours · 🟡→🔴 · Needs: your course cluster (kind / Docker Desktop / minikube / Killercoda), `kubectl`, `helm`, about 3 GB of free memory, and [K05](../../../kubernetes/05-services/README.md) to [K16](../../../kubernetes/16-pod-security/README.md) under your belt. No cluster? Use the [Docker Compose edition](../../compose-edition/README.md).
 >
 > **After every phase run `./cicd-observability/projects/ship-it/scripts/verify.sh N`**: it asks the cluster and prints ✔ or ✖ with a hint.

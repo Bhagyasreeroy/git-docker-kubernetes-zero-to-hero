@@ -4,6 +4,8 @@
 >
 > Open two terminals: one for commands, one running `watch -n1 'docker ps --filter label=shipit=1 --format "{{.Names}}\t{{.Image}}\t{{.Status}}"'` (or just run the `deploy.sh status` command when you want to look).
 
+Getting a new version out is the easy part. Getting it out without your customers noticing is the real skill. You'll try all four classic strategies for real, measure each one under traffic, and see which one fits which kind of change.
+
 ## What you'll learn
 - How to build a **good image in CI**: layer caching, version stamping, non-root, health check, small
 - **Four deployment strategies**, each done for real and measured: **recreate, rolling, blue/green, canary**

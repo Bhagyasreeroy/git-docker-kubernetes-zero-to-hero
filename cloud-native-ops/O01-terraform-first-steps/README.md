@@ -3,6 +3,8 @@
 > ⏱ 40 min · 🟢→🟡 · Needs: a cluster (`kubectl get nodes` works). Terraform gets installed for you.
 > **You will:** write a blueprint for a namespace and a ConfigMap, read a plan, change it, see a Secret (and why it is *not* secret), and tear it down.
 
+If you've never touched Terraform, good, this is where you start. Forty minutes from now you'll have written a blueprint, read a plan like a checklist, and seen with your own eyes why a Terraform "secret" isn't one.
+
 ## Step 0: install Terraform (1 minute)
 ```bash
 ./cloud-native-ops/projects/infra-factory/infra-repo/scripts/install-terraform.sh

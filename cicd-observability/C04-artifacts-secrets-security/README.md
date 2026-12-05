@@ -2,6 +2,8 @@
 
 > ⏱ 60 min · 🟡→🔴 · Needs: the Ship It stack running with at least two successful `ci-cd` builds ([C02](../C02-jenkins-pipelines/README.md)).
 
+Pipelines hold the keys to everything: registries, servers, production. That makes them a favourite target. In this lab you watch a "masked" secret leak anyway, learn why a tag can lie when a digest can't, and add the checks that stop a bad change before it ships.
+
 ## What you'll learn
 - What an **artifact** is, where each kind lives (registry, Jenkins), and why **tags lie but digests do not**
 - How Jenkins stores **secrets**, how it **masks** them, and exactly how a secret still **leaks**

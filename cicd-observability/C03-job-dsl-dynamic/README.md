@@ -2,6 +2,8 @@
 
 > ⏱ 45 min · 🟡 Intermediate · Needs: [C02](../C02-jenkins-pipelines/README.md) done and the Ship It stack running (`docker compose ps` shows `jenkins`, `registry`, `router`).
 
+Clicking "New Item" is fine for one job. For fifty it's a full-time job, and nobody can review it. Here a short script creates the jobs for you, and one loop makes five of them.
+
 ## What you'll learn
 - Why "jobs created by clicking" does not scale, and what a **seed job** is
 - Write Jenkins **jobs as code** with the **Job DSL** (folders, pipeline jobs, freestyle jobs, parameters, views)

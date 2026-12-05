@@ -2,6 +2,8 @@
 
 > ⏱ 30 min · 🟡 · Read-only: needs no cloud account, and **nothing here is executed by the lab scripts** (a cloud costs money and needs your own account). Everything you learned transfers; this page shows what changes.
 
+Everything you've learned on your laptop works on EKS, GKE and AKS. What changes is who runs the control plane, and which jobs stay yours. This page is about that difference, so the cloud doesn't feel like starting over.
+
 ## 1. What the provider takes over
 | | On your laptop (kind, minikube) | Managed (EKS · GKE · AKS) |
 |---|---|---|

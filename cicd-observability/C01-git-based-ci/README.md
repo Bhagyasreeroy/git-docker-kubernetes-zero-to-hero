@@ -2,6 +2,8 @@
 
 > ⏱ 60 min · 🟢→🟡 · Needs: [C00](../C00-foundations/README.md), Docker, and (for Steps 3 and 4) a free GitHub account. GitLab is optional.
 
+A pipeline isn't magic. It runs the same commands you'd type yourself, every time, without getting tired or forgetting a step. So first you run every stage by hand, and only then do you hand it to GitHub Actions and watch it refuse a bad change for you.
+
 ## What you'll learn
 - What a CI pipeline actually does, by running every stage **by hand** first
 - Read and change a real **GitHub Actions** workflow: triggers, jobs, matrix, cache, artifacts, environments, permissions

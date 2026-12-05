@@ -2,6 +2,8 @@
 
 > **The goal:** *Create CI/CD pipelines using Jenkins and GitHub Actions or GitLab CI with automated build and deployment stages.*
 >
+> In plain words: you push a commit, and without anyone clicking anything it gets tested, built, checked and released, and if the release is bad it gets rolled back.
+>
 > ⏱ 2–3 hours · 🟡→🔴 · Needs: Docker + Compose, ~2 GB free memory, ports 8080 / 5001 / 8081 / 8090 free. Best after labs [C01](../../C01-git-based-ci/README.md) to [C05](../../C05-images-and-deployment/README.md): each phase says which lab explains it.
 >
 > **After every phase run `./scripts/verify.sh N`**: it prints ✔ or ✖ with a hint. Nobody has to guess whether it worked.

@@ -2,6 +2,8 @@
 
 > ⏱ 50 min · 🟡 Intermediate · Needs: the See Everything stack running ([C06](../C06-prometheus/README.md), Step 1), including `loki`, `alloy` and `jaeger`.
 
+A graph tells you something is wrong. It doesn't tell you what, or where. That's the job of logs and traces, and in this lab you follow one failed request from a spike on a graph to the exact log line to the slow step inside it.
+
 ## What you'll learn
 - Why logs must be **centralized**, and what **structured (JSON) logging** buys you
 - How logs travel: **app → stdout → Alloy → Loki → Grafana**

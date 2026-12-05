@@ -3,6 +3,8 @@
 > ⏱ 75 min · 🟡→🔴 · Needs: [Production Ready](../projects/production-ready/README.md) started (`./cloud-native-ops/projects/production-ready/scripts/up.sh`)
 > **Topics:** backup and recovery automation · operational security and policy enforcement · cost optimisation through automation · DevOps metrics (DORA) · real-world failure analysis.
 
+These are the topics that don't make for exciting demos, and they're exactly the ones that decide whether a bad day becomes a disaster. You'll restore a backup for real, watch a policy refuse a risky change, save money overnight, and measure how well the team actually delivers.
+
 ## 1. Backups: two numbers and one test
 | Term | Question | IPL app | In our project |
 |---|---|---|---|

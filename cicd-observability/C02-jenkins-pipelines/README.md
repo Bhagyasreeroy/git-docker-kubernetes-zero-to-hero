@@ -2,6 +2,8 @@
 
 > ⏱ 75 min · 🟡 Intermediate · Needs: [C00](../C00-foundations/README.md), Docker + Compose, about 2 GB of free memory, ports 8080, 5001, 8090.
 
+Plenty of companies still run Jenkins, and many of those Jenkins servers were set up years ago by clicking, by someone who has since left. In this lab your Jenkins builds itself from one YAML file, and your pipeline lives in Git next to the code. If it all disappears, you rebuild it in minutes.
+
 ## What you'll learn
 - Jenkins' architecture: **controller**, **agents**, **executors**, **workspace**, **plugins**, **`JENKINS_HOME`**
 - **Jenkins Configuration as Code**: a whole Jenkins from one YAML file, no clicking

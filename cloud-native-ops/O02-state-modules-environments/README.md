@@ -3,6 +3,8 @@
 > ⏱ 60 min · 🟡 · Needs: [O01](../O01-terraform-first-steps/README.md) done, and the Infra Factory started: `./cloud-native-ops/projects/infra-factory/scripts/up.sh`
 > **You will:** look inside Terraform's memory, watch its lock refuse a second writer, see why modules exist, adopt something built by hand, and rename a resource without destroying it.
 
+O01 was one person on one laptop. Real teams share infrastructure, and that's where people get hurt: two applies at once, a lost state file, a rename that quietly destroys a database. This lab is about all three.
+
 ## 1. State: the architect's notebook
 Terraform keeps a record of everything it built. Without it, it cannot tell *"build this"* from *"it is already built"*.
 ```bash
