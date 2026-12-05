@@ -107,6 +107,16 @@ The app containers stayed **running** the whole time. Only the health check told
 - Compose is perfect for local development, CI integration tests, and small single-host deployments.
 - Multi-host, self-healing across machines, rolling updates, autoscaling: that's **Kubernetes**. The concepts map directly: service → Deployment + Service, volume → PVC, healthcheck → probes, `.env` → ConfigMap/Secret.
 
+## Challenge
+1. Run a second, completely separate Showdown on port **8081**, next to the one you have, **without editing `compose.yaml`**. Does it share votes with the first one?
+2. Which single line in `compose.yaml` would you change so the API starts even when Redis is down? Why is that usually a bad idea?
+
+<details><summary>Answers</summary>
+
+1. `FRONTEND_PORT=8081 docker compose -p showdown2 up -d`. The project name (`-p`) gives it its own containers, networks and volume, so it starts with an empty Redis and shares nothing with the first stack. Remove it with `docker compose -p showdown2 down -v`.
+2. Change the API's `condition: service_healthy` (under `depends_on: redis`) to `condition: service_started`. The API would then start before Redis can answer and fail its first requests. Waiting for *healthy* means "ready to serve", which is what you actually want.
+</details>
+
 ## Checkpoint
 <details><summary>1. Why does plain <code>depends_on: [redis]</code> not guarantee the app works at startup?</summary>
 

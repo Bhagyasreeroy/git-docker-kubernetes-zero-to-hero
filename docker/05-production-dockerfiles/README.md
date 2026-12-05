@@ -137,6 +137,20 @@ Compare the counts. The big `python:latest` image usually has dozens to hundreds
 ## Challenge
 Rewrite `bad/Dockerfile` so it passes every item on the checklist. Prove it by measuring `time docker stop` and the image size before and after.
 
+## Checkpoint
+<details><summary>1. Why does copying <code>requirements.txt</code> before the source code make builds faster?</summary>
+
+Layers are cached in order. Dependencies change rarely and code changes all the time, so with the dependency layer first, a code change only rebuilds the small layers after it, and the slow `pip install` comes from the cache.
+</details>
+<details><summary>2. Your container takes 10 seconds to stop every time. What's the likely cause?</summary>
+
+The app never receives SIGTERM, because a shell is PID 1 (like `start.sh` in the bad image, or a shell-form `CMD`) and doesn't pass the signal on. Docker waits out the 10-second timeout, then kills it with exit code 137. Fix it with the exec form `CMD ["python", "app.py"]`, with `exec python app.py` at the end of the script, or with `docker run --init`.
+</details>
+<details><summary>3. What does a multi-stage build leave out of the final image?</summary>
+
+Everything from the build stages that the final stage doesn't explicitly `COPY --from`: compilers, build tools, source code and caches. That's how a 1.3 GB build turns into a small image with only what's needed to run.
+</details>
+
 ## Cleanup
 ```bash
 docker rm -f bad good go 2>/dev/null; docker rmi z2h/bad z2h/go:single z2h/go:multi 2>/dev/null

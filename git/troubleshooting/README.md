@@ -16,7 +16,7 @@ The Explorer repo is the Showdown app's repository (the `apps` folder: `api` and
 Every commit the scripts make has a fixed author and date, so the commit ids in the sandbox are the same on every machine (`9e9bca0`, `1954f61`, `f587695`…). Commits you make yourself carry your clock time, so their ids differ. The scripts ignore your global Git config; the commands you type use it.
 
 ## How to run
-From the folder that holds `labs.sh` (the repository root in git-docker-kubernetes-zero-to-hero, `zero-to-hero` in devops-engineers):
+From the course folder (the one that holds `labs.sh`). You only need Git for these, not Docker:
 ```bash
 ./labs.sh                 # interactive menu (Git, Docker and Kubernetes)
 ./labs.sh git 03          # break scenario G-03

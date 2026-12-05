@@ -23,6 +23,7 @@ DOCS = WORK / "docs"
 # Top-level tabs, in course order: (tab name, folder or file).
 SECTIONS = [
     ("Home", "README.md"),
+    ("Roadmap", "ROADMAP.md"),
     ("Setup", "00-setup"),
     ("Git", "git"),
     ("Docker", "docker"),

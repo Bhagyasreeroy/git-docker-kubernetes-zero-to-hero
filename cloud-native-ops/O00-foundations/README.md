@@ -87,3 +87,5 @@ Four numbers that research teams use to compare delivery performance: **deployme
 4. RPO = how much data you may lose (time between backups). RTO = how long recovery may take.
 5. It is cheaper and safer to refuse a bad change at the drawing than to clean up after it.
 </details>
+
+➡️ **Next:** [O01 · Terraform: your first blueprint](../O01-terraform-first-steps/README.md). Forty minutes, from zero.

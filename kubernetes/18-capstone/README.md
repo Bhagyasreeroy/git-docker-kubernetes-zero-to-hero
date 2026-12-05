@@ -116,4 +116,4 @@ kubectl delete -f kubernetes/18-capstone/gateway.yaml --ignore-not-found
 kubectl delete -k kubernetes/18-capstone/manifests      # also deletes the namespace and the Redis PVC
 ```
 
-🎉 **Zero to hero: done.** Now go break things on purpose: [Kubernetes break-and-fix scenarios](../scenarios/README.md), then 35 more in [troubleshoot-kubernetes-like-a-pro](https://github.com/vellankikoti/troubleshoot-kubernetes-like-a-pro).
+🎉 **You just ran a production-grade deploy.** Two more labs finish the Kubernetes track: ➡️ **Next:** [K19 · See Everything](../19-observability/README.md), where you finally get to *see* the cluster you've been running. And whenever you want practice, go and break things on purpose in the [Kubernetes break-and-fix scenarios](../scenarios/README.md).

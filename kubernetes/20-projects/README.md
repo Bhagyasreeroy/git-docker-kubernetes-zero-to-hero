@@ -156,3 +156,7 @@ kubectl delete pod traffic -n showdown --ignore-not-found
 ./scripts/uninstall-monitoring.sh     # Prometheus, Grafana, Alertmanager
 kubectl delete namespace mail --ignore-not-found
 ```
+
+🎉 **Kubernetes track complete.** Before you move on, build the two [CV projects](../projects/README.md) with your own idea, and work through the [break-and-fix scenarios](../scenarios/README.md). When you want 35 more, [troubleshoot-kubernetes-like-a-pro](https://github.com/vellankikoti/troubleshoot-kubernetes-like-a-pro) is waiting.
+
+➡️ **Next track:** [Track 3 · CI/CD & Observability](../../cicd-observability/README.md)

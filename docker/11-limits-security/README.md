@@ -102,6 +102,16 @@ Each flag maps directly to a Kubernetes `securityContext` / `resources` field (L
 - Always set memory limits. A memory leak should kill **one container**, not the host.
 - Platform teams enforce these settings with policy (Kubernetes Pod Security Standards, Kyverno, OPA Gatekeeper) so individual developers don't have to remember them.
 
+## Challenge
+1. Take the hardened `docker run` from Part F and remove one flag at a time. Which flags does the Showdown app actually need, and which only make it safer?
+2. A teammate wants to mount `/var/run/docker.sock` into a CI container "so it can build images". Explain the risk in two sentences, and suggest something safer.
+
+<details><summary>Answers</summary>
+
+1. The app runs fine without any of them, so every flag only makes it *safer*. It even runs with `--read-only` and no `--tmpfs`, because it never writes to disk (its Dockerfile sets `PYTHONDONTWRITEBYTECODE=1`, so Python doesn't even write `.pyc` files). And `--user 10001` repeats what the Dockerfile's `USER 10001` already does. Many real apps are not this tidy: they write temp files or caches, and `--read-only` breaks them until you give them a `--tmpfs` or a volume for exactly that folder. That's the habit to build: lock everything down first, then open only what the app proves it needs.
+2. Whoever controls the Docker socket controls the Docker engine, and that means root on the host. A compromised build step could start a privileged container and take over the machine. Safer options: build without a daemon (for example BuildKit in rootless mode, or a tool such as Kaniko), or run builds on a throwaway machine.
+</details>
+
 ## Checkpoint
 <details><summary>1. A container exits with code 137. Name two possible causes and how to tell them apart.</summary>
 

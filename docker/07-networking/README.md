@@ -104,6 +104,16 @@ docker run --rm --network other busybox wget -qO- -T 2 http://api:8080/healthz |
 - Use **names** (`REDIS_HOST=redis`), never IPs. Kubernetes gives you the same pattern with Services and DNS (Lab K05).
 - Debug connectivity layer by layer: **DNS → route → port → app/credentials**.
 
+## Challenge
+1. Step 8 proved a container on `other` can't reach `api`. Now run `docker network connect other api` and repeat the Step 8 check. What changes, and what does that tell you about how a container joins networks?
+2. Without publishing any new port, read the vote counts straight out of Redis. (Hint: the app keeps them in a hash called `votes`.)
+
+<details><summary>Answers</summary>
+
+1. The `wget` now succeeds. A container can belong to several networks at once, and on each one its name works in DNS. Isolation is only about which networks a container has joined, so check that first when two containers can (or can't) talk.
+2. Start a throwaway client on the same network: `docker run --rm --network showdown redis:7-alpine redis-cli -h redis hgetall votes`. You reach Redis by name from inside the network, even though nothing on your laptop can.
+</details>
+
 ## Checkpoint
 <details><summary>1. Why does <code>REDIS_HOST=localhost</code> fail inside a container?</summary>
 

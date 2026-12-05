@@ -88,6 +88,16 @@ docker push <your-dockerhub-user>/z2h-api:1.0.0
 
 Typical CI flow: **build once** → tag with Git SHA → test → scan → promote the **same digest** to staging and prod by adding tags. Never rebuild for production.
 
+## Challenge
+1. In Step 4, `demo:latest` was overwritten. Is the original image gone from the registry? Find a way to run it again.
+2. Your team wants "always the newest 1.x, but never 2.0". Which tag would you deploy, and what's the risk?
+
+<details><summary>Answers</summary>
+
+1. No. The registry still has the layers, and only the *tag* moved. If you saved its digest (for example from `docker push` output or `docker inspect … RepoDigests`), `docker run localhost:5001/demo@sha256:…` runs it again. That's exactly why production deploys pin digests: a tag can be moved, a digest can't.
+2. A moving tag like `api:1`. You get patches and features automatically, but you also get any regression the moment it's pushed, and two servers pulling a minute apart can end up running different code. Fine for a dev box; for production, promote one exact version or digest.
+</details>
+
 ## Checkpoint
 <details><summary>1. Kubernetes reports <code>ErrImagePull</code> for an image you built locally. Why?</summary>
 

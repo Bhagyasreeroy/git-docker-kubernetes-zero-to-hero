@@ -5,7 +5,7 @@
 site_name: "Git, Docker & Kubernetes: Zero to Hero"
 site_description: >-
   A free, hands-on DevOps course: Git, Docker, Kubernetes, CI/CD (Jenkins, GitHub Actions,
-  GitLab CI), Prometheus, Grafana and Terraform, from zero to hero. 58 labs, 83 break-and-fix
+  GitLab CI), Prometheus, Grafana and Terraform, from zero to hero. 58 labs, 85 break-and-fix
   incidents and exercises, and end-to-end projects on Docker Desktop, kind or minikube.
 site_url: https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/
 site_author: vellankikoti
@@ -60,6 +60,8 @@ markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
+  - pymdownx.tasklist:
+      custom_checkbox: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

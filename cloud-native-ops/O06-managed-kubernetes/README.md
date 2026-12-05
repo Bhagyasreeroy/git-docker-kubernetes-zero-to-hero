@@ -59,3 +59,7 @@ Afterwards, the **same** `kubernetes` and `helm` providers from this track point
 
 ## You can now
 Say what a managed service takes off your plate and what stays yours · list the day-2 jobs · read a cluster-as-code module and know where it plugs into the rest of this track.
+
+➡️ **Now build it for real:** [🏁 Infra Factory](../projects/infra-factory/README.md) (Terraform and a pipeline build dev, staging and prod), then [🏁 Production Ready](../projects/production-ready/README.md), the project that joins everything in this course.
+
+🎉 Finish those two and you've done the whole course, from your first `git commit` to an app that scales, heals, ships itself and tells you when it's in trouble. That's a real achievement. Put the projects on your GitHub, and go and teach someone else what you learned.
