@@ -1,0 +1,35 @@
+name: 🐞 A lab or scenario did not work
+description: A step failed, or the output looked different from the lab.
+labels: [lab-problem]
+body:
+  - type: input
+    id: lab
+    attributes:
+      label: Which lab or scenario?
+      placeholder: e.g. K06 rolling updates, step 4 · or scenario S2.1
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you run, and what did you see?
+      description: Paste the command and its full output.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did the lab say you should see?
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where are you running it?
+      options: [Docker Desktop, kind, minikube, Killercoda, iximiuz, Other]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and versions
+      placeholder: e.g. macOS 15 (M2), Docker 28.1, kubectl 1.37

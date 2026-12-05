@@ -4,3 +4,5 @@
 __pycache__/
 .DS_Store
 docker/scenarios/*/work/
+/.site/
+/site/

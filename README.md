@@ -1,8 +1,19 @@
-# 🌿 🐳 ☸️ Git, Docker & Kubernetes: Zero to Hero
+# Git, Docker & Kubernetes: Zero to Hero 🌿 🐳 ☸️
 
-**From your first `git commit` to running a hardened, self-healing, autoscaling app on Kubernetes, with a live audience voting on it from their phones.**
+**A free, hands-on DevOps course. From your first `git commit` to running a hardened, self-healing, autoscaling app on Kubernetes, with a live audience voting on it from their phones.**
 
-Hands-on labs for complete beginners: students, teachers, career-switchers, and non-tech professionals. Everything runs on **Docker Desktop**, **kind**, **minikube**, or a free browser sandbox like **Killercoda**. No cloud account needed.
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Website](https://img.shields.io/badge/read%20it%20as%20a-website-indigo.svg)](https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/)
+[![GitHub stars](https://img.shields.io/github/stars/vellankikoti/git-docker-kubernetes-zero-to-hero?style=social)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/vellankikoti/git-docker-kubernetes-zero-to-hero)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/commits/main)
+[![Assessment CI](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/assessment-ci.yml/badge.svg)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/assessment-ci.yml)
+[![Cloud-native ops CI](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/cloud-native-ops-ci.yml/badge.svg)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/cloud-native-ops-ci.yml)
+
+Learn **Git**, **Docker**, **Kubernetes**, **CI/CD** (Jenkins, GitHub Actions, GitLab CI), **monitoring and observability** (Prometheus, Grafana, Loki, Jaeger) and **Terraform** by doing: 58 labs, 83 break-and-fix incidents and exercises, and 8 projects for your CV. Made for complete beginners: students, teachers, career-switchers, and non-tech professionals. Everything runs on **Docker Desktop**, **kind**, **minikube**, or a free browser sandbox like **Killercoda**. No cloud account needed.
+
+📖 **Prefer reading it as a website, with search?** → **[vellankikoti.github.io/git-docker-kubernetes-zero-to-hero](https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/)**
+
+![The Showdown: a live Cats vs Dogs voting app with a load-balancing card, live health counter, Pod wall and a "Crash this server" button](assets/showdown.png)
 
 ```
   🕵️ Find who set benne dosa to ₹1 at Vidyarthi Bhavan, then hunt a bug with git bisect in seconds
@@ -10,7 +21,7 @@ Hands-on labs for complete beginners: students, teachers, career-switchers, and 
   🐱🐶 Build & ship a live voting app the whole room uses from their phones
   💀 Delete every server and watch Kubernetes bring them back
   🦄 "One more thing…": release a new version mid-vote with 0 failed requests
-  🔥 Break things on purpose, 68 times, and fix them like a pro
+  🔥 Break things on purpose, 53 times, and fix them like a pro (plus 30 exercises)
   🚦 Ship every commit through a pipeline, then get an alert email before your users notice
 ```
 
@@ -167,7 +178,9 @@ git-docker-kubernetes-zero-to-hero/
 ├── kubernetes/              K00–K20 + stack/ (shared manifests) + scenarios/ (6 sections: 30 scenarios + 30 exercises)
 ├── cicd-observability/      C00–C09 + 2 projects: Jenkins, GitHub Actions, GitLab CI, Prometheus, Grafana, Loki, Jaeger
 ├── cloud-native-ops/        O00–O06 + 2 projects: Terraform, policy as code, autoscaling, backup and restore, cost, DORA
-├── .github/workflows/       chai-stall-ci.yml: the Chai Stall pipeline on GitHub Actions
+├── .github/workflows/       chai-stall-ci.yml (the Chai Stall pipeline) · site.yml (publishes the website)
+├── assets/                  screenshots and the social preview image
+├── mkdocs.yml               website settings (built by scripts/site/build.py)
 ├── cheatsheets/             git.md · docker.md · kubectl.md · cicd-observability.md · cloud-native-ops.md
 ├── scripts/                 check-prereqs.sh · install-metrics-server.sh · install-monitoring.sh · install-jenkins.sh · load-image.sh · link-check.py
 ├── tests/                   scenario harness (git, docker, kubernetes) + lab manifest check
@@ -180,6 +193,14 @@ git-docker-kubernetes-zero-to-hero/
 
 ## 📚 Cheat sheets
 [Git](cheatsheets/git.md) (checkout *and* switch) · [Docker](cheatsheets/docker.md) · [kubectl](cheatsheets/kubectl.md) · [Cloud-native ops](cheatsheets/cloud-native-ops.md) · [CI/CD & observability](cheatsheets/cicd-observability.md)
+
+## 🤝 Contributing, questions and license
+- 🐞 A lab step failed, or the output looks different on your machine? [Open an issue](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/issues/new/choose): it helps the next learner.
+- 🛠️ Want to fix a typo, add a scenario or translate a lab? Read [CONTRIBUTING.md](CONTRIBUTING.md).
+- 📜 Free to use, teach and adapt under the [MIT License](LICENSE). Running a workshop or a college course with it? A link back is appreciated.
+
+## ⭐ If this helped you
+Please **[star the repository](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero)**. It is the simplest way to help other beginners find it, and to keep new labs coming. Share it with a friend who is just starting out.
 
 ---
 *Learn the **why**, then the command.*

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this course in teaching or research, please cite it as below."
+title: "Git, Docker & Kubernetes: Zero to Hero"
+abstract: "A free, hands-on DevOps course: Git, Docker, Kubernetes, CI/CD (Jenkins, GitHub Actions, GitLab CI), monitoring and observability (Prometheus, Grafana, Loki, Jaeger) and Terraform, with 58 labs, 83 break-and-fix incidents and exercises, and 8 projects."
+type: software
+authors:
+  - alias: vellankikoti
+repository-code: "https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero"
+url: "https://vellankikoti.github.io/git-docker-kubernetes-zero-to-hero/"
+license: MIT
+keywords: [git, docker, kubernetes, devops, ci-cd, jenkins, github-actions, prometheus, grafana, terraform, hands-on-labs, troubleshooting, tutorial]
