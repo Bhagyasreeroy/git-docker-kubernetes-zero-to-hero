@@ -8,14 +8,14 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
-It's the last Friday before the the college fest, and the Cats vs Dogs grand final goes live on the big screen at 7 PM. At 4:50 PM three teammates each merge one small "tidy-up" to the poll's Kubernetes files. Each change is a line or two. Each one looks obviously safe. Nobody runs them together. At 5:00 PM the team deploys the lot, closes their laptops and heads for the bus. At 5:02 her phone buzzes: the poll page doesn't load. Priya, on call this week, opens a terminal and calls the team back to the room.
+## The story
+It's the last Friday before the college fest, and the Cats vs Dogs grand final goes live on the big screen at 7 PM. At 4:50 PM three teammates each merge one small "tidy-up" to the poll's Kubernetes files. Each change is a line or two. Each one looks obviously safe. Nobody runs them together. At 5:00 PM the team deploys the lot, closes their laptops and heads for the bus. At 5:02 her phone buzzes: the poll page doesn't load. Priya, on call this week, opens a terminal and calls the team back to the room.
 
 Three things broke. Nobody knows that yet.
 
 ![Diagram: the setup for S6.x5, who talks to whom and what your mission is](../../../images/k30-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 When production breaks, the worst thing you can do is panic-change things. **Incident response** is the calm routine teams use instead:
 
 1. **Triage together.** Everyone looks at the same picture first (`kubectl get pods`), so nobody chases a ghost.
@@ -34,12 +34,12 @@ Think of a doctor whose patient arrives with three symptoms. A good doctor doesn
 
 ![Diagram: the debugging ladder (running, reachable, right) and the incident roles](../../../images/k30-debugging-ladder.svg)
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A release train** where several teams' changes ship in one deploy, and the outage turns out to be more than one bug at once (developer, release manager).
 - **An on-call page at 5 PM on a Friday** (or 3 AM on a Sunday): the SRE runs the incident, hands out tracks, and keeps a timeline of every change (SRE, on-call engineer).
 - **A post-incident review** the next week: what broke, why nothing caught it, and what the team changes so it can't happen the same way again (whole team, engineering manager).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -58,7 +58,7 @@ kubectl logs -f visitor -n k-30-friday
 ```
 It shows three kinds of line: ❌ (no answer at all), ⚠️ (the app answers, but not everything is right yet) and ✅ (all good).
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -75,10 +75,10 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc showdown -n k-30-friday -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc showdown -n k-30-friday`).
-- **Shortcut:** `python3 z2h.py open S6.x5` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S6.x5` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔍 Investigate: the incident
-### 🚨 Triage: everyone, together
+## Investigate: the incident
+### Triage: everyone, together
 Before anyone splits up, the whole room takes one look at everything we deployed.
 ```bash
 kubectl get pods -n k-30-friday
@@ -105,7 +105,7 @@ Split the room into three groups, one per track. Each group guesses first, then 
 
 ---
 
-### 🅰️ Track A: the database (rung 1: is it running?)
+### Track A: the database (rung 1: is it running?)
 **Symptom:** in the triage output, `redis` is `0/1` with `ErrImagePull` (or `ImagePullBackOff`), and `RESTARTS` is `0`: it has never started at all.
 
 <details><summary>💡 Hint for Track A</summary>
@@ -174,7 +174,7 @@ Still ❌, and that's expected. The visitor never got as far as the database, so
 
 ---
 
-### 🅱️ Track B: the front door (rung 2: is it reachable?)
+### Track B: the front door (rung 2: is it reachable?)
 **Symptom:** both app Pods are `1/1 Running` (Running *and* Ready), yet every visitor round says `no answer from http://showdown`.
 
 <details><summary>💡 Hint for Track B</summary>
@@ -237,7 +237,7 @@ kubectl logs visitor -n k-30-friday --tail=4
 
 ---
 
-### 🅲 Track C: the app itself (rung 3: is it right?)
+### Track C: the app itself (rung 3: is it right?)
 **C1. What does the app say about itself?** The app Pods look healthy, but healthy isn't the same as correct. The app writes one line when it starts, saying how it's set up, so read its log.
 ```bash
 kubectl logs -n k-30-friday deploy/showdown
@@ -334,7 +334,7 @@ kubectl logs visitor -n k-30-friday --tail=4
 - **Track C before Track A:** the first new app Pod starts but stays `0/1`, because its readiness check can't reach Redis yet. The Deployment keeps the old Pods serving and `rollout status` just waits. Nothing gets worse. As soon as Track A lands, the rollout finishes by itself. (If that takes more than 10 minutes, `rollout status` gives up with a "progress deadline" error. The rollout still finishes once Redis is up: just run `rollout status` again.)
 - **Track B last:** the visitor stays ❌ until the Service is fixed, then jumps straight to ✅.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>The incident summary (reveal after all three tracks)</summary>
 
 Three independent one-line mistakes shipped together. Each one hid behind another, and each was found on a different rung of the ladder:
@@ -348,7 +348,7 @@ Three independent one-line mistakes shipped together. Each one hid behind anothe
 Track B hid Track C: while nobody could reach the app, nobody could see that it was storing votes in the wrong place. Track A was invisible to users: they would have hit Track C's problem first.
 </details>
 
-## 🔧 Fix it
+## Fix it
 The three by-hand fixes above together replace `python3 run.py`. You don't need both, but `fix/run.py` is safe to run any time. It applies the same three fixes **one at a time, in the same order**, and waits wherever a fix needs Pods to roll. Each fix is applied whatever its current state, so it works whether you've fixed zero, one, two or all three tracks by hand. It's the safety net when a demo goes sideways. We ran it right after Track C, with everything already fixed:
 ```bash
 cd ../fix && python3 run.py
@@ -389,7 +389,7 @@ for f in redis service app; do echo "== $f.yaml"; diff ../break/$f.yaml $f.yaml;
 >               value: "redis"
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -466,7 +466,7 @@ kubectl exec visitor -n k-30-friday -- wget -qO- "http://$P2:8080/api/results"; 
 ```
 Both Pods agree, `"cats": 2`: your port-forward vote plus the one at Pod 1, now shared through Redis. (The dog count keeps climbing because the visitor votes every 2 seconds. If you vote in the browser, your counts will be higher.) Open http://localhost:8888 and watch the dogs pull ahead live. Press Ctrl+C in the port-forward terminal when you're done.
 
-## 🔁 Incident retro (blameless)
+## Incident retro (blameless)
 On Monday the team meets for 20 minutes. Nobody asks "who broke it?". They ask "how did three small mistakes get all the way to production, and what catches them next time?"
 
 | What slipped through | What we'll do differently |
@@ -478,16 +478,16 @@ On Monday the team meets for 20 minutes. Nobody asks "who broke it?". They ask "
 
 What went well: one shared triage, three tracks in parallel, one pair of hands on the keyboard, and a check after every change.
 
-## 🎯 Key takeaways
+## What to remember
 - **Several faults can stack up and hide each other.** Fixing one may not change the user's symptom (Track A), or may just reveal the next one (Track B → C). That's progress, not failure.
 - **Climb the ladder: running? reachable? right?** Each rung has its own commands: `get pods`/`describe`/Events, then Service/endpoints/ports, then logs/config/env.
 - **Verify the thing you fixed, then the user's view.** `kubectl get pods` proved Track A; the visitor proved Tracks B and C.
 - **Environment changes need new Pods.** Apps read env vars at start, and `kubectl set env` triggers a rolling update that only moves traffic to Pods that pass readiness.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > When everything is on fire, fix one thing, verify, then the next. Never three changes at once.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal (and the visitor log, if it's still running) first, then:
 ```bash
 cd .. && python3 cleanup.py

@@ -2,13 +2,15 @@
 
 > ⏱ 50 min · 🟢 Beginner
 
-## 🎯 What you'll learn
+Everything in Kubernetes ends up as a Pod, so we start there. You'll create a few by hand, look inside them, and then see why on a real team you'll almost never create one directly.
+
+## What you'll learn
 - Create Pods imperatively (commands) and declaratively (YAML)
 - Inspect them: `get`, `describe`, `logs`, `exec`, `port-forward`
 - Multi-container Pods: init containers and sidecars
 - **Why you almost never create bare Pods in production**
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K02](images/lab-concept.svg)
 
@@ -19,7 +21,7 @@ A **Pod** wraps one or more containers that are deployed together:
 
 Pods are **disposable**. Don't treat a Pod IP as permanent; a replacement Pod gets a new name and a new IP.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Imperative: quick and good for experiments
 ```bash
@@ -110,17 +112,17 @@ kill %1
 
 `CrashLoopBackOff`, `ImagePullBackOff` and `ContainerCreating` are **container states/reasons** shown in the STATUS column, not phases. The troubleshooting scenarios cover each one.
 
-## 🏭 In production
+## In production
 - Bare Pods are for one-off debugging only. Real workloads use **Deployments** (stateless), **StatefulSets** (stateful), **DaemonSets** (one per node), and **Jobs/CronJobs** (run to completion).
 - `kubectl logs --previous` and `kubectl describe` Events answer most "why did it crash?" questions.
 - Everything you apply should live in **Git**. If it only exists in the cluster, it's lost the next time someone rebuilds the cluster.
 
-## 🏆 Challenge
+## Challenge
 1. Write a Pod manifest from scratch for `vellankikoti/z2h-api:1.0` (with `imagePullPolicy: IfNotPresent`), setting env `TITLE=My First Pod`. Port-forward to 8080 and open it in the browser.
 2. Use `kubectl debug` to attach an ephemeral debugging container to a running Pod:
    `kubectl debug -it web-with-sidecar --image=busybox:1.36 --target=nginx -- sh`, then run `ps` inside.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Two containers in the same Pod: how do they talk to each other?</summary>
 
 Over `localhost`, because they share the Pod's network namespace. They can also share files through a volume.
@@ -130,16 +132,16 @@ Over `localhost`, because they share the Pod's network namespace. They can also 
 `kubectl logs <pod> --previous` (add `-c <container>` for multi-container Pods).
 </details>
 
-## 🔥 Now break it
+## Now break it
 Pods fail in a handful of ways. Meet them on purpose:
 - [S1.2](../scenarios/1-architecture-and-pod-lifecycle/2-image-typo/README.md): image typo: ImagePullBackOff
 - [S1.3](../scenarios/1-architecture-and-pod-lifecycle/3-showdown-crashloop/README.md): crash loop
 - [S1.4](../scenarios/1-architecture-and-pod-lifecycle/4-showdown-init-stuck/README.md): an init container that waits forever
 - [S1.x3](../scenarios/1-architecture-and-pod-lifecycle/exercises/3-log-sidecar-half-ready/README.md): a sidecar that is never Ready
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete pod hello web web-with-sidecar --ignore-not-found
 ```
 
-➡️ Next: [K03: Namespaces, Labels & Selectors](../03-namespaces-labels/README.md)
+➡️ Next: [K03 · Namespaces, Labels & Selectors](../03-namespaces-labels/README.md)

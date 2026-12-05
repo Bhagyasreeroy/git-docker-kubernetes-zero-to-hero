@@ -1,13 +1,13 @@
 # G-03: Where did my commit go? (detached HEAD)
 
-## 📖 The story
+## The story
 You went back to the first commit of the Showdown to look at the voting API, liked an idea, and committed "Add tea as a third vote option" right there. Then you switched back to `main`. Your commit is not in `git log`.
 
-## 🔥 Symptoms
+## Symptoms
 - `git log` on `main` does not show "Add tea as a third vote option".
 - When you switched, Git printed `Warning: you are leaving 1 commit behind`.
 
-## 🔍 Investigate
+## Investigate
 ```bash
 cd /tmp/z2h-git-ts/03-detached-head-lost-commit/you
 git log --oneline --graph --decorate --all
@@ -34,5 +34,5 @@ bash ../check.sh
 `git checkout 1954f61` shows the commit again, but leaves you in detached HEAD: it is still on no branch.
 </details>
 
-## 🏭 Production lesson
+## Production lesson
 Detached HEAD is for **looking** at the past. Before you commit there, run `git switch -c <name>`. A commit that no branch holds stays in the reflog, but Git expires such entries after 30 days by default (`gc.reflogExpireUnreachable`) and garbage collection can then delete the commit.

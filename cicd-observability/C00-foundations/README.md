@@ -4,7 +4,7 @@
 >
 > Every later lab starts with "the concept in 60 seconds". This lab is the long version of all of them, in one place, so that the commands in C01 to C09 are never magic.
 
-## 🎯 What you'll learn
+## What you'll learn
 - The problem CI/CD solves, and the difference between **CI**, **continuous delivery** and **continuous deployment**
 - How to **design a pipeline**: stages, gates, fast feedback, and what belongs where
 - The four **deployment strategies**, and how to pick one
@@ -219,7 +219,7 @@ flowchart LR
   P -.fix the system.-> D
 ```
 
-Roles for anything bigger than a one-person problem: an **incident commander** (coordinates, decides), a **ops lead** (hands on keyboard), a **communications lead** (updates stakeholders). In a two-person team one person can wear two hats; never all three.
+Roles for anything bigger than a one-person problem: an **incident commander** (coordinates, decides), an **ops lead** (hands on keyboard), a **communications lead** (updates stakeholders). In a two-person team one person can wear two hats; never all three.
 
 | Severity | Meaning | Example | Response |
 |---|---|---|---|
@@ -248,7 +248,7 @@ flowchart LR
 ```
 The solid arrows are [Ship It](../compose-edition/ship-it/README.md); the dotted ones are [See Everything](../compose-edition/see-everything/README.md). In Phase 7 of See Everything they connect: you ship a bad canary with Ship It's pipeline and watch it appear on See Everything's dashboard.
 
-## 🏆 Challenge
+## Challenge
 Your SLO is 99.9% of orders succeed over 30 days. The stall handles about 100,000 orders a month. (a) How many failed orders are in the budget? (b) A bad release fails 2% of orders for 3 hours at the stall's normal rate of ~140 orders/hour. How much of the budget is gone?
 
 <details><summary>Check your answer</summary>
@@ -257,7 +257,7 @@ Your SLO is 99.9% of orders succeed over 30 days. The stall handles about 100,00
 (b) 3 hours × 140 orders/hour = 420 orders; 2% of 420 = **about 8 failed orders**, so **8% of the budget**. That is a small, recoverable hit, which is exactly why the SLO is not "zero failures ever". A bad release that fails 50% of orders for 3 hours is 210 failures: **more than the entire monthly budget** (210%) in one afternoon. That second picture is what the fast-burn alert in C09 is built to catch in minutes, not hours.
 </details>
 
-## ✅ Take the quiz
+## Take the quiz
 [**Quiz: 30 questions with hidden answers →**](quiz.md) Do it before C01. Come back to it after C09 and see how many answers you would now change.
 
 ➡️ Next: [C01 · Git-based CI: GitHub Actions and GitLab CI](../C01-git-based-ci/README.md)

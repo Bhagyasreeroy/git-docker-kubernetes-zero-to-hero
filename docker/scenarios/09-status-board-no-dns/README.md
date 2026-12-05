@@ -6,10 +6,10 @@
 
 ⬇️ First run downloads about 87 MB (Excalidraw 44 MB, IT-Tools 24 MB, Python 19 MB). Do it on good Wi-Fi, before the session. If you already did D02, D03, D05 or D08, most of it is cached. Our own board image adds only a few KB on top of Python.
 
-## 📖 The story
+## The story
 It's fest week at the campus in Bengaluru. Your team runs a drawing board (Excalidraw), a tools page (IT-Tools), and a small **status board** on the big screen that checks both every few seconds. Today the screen is a wall of red ❌. Meanwhile the apps are running, and Docker says so. Priya wrote the `compose.yaml` that starts all three. Who is lying: the board, or Docker?
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Containers get IP addresses, and those change every time. So nobody wants to say "call 172.17.0.3"; you want to say "call `draw`". Docker can do that: it can run a tiny **DNS server** (a phone book) that turns names into IP addresses.
 
 A **`compose.yaml`** is a file that writes down how to run several containers together: which image, which ports, which network. `docker compose up -d` reads it and starts everything; `docker compose config` prints what Compose *understood* from it. Each service in the file (`draw`, `tools`, `board`) becomes a container named `d09-<service>-1`, because the file says `name: d09`.
@@ -18,12 +18,12 @@ Think of a hostel: on your own floor everyone knows each other by name. On the o
 
 One more plus of Compose: the Excalidraw image reference is long (`latest@sha256:` and 64 characters). In the file it is written **once**, and nobody ever types it.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Every Compose project**: the web service reaches the database at the hostname `db`, never at an IP (developer).
 - **Kubernetes Services**: your app calls `http://payments`, and the cluster answers with the right address. Same idea, bigger phone book (SRE, platform team).
 - **A hard-coded IP in a config file** that worked yesterday and is wrong after a restart (everyone).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 
 Stay in this scenario's folder (`docker/scenarios/09-status-board-no-dns`) for everything below. Copy the files you will work on into a scratch folder `work/`, then let Compose build the board and start the three services (`./cleanup.sh` first is safe at any time and makes a repeat run start clean):
@@ -49,7 +49,7 @@ python3 break/run.py
 
 Laptop: open http://localhost:8109. Playground: open the port 8109 URL. The board shows big red ❌ tiles for both apps.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Are the apps really down?** Start with the simplest question: what is running?
@@ -182,7 +182,7 @@ docker compose -f work/compose.yaml exec board python -c "import urllib.request 
 ```
 `200 OK`. IT-Tools is up and reachable. Only the name fails.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 `network_mode: bridge` puts each container on Docker's built-in **default bridge** network instead of the project network Compose would normally create. Docker has two kinds of bridge networks:
@@ -193,7 +193,7 @@ docker compose -f work/compose.yaml exec board python -c "import urllib.request 
 The board asked for `draw`, nobody could answer, and it reported ❌. The apps were never down.
 </details>
 
-## 🔧 Fix it
+## Fix it
 The fix is to delete three lines. See them first:
 ```bash
 diff break/compose.yaml fix/compose.yaml
@@ -234,7 +234,7 @@ python3 fix/run.py
 ```
 Either way you end in the same place: containers `d09-draw-1`, `d09-tools-1`, `d09-board-1` on the network `d09_default`.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Open http://localhost:8109 (playground: the port 8109 URL). The tiles turn green within a few seconds.
 ```bash
 docker compose -f work/compose.yaml logs --tail 2 board
@@ -272,23 +272,23 @@ networks:
 ```
 (shortened: only the new lines are shown.) We did not write a network anywhere. Compose created it because we stopped opting out.
 
-## 🎯 Key takeaways
+## What to remember
 - The **default `bridge`** has no DNS: containers there can only find each other by IP. A **user-defined network** gives every container a name (Docker's phone book at `127.0.0.11`).
 - Compose creates a user-defined network per project (`d09_default`) automatically, so service names just work. `network_mode: bridge` opts out of it.
 - Read the file (`cat compose.yaml`), then read what Compose understood (`docker compose config`), then what Docker did (`docker network inspect`).
 - Edit the file, run `docker compose up -d` again: Compose recreates only what no longer matches.
 - Long references like the Excalidraw `@sha256:` pin live in one file, written once.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Things can't talk until they share a network, and know each other's names.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```
 This removes the three containers, the network `d09_default`, the `d09-board:1.0` image and your `work/` folder.
 
-## ✍️ Your turn: turn two `docker run` lines into a `compose.yaml` (10 min)
+## Your turn: turn two `docker run` lines into a `compose.yaml` (10 min)
 In [D03](../03-votes-cant-reach-redis/README.md) you typed two long `docker run` lines. Here they are again (the fixed version, plus the `docker network create` that came first):
 ```
 docker network create d03-net

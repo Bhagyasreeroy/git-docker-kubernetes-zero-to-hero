@@ -22,7 +22,7 @@ Write the **blueprint** instead. A text file that says *"3 grounds, each with a 
 | **Terraform** | the *environment* around apps: namespaces, quotas, networks, access, clusters, clouds | **this track** |
 | Pipelines (Jenkins) | running all of it the same way, every time, with approvals | Ship It |
 
-*Terraform vs Helm:* Helm answers "what is a IPL Match Day?" (Deployment, Service, probes). Terraform answers "where does it live, how big, who may touch it, and is the place safe?". They work together: the infra-factory project uses **Terraform to release the Helm chart**.
+*Terraform vs Helm:* Helm answers "what is the IPL Match Day app made of?" (Deployment, Service, probes). Terraform answers "where does it live, how big, who may touch it, and is the place safe?". They work together: the infra-factory project uses **Terraform to release the Helm chart**.
 
 ## 3. The Terraform vocabulary (learn these 8 words)
 | Word | In match-day words |
@@ -78,7 +78,7 @@ Four numbers that research teams use to compare delivery performance: **deployme
 | [O05](../O05-backup-security-cost/README.md) | backup, secrets, policy, cost, DORA | [Production Ready](../projects/production-ready/README.md) |
 | [O06](../O06-managed-kubernetes/README.md) | managed Kubernetes (EKS / GKE / AKS) | reading + a Terraform sketch |
 
-## ✅ Quick check (answers at the bottom)
+## Quick check (answers at the bottom)
 1. Why is a *plan* safer than "just run it"?  2. What is lost if the state is lost?  3. Why does production need a person to approve, even with a pipeline?  4. What is the difference between RPO and RTO?  5. Why does the policy check run *before* apply?
 <details><summary>Answers</summary>
 1. You read what will happen *before* it happens; the same saved plan is then applied, so what you reviewed is what runs.

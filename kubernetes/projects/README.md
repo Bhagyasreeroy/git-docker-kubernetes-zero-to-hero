@@ -1,4 +1,4 @@
-# 🏁 The two projects: build them with us, then build your own
+# The two projects: build them with us, then build your own
 
 These are two complete, end-to-end projects. Each one is meant to end up on your GitHub and on your CV. We build the reference version together in class. **You then build your own version with your own idea.** Our versions are the guide you check yourself against.
 

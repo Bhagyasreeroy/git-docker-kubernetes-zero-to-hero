@@ -6,10 +6,10 @@
 
 This is a **question exercise**: there is no `break/run.py`. You set the scene with the commands below, answer the questions with `kubectl`, then check the answers. Stuck? Open a hint first.
 
-## 📖 The story
+## The story
 Pods do not belong to a Deployment by magic. A ReplicaSet counts the Pods that match its label selector, and creates or deletes until the count is right. Each Pod it creates carries a note saying who owns it (`ownerReferences`). What happens to the Pods if the owner is removed, but the Pods are told to stay?
 
-## 🛠 Set the scene
+## Set the scene
 ```bash
 kubectl create namespace ex-2-1
 kubectl apply -n ex-2-1 -f - <<'EOF'
@@ -34,13 +34,13 @@ EOF
 until [ "$(kubectl get rs tea -n ex-2-1 -o jsonpath='{.status.readyReplicas}')" = 3 ]; do sleep 2; done
 ```
 
-## ❓ Your tasks
+## Your tasks
 1. Who owns each Pod? `kubectl get pods -n ex-2-1 -o custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].name`
 2. Delete only the ReplicaSet and keep its Pods: `kubectl delete rs tea -n ex-2-1 --cascade=orphan`. What do `kubectl get pods` and the OWNER column show now?
 3. Delete one of the orphaned Pods. Does anything create a replacement? Why not?
 4. Apply the same ReplicaSet YAML again. How many Pods exist afterwards, and how many were created new?
 
-## 💡 Hints
+## Hints
 <details><summary>Hint 1</summary>
 
 Without `--cascade=orphan`, deleting the ReplicaSet deletes its Pods too.
@@ -53,7 +53,7 @@ A ReplicaSet looks at labels, not at history.
 
 </details>
 
-## ✅ Answers
+## Answers
 <details><summary>Open when you have tried every task</summary>
 
 1. All three show the ReplicaSet `tea` as owner.
@@ -63,7 +63,7 @@ A ReplicaSet looks at labels, not at history.
 
 </details>
 
-## 🧹 Clean up
+## Clean up
 ```bash
 kubectl delete namespace ex-2-1
 ```

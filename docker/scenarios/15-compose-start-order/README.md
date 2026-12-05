@@ -6,10 +6,10 @@
 
 ⬇️ First run downloads about 116 MB (`postgres:16.15-alpine`) and about 19 MB (`python:3.12-alpine`). Do it on good Wi-Fi, before the session. Output formats of `docker compose ps` (columns, wording) vary a little between Docker versions; the ideas are the same.
 
-## 📖 The story
+## The story
 Sunday night, the college hostel. Meera finishes a "Dosa ratings board" for the food-club: a web page and a database, two containers, one `compose.yaml`. She types `docker compose up -d`. Compose lists both containers as *Started*, no errors. She opens the page: nothing. She runs the same command again and it works. Monday morning, her friend's laptop does the same thing in the other direction. *"It's flaky,"* says everyone. It isn't flaky. It is **timing**.
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A database is not instantly ready when its container starts. PostgreSQL first sets itself up (creates files, runs an internal start-up, restarts for real), and only then **opens its door** for connections. That takes a couple of seconds.
 
 `depends_on: [db]` in Compose says only: *"start `db` first, then `app`."* That is **start order**. It does **not** say *"wait until `db` is ready."* Think of a **breakfast cafe**: the cook has arrived and switched the stove on, but the first dosa is not ready for another ten minutes. "The cook is here" and "breakfast is served" are different facts.
@@ -23,12 +23,12 @@ depends_on: [db]        db starts ─▶ app starts at once ─▶ door still cl
 service_healthy         db starts ─▶ health check… healthy ─▶ app starts ─▶ door open ─▶ 200
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Flaky CI**: the test job starts the database and the tests in the same second; the pipeline is red one run, green the next (developer, platform team).
 - **The morning server reboot**: after a power cut, everything boots at once and the app dies because the database wasn't up yet (SRE, ops).
 - **Kubernetes**: the same idea returns as init containers and readiness probes (that is K-26 in this course).
 
-## 💥 Break it
+## Break it
 ```bash
 python3 break/run.py
 ```
@@ -39,7 +39,7 @@ The script runs `docker compose up -d` and waits a moment. The room should see C
 ```
 Everything looks fine. Now open http://localhost:8115 (playground: the port 8115 URL): **the browser says it can't be reached.**
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. They work from any folder, because we named the project `d15`.
 
 **1. What state is everything in?** (`-a` also lists containers that have stopped)
@@ -90,13 +90,13 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8115
 ```
 Same code, same files, now it works. That is the "run it again and it works?!" moment: nothing was broken except the **order of events**.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 `depends_on: [db]` only makes Compose start `db` before `app`. It does not wait for PostgreSQL to finish setting itself up. The app made its single connection attempt while Postgres was still initialising and its TCP port was closed, got "connection refused", and exited (`restart: "no"` means nobody brought it back). A second `up` worked only because by then the database was ready.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 python3 fix/run.py
 ```
@@ -125,7 +125,7 @@ The database now reports *ready* (`pg_isready` is Postgres's own "are you open?"
 docker compose -p d15 -f fix/compose.yaml up -d
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 Run these in order, right after the fix:
 ```bash
 docker compose -p d15 ps
@@ -152,16 +152,16 @@ db-1   | 2026-11-07T18:55:23.473254631Z 2026-11-07 18:55:23 UTC [1] LOG:  databa
 ```
 (Shortened; your times will differ.) Now the order is right: the database said **ready** first, and only then did the app connect. 🎉
 
-## 🎯 Key takeaways
+## What to remember
 - `depends_on` controls **start order**, not **readiness**. "Started" is not "ready".
 - A `healthcheck` tells Docker how to test that a service is really ready. `docker compose ps` shows `(healthy)`.
 - `depends_on: db: condition: service_healthy` makes the dependant wait for that.
 - Clues to spot this bug: exit code 1 within a second, "connection refused", and a database log whose "ready" line is **later** than the app's death. Always compare timestamps.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Started is not ready. Wait for ready.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

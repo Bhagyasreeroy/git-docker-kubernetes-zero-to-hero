@@ -1,4 +1,4 @@
-# 🔥 Docker break-and-fix scenarios
+# Docker break-and-fix scenarios
 
 15 stage demos. Each one **breaks something on purpose**, the class investigates by hand, then a fix script repairs it. Every scenario has its own folder with a story, the concept, the commands to type, and takeaways.
 
@@ -52,7 +52,7 @@ Scripts need only `bash`, `docker`, `curl` and ordinary Unix tools. No `jq`.
 
 From D06 on you need Docker Compose v2: check with `docker compose version`.
 
-## 🆘 PANIC CARD (when something goes wrong on stage)
+## PANIC CARD (when something goes wrong on stage)
 
 Stay calm. Nothing here can hurt the laptop. In this order:
 

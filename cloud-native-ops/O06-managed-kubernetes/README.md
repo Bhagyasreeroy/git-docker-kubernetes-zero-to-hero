@@ -55,5 +55,5 @@ Afterwards, the **same** `kubernetes` and `helm` providers from this track point
 2. **Create it from code** (above) so the **destroy** is one command too.
 3. **Practise on the free tier or a throwaway project**, never on the account that holds anything important.
 
-## ✅ You can now
+## You can now
 Say what a managed service takes off your plate and what stays yours · list the day-2 jobs · read a cluster-as-code module and know where it plugs into the rest of this track.

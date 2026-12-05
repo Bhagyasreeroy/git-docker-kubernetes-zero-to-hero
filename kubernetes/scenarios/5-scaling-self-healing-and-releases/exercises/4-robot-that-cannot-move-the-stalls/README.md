@@ -10,14 +10,14 @@ Output columns and wording can differ a little between kubectl versions and clus
 
 > 🧭 **New topic: safe maintenance.** On your own cluster `kubectl drain` would empty a whole node, which is not something to try on a one-node Docker Desktop or minikube. So this scenario sends the *same request* `drain` sends, but for one Pod: safe on any cluster.
 
-## 📖 The story
+## The story
 Meera's idli stall runs two Pods, and a safety rule says: "at least 2 must always be open". Sensible. Nobody wants the idlis to disappear during breakfast.
 
 Every night a maintenance robot needs to move one stall to a new home (this is what happens when a machine is taken out for maintenance). Every night the robot is refused. The platform team says the robot is broken. The app team says the safety rule is working perfectly. They are both right, which is the most annoying way to be right.
 
 ![Diagram: the setup for S5.x4, who talks to whom and what your mission is](../../../images/k39-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S5.x4](../../../images/k39-pdb-blocks-eviction.svg)
 
@@ -36,7 +36,7 @@ The sum that matters: **allowed disruptions = healthy Pods − minAvailable**. W
 ```
 
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 Two idli Pods, and a rule that says `minAvailable: 2`.
 1. How many Pods may the robot move at the same time?
 2. If, instead of asking the robot, you simply ran `kubectl delete pod` on one of them, what do you think happens? Keep your guess for later.
@@ -47,7 +47,7 @@ Two idli Pods, and a rule that says `minAvailable: 2`.
 2. You will test it for real shortly: it is the interesting part.
 </details>
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -61,7 +61,7 @@ kubectl logs -f visitor -n k-39-idli-robot
 ```
 (Ctrl+C to stop.)
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -78,9 +78,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc idli -n k-39-idli-robot -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc idli -n k-39-idli-robot`).
-- **Shortcut:** `python3 z2h.py open S5.x4` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S5.x4` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔍 Investigate: you drive
+## Investigate: you drive
 **Q1. What did the robot actually say?** Read the refusal slowly, to the end.
 <details><summary>💡 Hint</summary>
 It names the thing that said no. What kind of object is it, and what is it called?
@@ -105,7 +105,7 @@ kubectl explain pdb.spec.minAvailable
 Compare `minAvailable` with how many Pods exist and are healthy (`currentHealthy` under `status`).
 </details>
 
-## 🪤 The tempting wrong fix: delete the Pod yourself
+## The tempting wrong fix: delete the Pod yourself
 "The robot is stuck. I will just do it by hand."
 ```bash
 POD=$(kubectl get pods -n k-39-idli-robot -l app=idli -o name | head -1)
@@ -114,13 +114,13 @@ kubectl get pods -n k-39-idli-robot
 ```
 It works instantly. The Pod goes, and the Deployment opens a replacement. So much for the safety rule? No: **a PDB only guards evictions**, and a plain `delete` is not an eviction, so it walks straight past the rule. That is exactly why people cause outages with `kubectl delete`: nothing checked that the *other* Pods were healthy first. It works, and it is the habit a PDB exists to prevent.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The PDB says `minAvailable: 2`, and the Deployment has exactly 2 Pods. So the number of Pods allowed to be away is 2 − 2 = 0. Every eviction, including the ones `kubectl drain` sends, would break the rule, so every one is refused. Nothing is broken: the rule is simply too strict for a stall of this size.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
@@ -130,28 +130,28 @@ The reference fix loosens the rule to `minAvailable: 1`: keep at least one stall
 
 `./check.sh` accepts any of them.
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 cd .. && ./check.sh
 ./evict.sh
 ```
 The checker looks at the rule. Then send the robot in again: this time it should succeed, and the Deployment opens a replacement straight away.
 
-## 🎯 Key takeaways
+## What to remember
 - **A PDB protects *voluntary* disruptions** (drain, upgrades, autoscaler). It does nothing for crashes.
 - **Allowed disruptions = healthy Pods − `minAvailable`.** If that is 0, drains will hang.
 - **`kubectl drain` uses the Eviction API**, and the PDB can refuse it. A plain `kubectl delete` ignores the PDB.
 - **A rule that allows nothing is not a safety rule.** Leave room to move one Pod.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > A safety rule that allows nothing is a locked door, not a safety rule.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A node upgrade that hangs forever** on a Pod whose PDB allows zero disruptions (platform team, every upgrade season).
 - **The cluster autoscaler not scaling down** because a Pod "cannot be moved" (SRE).
 - **`minAvailable: 100%`** copied into a Helm chart "to be safe" (developer, with the best intentions).
 
-## 🧹 Clean up
+## Clean up
 ```bash
 python3 cleanup.py
 ```

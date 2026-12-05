@@ -4,13 +4,13 @@
 >
 > Open two terminals: one for commands, one running `watch -n1 'docker ps --filter label=shipit=1 --format "{{.Names}}\t{{.Image}}\t{{.Status}}"'` (or just run the `deploy.sh status` command when you want to look).
 
-## 🎯 What you'll learn
+## What you'll learn
 - How to build a **good image in CI**: layer caching, version stamping, non-root, health check, small
 - **Four deployment strategies**, each done for real and measured: **recreate, rolling, blue/green, canary**
 - How to tell whether users **noticed** a deployment (and count the failures)
 - **Automated canary analysis** and automatic **rollback**
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ flowchart LR
 ```
 Production traffic enters through **one front door** (an nginx container). Changing *which* backend gets traffic, and *how much*, is just changing that door's config and reloading it: no downtime for the router itself. That single idea implements blue/green (flip 100%) and canary (send 10%). It is what a Kubernetes Service, Ingress or Gateway does in a cluster ([K12](../../kubernetes/12-gateway-ingress/README.md)).
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Build a good image (10 min)
 Open [`app/Dockerfile`](../app/Dockerfile). Each line earns its place:
@@ -43,7 +43,7 @@ docker build --build-arg APP_VERSION=demo-0 -t chai-stall:demo-0 .
 docker images chai-stall:demo-0
 docker history chai-stall:demo-0 | head -8
 ```
-**Layer cache.** Run the identical build again and read the output: every step says `CACHED`, and it takes about a second. A CI server that rebuilds from scratch every time wastes minutes; that is what `cache-from: type=gha` does in the GitHub workflow. Then change the **order**: layers are cached **top to bottom**, and the first changed layer invalidates everything below it. That is why real Dockerfiles `COPY requirements.txt` and install dependencies **before** copying the source: source changes often, dependencies rarely.
+**Layer cache.** Run the identical build again and read the output: every step says `CACHED`, and it takes about a second. A CI server that rebuilds from scratch every time wastes minutes; that is what `cache-from: type=gha` does in the GitHub workflow. Then change the **order**. Layers are cached **top to bottom**, and the first layer that changes invalidates everything below it. That's why real Dockerfiles `COPY requirements.txt` and install dependencies **before** copying the source. Source code changes all the time; dependencies rarely do.
 
 **Graceful shutdown:**
 ```bash
@@ -115,7 +115,7 @@ curl -si localhost:8090/api/info | grep -E "X-Slot|version"
 ./deploy/deploy.sh rollback
 curl -s localhost:8090/api/info | grep -o '"version": "[^"]*"'       # back to demo-1, instantly
 ```
-No rebuilding, no redeploying: the old version was **still running and warm**. That is blue/green's superpower, and its cost: you pay for **two** environments while both exist. Measure it under load too (`traffic-test.sh http://localhost:8090 15` while you run `bluegreen`): `failed=0`.
+No rebuilding, no redeploying. The old version was **still running and warm**. That's the big strength of blue/green, and also its cost, because you pay for **two** environments while both exist. Measure it under load too (`traffic-test.sh http://localhost:8090 15` while you run `bluegreen`): `failed=0`.
 
 ### Step 6: Strategy 4: Canary (12 min)
 Send a **small share of real traffic** to the new version first, and judge it by what happens.
@@ -177,13 +177,13 @@ All of this is in the Jenkinsfile's `Release to production` stage. In Jenkins, *
 
 A pipeline that **rolls itself back** when the new version misbehaves is the difference between "deploying is scary" and "deploying is boring". Boring is the goal.
 
-## 🏭 In production
+## In production
 - **Kubernetes does this for you:** a Deployment's `strategy` is `RollingUpdate` (default) or `Recreate`; `readinessProbe`s are the "wait until healthy" check; `kubectl rollout undo` is rollback ([K06](../../kubernetes/06-rollouts/README.md)). Blue/green is two Deployments and a Service selector switch; canary uses the Gateway API's weights ([K12](../../kubernetes/12-gateway-ingress/README.md)) or a tool like Argo Rollouts / Flagger, which automate exactly the analysis you did by hand with `canary-check.sh`, using Prometheus metrics ([C06](../C06-prometheus/README.md)).
 - **Judge a canary with SLO metrics**, not a hand-rolled curl loop: error ratio, p95 latency, saturation, compared to the stable version over a few minutes.
 - **Databases make blue/green and canary hard.** Use *expand/contract* migrations: first add (compatible with old and new code), deploy, then remove in a later release.
 - **Feature flags** separate "code deployed" from "feature released", and make rollback a switch, not a deploy.
 
-## 🏆 Challenge
+## Challenge
 `canary-check.sh` fails when the canary's error rate is above 5% but **passes a canary that returns correct answers very slowly**. Describe the change that would make it also catch a slow canary, and name the SLI you would be measuring.
 
 <details><summary>Check your answer</summary>
@@ -191,7 +191,7 @@ A pipeline that **rolls itself back** when the new version misbehaves is the dif
 Measure the **latency** SLI too: time each request (`curl -w '%{time_total}'`), compute the canary's p95 (or the share of requests slower than, say, 250 ms), and fail if it exceeds the limit, as in the "good events / total events" latency SLI of [C09](../C09-slo-incident-response/README.md). To test it, start the canary with `CHAOS_LATENCY_MS=600`. In production you would query Prometheus for `histogram_quantile(0.95, ...)` of the canary's instance instead of timing in bash.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Which strategies ran two versions at the same time, and why does your code have to be ready for that?</summary>
 
 Rolling and canary (and blue/green briefly). During the overlap both versions serve requests and share the same database, cache and queues, so changes must be backward compatible (add a column before code uses it; never rename in one step).
@@ -207,7 +207,7 @@ The main process ignores `SIGTERM` (PID 1 gets no default handler), so Docker wa
 Double the capacity while both environments exist, plus the discipline to keep the idle one healthy and in sync (especially data).
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 ./deploy/deploy.sh clean            # removes every container the deploy script started
 docker rmi chai-stall:demo-0 2>/dev/null

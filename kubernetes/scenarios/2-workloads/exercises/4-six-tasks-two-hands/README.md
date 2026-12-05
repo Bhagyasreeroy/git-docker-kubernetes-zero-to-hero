@@ -6,10 +6,10 @@
 
 This is a **question exercise**: there is no `break/run.py`. You set the scene with the commands below, answer the questions with `kubectl`, then check the answers. Stuck? Open a hint first.
 
-## 📖 The story
+## The story
 A Job runs a Pod until it finishes successfully. Ask for `completions: 6` and the Job needs six successful Pods. Add `parallelism: 2` and it runs two at a time. This is how batch work, like resizing 6,000 photos, is spread over a cluster.
 
-## 🛠 Set the scene
+## Set the scene
 ```bash
 kubectl create namespace ex-2-4
 kubectl apply -n ex-2-4 -f - <<'EOF'
@@ -32,13 +32,13 @@ EOF
 kubectl get pods -n ex-2-4 -w
 ```
 
-## ❓ Your tasks
+## Your tasks
 1. Watch for about half a minute. What is the largest number of Pods `Running` at the same time?
 2. How long should the whole Job take, roughly? Check with `kubectl get job chores -n ex-2-4` (COMPLETIONS and DURATION).
 3. Read one worker's log: `kubectl logs -n ex-2-4 -l job-name=chores --tail=1 --prefix`
 4. Delete the Job, apply it again with `parallelism: 3` (edit the YAML), and predict the new duration before you look.
 
-## 💡 Hints
+## Hints
 <details><summary>Hint 1</summary>
 
 Six chores, two at a time, 8 seconds each: that is three rounds.
@@ -51,7 +51,7 @@ Pods of a finished Job stay as `Completed` so you can read their logs.
 
 </details>
 
-## ✅ Answers
+## Answers
 <details><summary>Open when you have tried every task</summary>
 
 1. Two. That is `parallelism`.
@@ -61,7 +61,7 @@ Pods of a finished Job stay as `Completed` so you can read their logs.
 
 </details>
 
-## 🧹 Clean up
+## Clean up
 ```bash
 kubectl delete namespace ex-2-4
 ```

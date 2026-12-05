@@ -2,13 +2,15 @@
 
 > ⏱ 45 min · 🟢 Beginner
 
-## 🎯 What you'll learn
+Up to now you've been running other people's images. Today you write your own Dockerfile, one line at a time, so you know what every line does instead of copying a file from the internet and hoping.
+
+## What you'll learn
 - Write a Dockerfile from scratch, one instruction at a time
 - `docker build`, the build context, tags, and the layer cache
 - Configure **one image** into **many different apps** with environment variables
 - `CMD` vs `ENTRYPOINT`
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 A **Dockerfile** is a recipe. Each instruction adds a **layer**; the layers stack up into an image.
 ```dockerfile
 FROM python:3.12-alpine     # start from someone else's image (OS + Python)
@@ -18,7 +20,7 @@ CMD ["python", "app.py"]    # what to run when a container starts
 ```
 `docker build -t NAME:TAG FOLDER` sends the **folder (the "build context")** to the engine, which follows the recipe.
 
-## 🧪 Hands-on
+## Hands-on
 The app lives in [`apps/api/`](../../apps/api/): `app.py` (Python standard library only, no pip install) and `static/index.html` (the UI). Skim `app.py`. It reads everything from **environment variables**, logs to **stdout**, and exposes **health endpoints**. Those are the three habits of a container-friendly app.
 
 ### Step 1: The smallest Dockerfile that works
@@ -90,15 +92,15 @@ docker run --rm z2h/api:1.0 id      # uid=10001    ✅
 docker images z2h/api
 ```
 
-## 🏭 In production
+## In production
 - Images are built by **CI from a Git commit**, not on laptops.
 - Tag with something traceable (`1.4.2`, or the Git SHA `3f9c2ab`). `latest` tells you nothing.
 - Config lives outside the image (env vars, ConfigMaps, Secrets). **Build once, deploy everywhere.**
 
-## 🏆 Challenge
+## Challenge
 Create your own poll for your class (`TITLE`, three options, your own colour) and get the room to vote on it from their phones.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Does <code>EXPOSE 8080</code> make the app reachable?</summary>
 
 No. It's documentation. Only `-p` publishes a port.
@@ -108,9 +110,9 @@ No. It's documentation. Only `-p` publishes a port.
 All app-specific values come from environment variables at runtime; the image itself is generic.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f v1 food ide spot lunch 2>/dev/null; docker rmi z2h/pyrun z2h/api:v1 2>/dev/null; rm -f /tmp/lunch.env
 ```
 
-➡️ Next: [D05: Production-Grade Dockerfiles](../05-production-dockerfiles/README.md)
+➡️ Next: [D05 · Production-Grade Dockerfiles](../05-production-dockerfiles/README.md)

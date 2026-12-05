@@ -2,7 +2,7 @@
 
 > ⏱ 50 min · 🟡 Intermediate → 🔴 Advanced · Concept: [the big picture](../00-foundations/README.md#10-the-big-picture-git--docker--kubernetes)
 
-## 📖 The story
+## The story
 Two weeks ago the team released **v1.0.0**, the grand-opening menu. 🎉 Since then, six commits from three people went in.
 
 **Friday, 6:04 p.m.** A customer tweets a screenshot: **"Idli Vada ₹8 🤯"**. The weekend rush starts in an hour.
@@ -11,14 +11,14 @@ Your mission, in the order a calm on-call engineer works:
 2. **Fix** it safely with a hotfix.
 3. **Release** v1.0.1, with a tag everyone can trace.
 
-## 🚀 Start here
+## Start here
 ```bash
 ./git/scripts/lab-start.sh 07
 cd ~/z2h-git/cafe
 grep "Idli Vada" menu.md          # | Idli Vada | ₹8 |  😱
 ```
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: What's released, and what's changed since?
 ```bash
@@ -105,7 +105,7 @@ echo "then Kubernetes rolls out:  kubectl set image deploy/menu web=ghcr.io/your
 ```
 That's the whole chain you'll build in the next tracks: **Git tag → Docker image ([D10](../../docker/10-registry-tags/README.md)) → Kubernetes rollout ([K06](../../kubernetes/06-rollouts/README.md))**. When production misbehaves, the image tag tells you the Git tag, the Git tag tells you the commits, and `bisect` finds the line.
 
-## ✍️ Conventional Commits (you saw them in today's history)
+## Conventional Commits (you saw them in today's history)
 | Prefix | Meaning | Usually bumps |
 |---|---|---|
 | `feat:` | a new feature | MINOR |
@@ -115,17 +115,17 @@ That's the whole chain you'll build in the next tracks: **Git tag → Docker ima
 
 Tools such as *semantic-release* and *release-please* read these prefixes to generate version numbers and changelogs automatically.
 
-## 🏭 At work
+## At work
 - Releases are **tags** on `main`. Never ship "whatever is on Ravi's laptop".
 - Hotfixes use the same flow as everything else (branch → PR → CI → merge), just faster.
 - Incident write-ups (post-mortems) quote commit hashes. Git is the evidence.
 
-## 🏆 Challenge
+## Challenge
 1. Use `git log -S "₹8 |"` to find the bad commit **without** bisect. (Why the ` |`? Because "₹8" also appears inside "₹80".) When would bisect still be better? (Hint: when you don't know what text to search for.)
 2. Run `git blame menu.md` and find who last touched the Idli Vada line *after* your revert.
 3. Make a `feat:` commit and tag the correct next version.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. How many questions does bisect need for 1,000 commits?</summary>
 
 About 10. Each answer halves the range (2¹⁰ = 1024).

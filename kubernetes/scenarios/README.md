@@ -1,4 +1,4 @@
-# 🔥 Kubernetes break-and-fix scenarios
+# Kubernetes break-and-fix scenarios
 
 **30 core scenarios in six sections, plus 30 exercises (five per section, one of them the finale).** Each core scenario is a 4-minute live demo that **breaks something in a cluster on purpose**: the class investigates by hand with `kubectl`, then a fix script repairs it. Every scenario has its own folder with a story, a diagram, the concept, the commands to type, a `check.sh` and takeaways.
 
@@ -151,7 +151,7 @@ Namespaces and resource quotas, Helm releases, labels and annotations, and the h
 
 ---
 
-## 🏁 The finale and the projects (second slot)
+## The finale and the projects (second slot)
 - **Finale: [S6.x5 · The Friday 5 PM outage (the finale)](6-namespaces-quotas-helm-and-troubleshooting/exercises/5-friday-5pm-outage/README.md)**: *Friday, 5 PM. Three things broke. Nobody knows that yet.* Three faults at once, about 30 minutes. Run it after the six sections, when the class has met each kind of fault alone.
 - **Two projects** : [Canteen Rush](../projects/canteen-rush/README.md) (deploy, scale, update) and [Canteen Rush packaged](../projects/canteen-helm/README.md) (config, secrets, Jobs, CronJobs, Helm). Students then build their own.
 
@@ -175,7 +175,7 @@ These are plain Python 3 (no packages): they run the same `kubectl` commands you
 
 From the repo root, `python3 z2h.py list` shows every scenario and `python3 z2h.py break S1.2` runs one.
 
-## 🌐 Opening the app: port-forward or NodePort, by environment
+## Opening the app: port-forward or NodePort, by environment
 
 A scenario is more fun (and more convincing) when you **see** it: the page that will not load, then the page that does. Which way you open it depends on where your cluster runs, and picking the wrong way is the most common reason "it does not open for me".
 
@@ -232,7 +232,7 @@ Scenarios without a page (a Job, a CronJob, a Gateway test, a Pod that never sta
 2. **Break it**: `cd break && python3 run.py`
 3. **Predict, then investigate by hand.** Every scenario opens its investigation with a **predict-first** box (a few seconds in a 4-minute demo, a full minute in an exercise): say what you expect before you type anything. Then the class types the commands from the README. `break/run.py` never explains the cause, that is the class's job. In scenarios with a small `visitor` Pod (most of them; the README says when) open a **second terminal** and run `kubectl logs -f visitor -n <namespace>` (the README gives the exact line) to watch the app fail as a user sees it. (S5.3 has no visitor: watch the autoscaler instead with `kubectl get hpa -n k-25-hpa -w`.)
 4. **Meet the tempting wrong fix.** Each scenario names the fix everyone reaches for first (restart it, scale it up, switch the rule off) and shows why it does not work. Then **fix it**: `cd ../fix && python3 run.py`. If the visitor log is open, the live ❌ → ✅ moment is the best part of the demo.
-5. **Verify by hand**: the class checks it really works. `fix/run.py` does not verify for you. Open the app in the browser (the scenario's "🌐 See it in your browser" box has the exact command, and [Opening the app](#-opening-the-app-port-forward-or-nodeport-by-environment) explains which way to use on kind, minikube, Docker Desktop, Killercoda and iximiuz), or run `python3 z2h.py open <id>`.
+5. **Verify by hand**: the class checks it really works. `fix/run.py` does not verify for you. Open the app in the browser (the scenario's "🌐 See it in your browser" box has the exact command, and [Opening the app](#opening-the-app-port-forward-or-nodeport-by-environment) explains which way to use on kind, minikube, Docker Desktop, Killercoda and iximiuz), or run `python3 z2h.py open <id>`.
 6. **Clean up**: `cd .. && python3 cleanup.py`
 
 Every `break/run.py` cleans up first, so you can run it again and again.
@@ -269,7 +269,7 @@ Things to know before you start:
 
 Scripts need only `bash`, `kubectl`, `curl` and ordinary Unix tools. No `jq`. Helm is needed for S6.3 only, and the Gateway controller for S3.4 only.
 
-## 🆘 PANIC CARD (when something goes wrong on stage)
+## PANIC CARD (when something goes wrong on stage)
 
 Stay calm. Everything lives in the `k-NN-...` namespaces, except S2.3's node taint and S5.3's metrics-server (see above). In this order:
 

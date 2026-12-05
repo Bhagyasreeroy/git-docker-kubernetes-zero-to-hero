@@ -1,10 +1,10 @@
-# 💻 Run every project on your own computer (kind)
+# Run every project on your own computer (kind)
 
 **Best way to learn.** Browser labs (Killercoda, iximiuz) are small and disappear after an hour. On your own computer the cluster lives **until you stop it**: break things, come back tomorrow, `pause` it when you go for chai.
 
 > 🧠 **kind** = *Kubernetes IN Docker*. It runs a whole Kubernetes node as one Docker container. Same `kubectl`, same `helm`, same projects. Delete it any time; nothing is left behind.
 
-## ✅ Step 1: Docker must be installed and running
+## Step 1: Docker must be installed and running
 | Your computer | Do this |
 |---|---|
 | **macOS** | Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), open it, wait for **Engine running** |
@@ -13,7 +13,7 @@
 
 Give Docker enough room: **Docker Desktop → Settings → Resources → Memory 6 GB (8 GB is better), CPUs 4**, then *Apply & restart*. (Linux uses the real machine memory, nothing to set.)
 
-## ✅ Step 2: get the course and ask the computer if it is ready
+## Step 2: get the course and ask the computer if it is ready
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
 cd git-docker-kubernetes-zero-to-hero
@@ -27,7 +27,7 @@ It **changes nothing**. It prints a ✔ or ✖ for Docker, memory, CPUs, free di
 ```
 Fix every ✖ it shows (each one says how), then run it again until it ends with `✔ This computer can run the projects.`
 
-## ✅ Step 3: create the cluster (3 to 5 minutes the first time)
+## Step 3: create the cluster (3 to 5 minutes the first time)
 ```bash
 ./cicd-observability/scripts/local-cluster.sh up
 ```
@@ -37,7 +37,7 @@ kubectl get nodes          # one node, STATUS Ready
 ```
 If a new terminal says `kubectl: command not found`, run `export PATH="$HOME/.local/bin:$PATH"` (add it to `~/.bashrc` or `~/.zshrc` to keep it).
 
-## ✅ Step 4: run a project (ONE at a time)
+## Step 4: run a project (ONE at a time)
 Each project's README has all the steps. Start commands:
 | Project | Start | Needs |
 |---|---|---|
@@ -48,7 +48,7 @@ Each project's README has all the steps. Start commands:
 
 When you finish a project, run **its** `cleanup.sh` (the README says which) **before** starting the next one.
 
-## 🚪 Step 5: open the doors in your browser
+## Step 5: open the doors in your browser
 After a project's `up.sh` has printed its ✔ lines:
 ```bash
 ./cicd-observability/scripts/forward.sh start observability      # for See Everything
@@ -69,7 +69,7 @@ Then open the address in your browser. On your own computer it is always `http:/
 
 `./cicd-observability/scripts/forward.sh status` shows which doors are open. `... forward.sh stop` closes them. A door that says *not installed* belongs to a project you have not started.
 
-## ⏸️ Take a break, come back, start over
+## Take a break, come back, start over
 ```bash
 ./cicd-observability/scripts/local-cluster.sh pause      # stops the cluster, frees the memory, KEEPS everything
 ./cicd-observability/scripts/local-cluster.sh resume     # back where you were (reopen the doors with forward.sh start)
@@ -78,7 +78,7 @@ Then open the address in your browser. On your own computer it is always `http:/
 ```
 Restarted your computer or Docker? Run `resume`. Built something nice and want a clean slate? `down -y` then `up`.
 
-## 🧯 When something is not right
+## When something is not right
 | You see | What it means |
 |---|---|
 | `check` says **memory ... too little** | Docker Desktop → Settings → Resources → Memory → 6 GB → *Apply & restart* |
@@ -89,6 +89,6 @@ Restarted your computer or Docker? Run `resume`. Built something nice and want a
 | a Pod stays `Pending` or restarts | memory: close other apps, give Docker more, or `cleanup.sh` the previous project |
 | `Cannot connect to the Docker daemon` | Docker is not running: start Docker Desktop |
 
-## 📝 Honest notes
+## Honest notes
 - This is a **learning setup**: one node, small sizes (see the demo note in each project). Production gets several nodes and far more memory.
 - The projects are tested in CI on a kind cluster made by this very script (Infra Factory end to end). The other three projects have been run on lab clusters; running them on kind on your computer is the first time for most of you, so if a ✖ appears, copy that line and what follows it and ask.

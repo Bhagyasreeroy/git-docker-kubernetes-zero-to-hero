@@ -6,10 +6,10 @@
 
 This is a **question exercise**: there is no `break/run.py`. You set the scene with the commands below, answer the questions with `kubectl`, then check the answers. Stuck? Open a hint first.
 
-## 📖 The story
+## The story
 Labels are short key/value tags on any object: `app=shop`, `env=prod`. Selectors then find or act on groups of objects: list them, delete them, point a Service at them. **Annotations** are also key/value notes, but they are for humans and tools, and cannot be selected on.
 
-## 🛠 Set the scene
+## Set the scene
 ```bash
 kubectl create namespace ex-6-4
 kubectl run shop-dev    -n ex-6-4 --image=busybox:1.36 --labels=app=shop,env=dev  -- sleep 3600
@@ -20,7 +20,7 @@ kubectl run desk-prod   -n ex-6-4 --image=busybox:1.36 --labels=app=desk,env=pro
 kubectl get pods -n ex-6-4 --show-labels
 ```
 
-## ❓ Your tasks
+## Your tasks
 1. List only the production Pods. How many?
 2. List Pods where `env` is `dev` **or** `qa`: use the set-based form `-l 'env in (dev,qa)'`.
 3. List the production Pods of the shop only (two conditions, comma between them).
@@ -28,7 +28,7 @@ kubectl get pods -n ex-6-4 --show-labels
 5. Show `app` and `env` as columns with `-L app,env`. Then add a note: `kubectl annotate pod shop-dev -n ex-6-4 owner="meera@example.com"` and read it back with `kubectl get pod shop-dev -n ex-6-4 -o jsonpath='{.metadata.annotations.owner}{"\n"}'`.
 6. Delete every dev Pod in one command.
 
-## 💡 Hints
+## Hints
 <details><summary>Hint 1</summary>
 
 A comma between selectors means AND.
@@ -41,7 +41,7 @@ Quote selectors that contain parentheses or `!`, or your shell will interpret th
 
 </details>
 
-## ✅ Answers
+## Answers
 <details><summary>Open when you have tried every task</summary>
 
 1. `kubectl get pods -n ex-6-4 -l env=prod` gives three: `shop-prod-1`, `shop-prod-2`, `desk-prod`.
@@ -53,7 +53,7 @@ Quote selectors that contain parentheses or `!`, or your shell will interpret th
 
 </details>
 
-## 🧹 Clean up
+## Clean up
 ```bash
 kubectl delete namespace ex-6-4
 ```

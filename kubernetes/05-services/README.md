@@ -2,14 +2,16 @@
 
 > ⏱ 50 min · 🟢 Beginner → 🟡 Intermediate
 
-## 🎯 What you'll learn
+Pods come and go, and their IPs change every time. Yet your app has to find the database by the same name every day. Services are how. This is also where one small typo can take the whole room down, so you'll do exactly that, on purpose.
+
+## What you'll learn
 - Why Pod IPs are useless as addresses
 - **ClusterIP**, **NodePort**, **LoadBalancer**, and **headless** Services
 - How a Service finds its Pods (selector → **EndpointSlices**)
 - Cluster DNS: `redis`, `redis.default`, `redis.default.svc.cluster.local`
 - Fix K04's cliffhanger: shared state in Redis, reached **by name**
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K05](images/lab-concept.svg)
 
@@ -27,7 +29,7 @@
 | `LoadBalancer` | a cloud load balancer | production entry point (cloud) |
 | headless (`clusterIP: None`) | DNS returns Pod IPs | StatefulSets / databases (K10) |
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Add Redis and point the API at it, by name
 ```bash
@@ -121,12 +123,12 @@ kubectl patch svc api -p '{"spec":{"selector":{"app":"api"}}}'
 ```
 🔍 **Pods running ≠ service working.** A selector/label mismatch is one of the most common production outages ([scenario S3.1](../scenarios/3-services-ingress-and-networking/1-it-tools-no-endpoints/README.md)).
 
-## 🏭 In production
+## In production
 - Services talk to each other via **names**, never Pod IPs.
 - External HTTP usually enters through **one** load balancer → Gateway → many ClusterIP Services (K12).
 - Only **Ready** Pods receive traffic, and readiness probes (K08) decide who is Ready.
 
-## 🏆 Challenge
+## Challenge
 Break the Service on purpose: change the selector of Service `api` to `app: apii`. Predict what `kubectl get endpointslices -l kubernetes.io/service-name=api` shows, then fix it again.
 
 <details><summary>Check your answer</summary>
@@ -134,7 +136,7 @@ Break the Service on purpose: change the selector of Service `api` to `app: apii
 The endpoints list is empty: no Pod wears the label `app=apii`. The Pods stay Running and Ready, but nobody is sent to them. Put `app: api` back and the addresses return.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. <code>port</code> vs <code>targetPort</code>?</summary>
 
 `port` is what clients call on the Service; `targetPort` is the container port traffic is forwarded to.
@@ -144,11 +146,11 @@ The endpoints list is empty: no Pod wears the label `app=apii`. The Pods stay Ru
 The endpoints: `kubectl get endpointslices -l kubernetes.io/service-name=<svc>`. If there are none, the selector doesn't match or no Pod is Ready.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 Keep the stack for K06, or:
 ```bash
 kubectl delete -f kubernetes/05-services/ -f kubernetes/stack/ --ignore-not-found
 kubectl delete svc frontend-lb web --ignore-not-found; kubectl delete deploy web --ignore-not-found
 ```
 
-➡️ Next: [K06: Rolling Updates & Rollbacks](../06-rollouts/README.md)
+➡️ Next: [K06 · Rolling Updates & Rollbacks](../06-rollouts/README.md)

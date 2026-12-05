@@ -6,10 +6,10 @@
 
 ⬇️ First run downloads about 24 MB (the IT-Tools image, see [IMAGES.md](../IMAGES.md)). Quick, but do it before the session anyway.
 
-## 📖 The story
-It's the night before the hackathon demo at the college. The team wants IT-Tools on a laptop, with a small "Campus IT-Tools is live" page of their own next to it. Ravi has written the Dockerfile: *"Relax, I know the version."* He hits Enter at 11:40 pm and goes to make chai. Ten minutes later the demo page still doesn't open. The code is fine. The laptop is fine. Something in the Dockerfile isn't.
+## The story
+It's the night before the college hackathon demo. The team wants IT-Tools on a laptop, with a small "Campus IT-Tools is live" page of their own next to it. Ravi has written the Dockerfile: *"Relax, I know the version."* He hits Enter at 11:40 pm and goes to make chai. Ten minutes later the demo page still doesn't open. The code is fine. The laptop is fine. Something in the Dockerfile isn't.
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Every image has an address: **`registry / repository : tag`**, for example `docker.io / corentinth / it-tools : <tag>`. A Dockerfile starts with **`FROM`**: "begin with this image". Before it does anything else, `docker build` goes to the registry (Docker Hub by default) and asks for exactly that tag.
 
 Think of a train ticket: the station (registry), the train (repository) and the seat (tag). The seat has to exist on that train.
@@ -20,12 +20,12 @@ Think of a train ticket: the station (registry), the train (repository) and the 
 - Pinning an exact tag means everyone runs the same thing. It also means the tag must be exactly right.
 - Our Dockerfile adds two small things on top of IT-Tools: a `LABEL` (a name tag stuck on the image) and a `COPY` of our own `hello.html` into the folder nginx serves. That is the whole reason it exists.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A failed CI build from a wrong or deleted tag**: the pipeline is green until the very first `FROM` (developer, SRE).
 - **A private registry you aren't logged in to**: Docker prints the same family of "not found" errors (platform team).
 - **Kubernetes `ErrImagePull` / `ImagePullBackOff`**: same cause, different name, on a cluster (SRE).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 
 Every command in this README runs from the scenario folder (the one holding `break/`, `fix/` and this file). You get a folder with a `Dockerfile` and `hello.html`. Make your own working copy and build it, exactly like Ravi did (`./cleanup.sh` first is safe at any time and makes a repeat run start clean):
@@ -40,7 +40,7 @@ python3 break/run.py
 ```
 `docker build` prints an error and returns to the prompt. Nothing is running, so there is nothing to open on http://localhost:8105 (playground: the port 8105 URL).
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. Run them from the scenario folder, the same place you ran `python3 break/run.py`.
 
 **1. Read the error. All of it.**
@@ -110,13 +110,13 @@ curl -s 'https://hub.docker.com/v2/repositories/corentinth/it-tools/tags?page_si
 ```
 (Or open https://hub.docker.com/r/corentinth/it-tools/tags in the browser.) Put the two tags side by side: `7ca5393` in the Dockerfile, `7ca5933` in the registry. Only the second was ever published.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The tag `2024.10.22-7ca5393` does not exist in the registry: two characters of the commit hash were swapped (`7ca5933` is the real one). `FROM` is the first line of the Dockerfile, so `docker build` failed there, before `LABEL`, before `COPY`, and long before any container could run.
 </details>
 
-## 🔧 Fix it
+## Fix it
 What changed between the two folders: one line in the `Dockerfile`, nothing else.
 ```bash
 diff break/Dockerfile fix/Dockerfile
@@ -144,7 +144,7 @@ Or run `python3 fix/run.py`, which does the same: it makes a fresh `work/` from 
 python3 fix/run.py
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 Open http://localhost:8105 (playground: the port 8105 URL): IT-Tools opens. Then:
 ```bash
 docker ps --filter name=d05-tools
@@ -169,16 +169,16 @@ docker image inspect -f '{{json .Config.Labels}}' d05-tools:1.0
 ```
 Our two labels sit next to one the base image already had. A Dockerfile that starts with `FROM` keeps everything the base image brought with it.
 
-## 🎯 Key takeaways
+## What to remember
 - An image reference is `registry/repository:tag`, and the tag must exist in the registry.
 - `FROM` is the first thing `docker build` resolves. If it fails, nothing after it runs and no image is made.
 - `not found` / `manifest unknown` means the registry has no such tag. Check spelling before anything else.
 - `docker manifest inspect IMAGE:TAG` is a quick "does this exist?" test, without downloading.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Copy-paste versions. Never type them from memory.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

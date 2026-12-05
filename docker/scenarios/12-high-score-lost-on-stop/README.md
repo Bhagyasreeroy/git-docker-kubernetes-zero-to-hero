@@ -6,10 +6,10 @@
 
 ⬇️ First run downloads about 19 MB (the `python:3.12-alpine` base image), plus about 2 MB (`busybox:1.36`) the first time you peek inside the volume. Do it on good Wi-Fi, before the session. The game is one file and needs no internet.
 
-## 📖 The story
+## The story
 Friday night at the college fest. The canteen team built **Dosa Dash**: catch the falling dosas on a tawa, and the top five go on a big screen. Lakshmi beats everyone with 42 points, then Ravi, then Meera. Then the organisers push a "tiny update" and restart the server. The big screen shows an empty table. *"Where did Lakshmi go?"* The server is healthy. The code that saves the scores is right there. It just never ran.
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 When you type `docker stop`, Docker does **not** pull the plug. It politely knocks first: it sends a signal called **SIGTERM** ("please finish up and leave") to **PID 1**, the first process inside the container. It waits (10 s in our commands, `-t 10`). If the process is still there, Docker sends **SIGKILL**, which cannot be caught: instant end, no goodbye.
 
 Our game server catches SIGTERM and **saves the scores to `/data/scores.json`** before leaving. That is the graceful goodbye.
@@ -23,18 +23,18 @@ docker stop ──SIGTERM──▶ PID 1 = sh ─ ✖ ignores it ─▶ (10 s la
 docker stop ──SIGTERM──▶ PID 1 = python ─▶ saves scores ─▶ exits 0 in a blink
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Rolling deploys**: every Pod that ignores SIGTERM makes Kubernetes wait the full 30 s before killing it. Fifty Pods, fifty slow goodbyes (platform team, SRE).
 - **Lost work**: in-flight requests dropped, database connections never closed, a queue worker's half-finished job gone (developer).
 - **Wrapper scripts and shell-form `CMD`**: the usual cause. The usual cures: exec form, `exec python …` at the end of an entrypoint script, or a tiny init such as `docker run --init` / `tini` (developer, SRE).
 
-## 💥 Break it
+## Break it
 ```bash
 python3 break/run.py
 ```
 The script plays three fest scores (Lakshmi 42, Ravi 35, Meera 28), then "deploys": it stops the server (about 10 seconds of waiting) and starts it again. The room should see the script finish happily. Now open http://localhost:8112 (playground: the port 8112 URL): the **Top 5** table says *No scores yet. Be the first!* Nothing in the script printed an error.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Ask the server what it remembers.**
@@ -115,13 +115,13 @@ server.log
 ```
 Only the log. No `scores.json`.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The shell-form `CMD` made `/bin/sh` PID 1. `docker stop` sent SIGTERM to the shell, and the shell did not forward it to Python (a shell running as PID 1 simply ignores it). Python never heard the goodbye, so the save-on-SIGTERM code never ran. After 10 seconds Docker sent SIGKILL (exit code 137) and the scores, which lived only in memory, vanished.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 python3 fix/run.py
 ```
@@ -140,7 +140,7 @@ docker build -t d12-game:1.0 fix
 docker run -d --name d12-game -p 8112:8000 -v d12-data:/data d12-game:1.0
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 Run these in order, right after the fix:
 ```bash
 docker exec d12-game ps
@@ -184,16 +184,16 @@ d12-game
 ```
 Refresh the page: Priya is on the board. 🎉
 
-## 🎯 Key takeaways
+## What to remember
 - `docker stop` = SIGTERM to **PID 1**, a wait (`-t`), then SIGKILL. Exit code `137` means it was killed.
 - Shell-form `CMD` runs your app under `/bin/sh -c`: the shell is PID 1 and your app never hears SIGTERM.
 - Exec-form `CMD ["python", "server.py"]` makes your app PID 1, so it can save its work and exit in a blink.
 - Check with `docker exec <name> ps` and `docker inspect -f '{{json .Config.Cmd}}'`. `docker run --init` is a safety net, not a substitute for handling SIGTERM.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Graceful shutdown is a feature. Design for the goodbye.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

@@ -1,4 +1,4 @@
-# 🕵️ Case files: four real failures, and the lock that would have helped
+# Case files: four real failures, and the lock that would have helped
 
 > Real incidents, told simply. None of them was "someone was stupid": each was **a normal person, a normal day, and a system with no second lock**. For each case you get what happened, the chain of small causes, and the drill in this project that practises the missing lock.
 > Numbers are from the companies' own public write-ups, rounded.
@@ -34,7 +34,7 @@
 
 **The missing locks.** *a limit on blast radius* ("never remove more than X% at once, never go below a minimum") · *practised full restarts*. Amazon added exactly these safeguards afterwards.
 
-**Your drill:** `gameday.sh policy`, especially the last line: scaling production to **zero** is refused by the API server itself ([`z2h-prod-never-scaled-to-zero`](../manifests/00-policies.yaml)). A guardrail that works at 2 a.m. beats a person who is careful. Then try `kubectl -n iac-prod scale deploy match-day --replicas=1` (allowed): the rule limits the *blast radius*, it does not stop work.
+**Your drill:** run `gameday.sh policy` and watch the last line closely. Scaling production to **zero** is refused by the API server itself ([`z2h-prod-never-scaled-to-zero`](../manifests/00-policies.yaml)). A guardrail that works at 2 a.m. beats a person who is careful. Then try `kubectl -n iac-prod scale deploy match-day --replicas=1` (allowed). The rule limits the *blast radius*. It doesn't stop people from working.
 
 ---
 

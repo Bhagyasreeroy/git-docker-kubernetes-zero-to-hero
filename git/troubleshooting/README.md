@@ -1,4 +1,4 @@
-# 🌿 Git Break-and-Fix Scenarios
+# Git Break-and-Fix Scenarios
 
 Ten emergencies every developer meets in their first months on a team: eight classics and two exercises. Each one builds the **Explorer repo** in a throwaway sandbox in `/tmp/z2h-git-ts/`, breaks it the realistic way, and leaves you to investigate. Your own repositories are never touched.
 

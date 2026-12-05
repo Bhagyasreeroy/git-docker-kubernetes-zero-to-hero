@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
-It's exam week at the college and Meera is deploying the class "Cats vs Dogs" poll. The app reads the port it should listen on from a setting called `PORT`. Late at night, she "makes the config friendlier" and writes `eighty` instead of `8080`. `kubectl` says `created`. A minute later the Pod says `Running`... then `Error`... then `CrashLoopBackOff`. The poll is down, and the Pod seems to restart all by itself.
+## The story
+It's exam week at college and Meera is deploying the class "Cats vs Dogs" poll. The app reads the port it should listen on from a setting called `PORT`. Late at night, she "makes the config friendlier" and writes `eighty` instead of `8080`. `kubectl` says `created`. A minute later the Pod says `Running`... then `Error`... then `CrashLoopBackOff`. The poll is down, and the Pod seems to restart all by itself.
 
 ![Diagram: the setup for S1.3, who talks to whom and what your mission is](../../images/k03-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S1.3](../../images/k03-crashloop-bad-port.svg)
 
@@ -29,12 +29,12 @@ A Pod's **restartPolicy** tells the kubelet (the agent on each node) what to do 
               └── RESTARTS goes up each time ──┘   (the last words are kept: logs --previous)
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A bad config value:** a number that is really a word, a typo in an env var, a missing setting (developer, SRE).
 - **A missing environment variable** after a deploy to a new environment, so the app refuses to start (developer, platform team).
 - **A migrated database URL:** the app starts, can't connect to the new address, and exits on purpose (SRE).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -49,7 +49,7 @@ kubectl logs -f visitor -n k-03-crashloop
 ```
 You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -66,9 +66,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc showdown -n k-03-crashloop -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc showdown -n k-03-crashloop`).
-- **Shortcut:** `python3 z2h.py open S1.3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S1.3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The app crashes at startup. Before you look:
 1. Will `RESTARTS` go up?
 2. Will `kubectl logs` show anything?
@@ -79,7 +79,7 @@ The app crashes at startup. Before you look:
 2. Yes: the app prints its error before dying. For a container that has already died and been replaced, use `kubectl logs --previous`.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What state is the Pod in?**
@@ -135,7 +135,7 @@ kubectl get deploy showdown -n k-03-crashloop -o yaml | grep -A1 'name: PORT'
 ```
 The Deployment sets `PORT` to the word `eighty`. The app needs digits.
 
-## 🪤 The tempting wrong fix: delete the Pod
+## The tempting wrong fix: delete the Pod
 "Give it a fresh start."
 ```bash
 kubectl delete pods -n k-03-crashloop -l app=showdown
@@ -143,13 +143,13 @@ kubectl get pods -n k-03-crashloop
 ```
 The new Pod gets exactly the same setting from the same Deployment, so it crashes in exactly the same way. A fresh start with the same input gives the same result.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Deployment sets the environment variable `PORT: "eighty"`. At startup the app runs `int(os.environ.get("PORT", "8080"))`, which raises `ValueError` for a word, so the process exits with code 1 before it listens on anything. Because the Deployment's restartPolicy is `Always`, the kubelet starts it again, it dies again, and the waits between tries grow: `CrashLoopBackOff`. Nothing is wrong with the image, the node or the network.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-03-crashloop
@@ -175,7 +175,7 @@ kubectl apply -f app.yaml
 ```
 Kubernetes starts a new Pod with the right value and removes the crashing one. (The one-line alternative is `kubectl set env deploy/showdown -n k-03-crashloop PORT=8080`.)
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -220,29 +220,29 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 ```
 Or open http://localhost:8888 in your browser and cast a vote. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch a crash loop as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 increase(kube_pod_container_status_restarts_total{namespace="k-03-crashloop"}[5m])
 ```
 The restart counter climbs in steps. `kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} == 1` is the state. The built-in alert **KubePodCrashLooping** goes pending, then firing after about 15 minutes.
 
-## 🎯 Key takeaways
+## What to remember
 - **restartPolicy `Always` restarts a dead container, but waits longer each time** (about 10 s up to 5 min). That waiting is `CrashLoopBackOff`.
 - **`CrashLoopBackOff` is a symptom, not a cause.** The container did start, then died. Read the exit code (`describe`) and the last words (`logs --previous`).
 - **`kubectl logs --previous` reads the dead container.** Plain `logs` shows the new one, which may not have said anything yet.
 - A changed Pod template makes a new Pod, which starts immediately: no need to wait out the back-off.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > When it keeps dying, ask the corpse: `logs --previous`.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What does `CrashLoopBackOff` mean?
 2. How do you read the last words of a container that already died?
 3. Why is restarting not a fix here?

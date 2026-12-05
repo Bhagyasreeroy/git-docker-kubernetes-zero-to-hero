@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
-It is the evening before the the college inter-department showdown, and Ravi has added a real database to the "Cats vs Dogs" poll: Redis, so votes survive an app restart. He deploys both, sees `created` twice, and goes to get chai. Redis is green. The poll page never loads, and the vote count is stuck at zero because the app Pod never shows `Running`. The status column shows a word he has never seen before. Everyone assumes the app is broken. He opens its logs, and Kubernetes answers... with an error instead of logs.
+## The story
+It is the evening before the college inter-department showdown, and Ravi has added a real database to the "Cats vs Dogs" poll: Redis, so votes survive an app restart. He deploys both, sees `created` twice, and goes to get chai. Redis is green. The poll page never loads, and the vote count is stuck at zero because the app Pod never shows `Running`. The status column shows a word he has never seen before. Everyone assumes the app is broken. He opens its logs, and Kubernetes answers... with an error instead of logs.
 
 ![Diagram: the setup for S1.4, who talks to whom and what your mission is](../../images/k26-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Some apps must not start until something else is ready: a database, a config service, a migration. Kubernetes gives a Pod **init containers** for exactly this. They are small helper containers that run **one at a time, in order, before the app container**. Each one must exit successfully (exit code 0) before the next starts, and the app containers only start after the last one finishes.
 
 - The status `Init:0/1` reads "0 of 1 init containers finished". The app container has not even been created yet, so it has no logs, and a Pod that never leaves Init never becomes Ready.
@@ -28,12 +28,12 @@ Think of a restaurant kitchen: the head chef (the app) won't start cooking until
         '-- never exits --> Pod stays Init:0/1, app never starts, app has no logs
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **An app that waits for its database or message broker** (`wait-for-db`, `wait-for-kafka`) and sits in `Init` after the dependency was renamed or moved (developer, SRE).
 - **A Pod with a service-mesh or secrets-fetching init step** that can't reach its control plane, so every new Pod hangs at `Init:0/2` (platform team).
 - **A database-migration init container** that fails or hangs during a deploy, so the new version never comes up while the old one keeps serving (developer, release engineer).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -48,7 +48,7 @@ kubectl logs visitor -n k-26-init-stuck --tail=3
 ```
 You can follow it live with `kubectl logs -f visitor -n k-26-init-stuck` (Ctrl+C to stop). We'll watch it again when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -65,9 +65,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc showdown -n k-26-init-stuck -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc showdown -n k-26-init-stuck`).
-- **Shortcut:** `python3 z2h.py open S1.4` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S1.4` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 An init container waits for a service whose name is mistyped. Before you look:
 1. Will the app container start?
 2. What will `STATUS` say?
@@ -78,7 +78,7 @@ An init container waits for a service whose name is mistyped. Before you look:
 2. `Init:0/1`, meaning 0 of 1 init containers finished.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What state are the Pods in?** Before guessing at causes, we need the one-line status of everything we deployed.
@@ -182,7 +182,7 @@ kubectl get deploy showdown -n k-26-init-stuck -o yaml | grep -A8 'initContainer
 ```
 (`kubectl` wraps the long line.) The Deployment's init container runs a loop: "try to open a connection to `redsi` on port 6379 (Redis's port); if that fails, say so and try again in 2 seconds". The name was typed wrong, so it can never succeed.
 
-## 🪤 The tempting wrong fix: delete the Pod
+## The tempting wrong fix: delete the Pod
 "Start over."
 ```bash
 kubectl delete pods -n k-26-init-stuck -l app=showdown
@@ -190,7 +190,7 @@ kubectl get pods -n k-26-init-stuck
 ```
 The new Pod runs the same init container, which waits for the same wrong name, forever. There is no point restarting a loop that cannot succeed.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Pod has an init container, `wait-for-redis`, whose job is to hold the app back until Redis accepts connections. Its loop tries to connect to `redsi` on port 6379, a typo of `redis`, so the connection never succeeds and the loop never exits. Kubernetes only starts the app container after every init container has exited successfully, so the app never started: no logs, no restarts, just `Init:0/1`. Redis itself, the Service and the app code were all fine.
@@ -200,7 +200,7 @@ If an init container had *failed* (exited with an error), the Pod's `restartPoli
 ![Diagram: the init container waits for a Service called redsi that does not exist, so the app container never starts](../../images/k26-init-container-wait.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-26-init-stuck
@@ -239,7 +239,7 @@ kubectl apply -f app.yaml
 ```
 The init container is part of the Pod template, so changing it makes the Deployment start a **new** Pod and remove the stuck one.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -309,22 +309,22 @@ curl -s localhost:8888/api/results
 ```
 (If you vote in the browser first, your counts will be higher.) Or open http://localhost:8888 in your browser and cast a vote. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 🎯 Key takeaways
+## What to remember
 - **`Init:N/M` means N of M init containers have finished.** The app container hasn't started, so the app's own logs don't exist yet. Look at the init container.
 - **A Pod with several containers needs `kubectl logs -c <name>`.** Read the "Defaulted container … out of: …" line: it lists the names, and `(init)` marks init containers.
 - **An init container that waits for something can wait forever.** No crash, no restart count, no error: just a patient loop. Check the name or address it is waiting for.
 - **`describe` shows the state of every container** (`Running`, `Waiting`, `Terminated`), which tells you whose turn it is.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > `Init:0/1` means look at the init container's logs, not the app's.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What does `Init:0/1` mean?
 2. How do you read the log of an init container?
 3. Why does the app have no logs?

@@ -10,14 +10,14 @@ Output columns and wording can differ a little between kubectl versions and clus
 
 > 🧭 **Section 6, "Namespaces, quotas, Helm and troubleshooting".** Labels and annotations. [S3.1](../../3-services-ingress-and-networking/1-it-tools-no-endpoints/README.md) showed a Service finding its Pods by label; here the label is *too loose*. Fewer hints than the first scenarios.
 
-## 📖 The story
+## The story
 Priya runs the website for the campus chai stall. It is wonderfully simple: one signboard (a **Service**) that says "Chai here →" and points at every stall wearing the `chai` badge.
 
 Last week Ravi opened a second stall, `stale-chai`, to test a new recipe. The test ended on Friday. The stall did not. Now every third customer is handed a cup from the day before, which is a very specific way to learn about Kubernetes. Nobody touched the signboard. Nobody had to: it will happily point at anything wearing the right badge.
 
 ![Diagram: the setup for S6.4, who talks to whom and what your mission is](../../images/k31-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S6.4](../../images/k31-loose-selector.svg)
 
@@ -33,7 +33,7 @@ A Service has no idea which Deployment made a Pod. It knows one thing: a **label
  (app=chai)             └──▶ Pod  stale-chai-…  app=chai  track=stale   🥶  also matches!
 ```
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 Say these out loud before you run anything:
 1. How many addresses do you expect behind the Service `chai`?
 2. If 30 customers walk up, roughly how many get the cold chai?
@@ -43,7 +43,7 @@ Say these out loud before you run anything:
 Three addresses: two fresh Pods and one stale. A Service shares customers across *addresses*, not across Deployments, so the stale stall gets about a third of them: roughly 10 of 30. The balancing is random-ish, so "roughly" is the honest word.
 </details>
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -58,7 +58,7 @@ kubectl logs -f visitor -n k-31-two-stalls
 ```
 (An illustration: the order and times will differ. Notice there is no ❌ here. Everything "works". That is what makes this one sneaky.) Stop it with Ctrl+C.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -75,9 +75,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc chai -n k-31-two-stalls -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc chai -n k-31-two-stalls`).
-- **Shortcut:** `python3 z2h.py open S6.4` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S6.4` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔍 Investigate: you drive
+## Investigate: you drive
 Three questions. Try each one yourself first, and open a hint only when you are stuck. The commands are in the hints, but the thinking is yours.
 
 **1. Who is wearing the `chai` badge?** How many Pods, and which Deployment made each?
@@ -111,7 +111,7 @@ kubectl get pods -n k-31-two-stalls -l app=chai -L track
 Count the rows. That count is the number of addresses behind the Service.
 </details>
 
-## 🪤 The tempting wrong fix
+## The tempting wrong fix
 "The cold one is the problem. Delete it!"
 ```bash
 kubectl delete pod -n k-31-two-stalls -l track=stale
@@ -119,13 +119,13 @@ kubectl get pods -n k-31-two-stalls -L track
 ```
 Run it, then look again. Within seconds a brand-new `stale-chai` Pod is back. Its Deployment saw a missing Pod and did its job. You are playing whack-a-mole with a controller that never gets tired. Deleting a Pod fixes a symptom. The *signboard* is what needs attention.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Service selects only `app: chai`. Both Deployments stamp that label on their Pods, so the stale stall's Pod is a legitimate match and receives a third of the traffic. Nothing is broken in Kubernetes: the selector is simply too loose to tell fresh from stale. Services match labels, not owners.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Open a second terminal on the visitor log, so the room watches the cold chai disappear:
 ```bash
 kubectl logs -f visitor -n k-31-two-stalls
@@ -144,27 +144,27 @@ kubectl delete deployment stale-chai -n k-31-two-stalls
 ```
 Which is better? A is safer when the second stall is *supposed* to exist (a canary, say). B is right when it is just a forgotten leftover. Knowing which one you are dealing with is the real skill.
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 cd .. && ./check.sh
 ```
 A green message means every address behind the Service is fresh. The visitor log should now show only ☕.
 
-## 🎯 Key takeaways
+## What to remember
 - **A Service finds Pods by labels, never by owner.** Anything that matches is in.
 - **A loose selector is a wide net.** Add a label that separates the things you want to separate.
 - `kubectl get pods -L app,track` shows labels as columns, and `-l app=chai` runs the Service's own query.
 - Deleting a Pod that a Deployment owns just gets you a new Pod.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > A Service trusts labels, not intentions.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A forgotten canary or old version** still wearing the production label, quietly receiving real traffic (SRE, on-call).
 - **A copy-pasted test Pod** with `app: web` stuck on it, joining the real pool (developer).
 - **Helm releases or two teams** reusing the same `app` label in one namespace (platform team).
 
-## 🧹 Clean up
+## Clean up
 ```bash
 python3 cleanup.py
 ```

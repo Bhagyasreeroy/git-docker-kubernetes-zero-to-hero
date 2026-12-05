@@ -1,4 +1,4 @@
-# 🏁 See Everything: metrics, logs, traces and alerts, inside your cluster
+# See Everything: metrics, logs, traces and alerts, inside your cluster
 
 > ⏱ about 2 hours (the ⭐ steps are a 40-minute live path) · 🟡→🔴 · Needs: any cluster you already used for the Kubernetes labs (kind, minikube, Docker Desktop, Killercoda, iximiuz), 2.5 GB free memory, `kubectl`, `helm`, `python3`
 > **The goal:** watch a real app with Prometheus, Alertmanager and Grafana; add logs (Loki) and traces (Jaeger); then **break it five ways and get the email before a customer complains.**
@@ -14,7 +14,7 @@
 > 6. 📝 **This is a demo, not production.** On a small lab (under about 2.6 GB free) the scripts print a *DEMO MODE* / *SMALL LAB* notice and switch to **smaller demo sizes** by themselves (for example Jenkins with a 512 MB Java heap, Prometheus keeping 2 hours of data); force the normal sizes with `SMALL_LAB=0`. A real cluster would give each of these tools more room (for example Jenkins about 2 GB, Prometheus several GB) and would run them on separate nodes. If a Pod stays Pending or keeps restarting, memory is the reason: free some or use a bigger cluster.
 > 7. 💻 **Best way to learn: your own computer.** [Run every project on a local kind cluster](../../local-cluster/README.md) that stays up until you stop it (`local-cluster.sh check` tells you if your machine is ready).
 
-## 🧠 The idea, in one chai stall
+## The idea, in one chai stall
 A chai stall owner who can't see his stall is guessing. Give him five things:
 
 | What the owner has | In our cluster | It answers |
@@ -35,7 +35,7 @@ You already met these as *kubectl* tricks in the 60 scenarios (`get pods`, `logs
 ```
 Everything runs from files in this folder: the rules, the dashboard and the datasources are **code**, applied with `kubectl`, reviewed in git.
 
-## 🧰 Step 0: start it ⭐ (8 minutes, then it checks itself)
+## Step 0: start it ⭐ (8 minutes, then it checks itself)
 **First time on this machine?** Get the course (if the folder already exists, git says so and you can ignore that) and go into it. Do NOT use `--depth`: Jenkins needs the full history.
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
@@ -71,13 +71,13 @@ The last lines show a table: every door, its port, and ✔ when it answers. On y
 
 A **502 Bad Gateway** from the lab link means the door is closed or listening on `127.0.0.1` only: run `./cicd-observability/scripts/forward.sh stop` then `./cicd-observability/scripts/forward.sh start observability --lab`.
 
-## 🔭 Step 1: the notice board ⭐ (5 minutes)
+## Step 1: the notice board ⭐ (5 minutes)
 Open **Grafana** http://localhost:3000 (in a lab: port 3000; login admin / `z2h-grafana`) → **Dashboards → Chai Stall: Service Overview**. Set refresh **5s**, range **15 minutes**.
 Read it top to bottom: *Is it up?* → *Traffic, errors, latency* → *The SLO* → *Logs*. Those are the **four golden signals** (traffic, errors, latency, saturation). One look should tell you "fine" or "not fine".
 👀 **You should see (healthy):** *Is it up?* shows 2 Pods up; *Traffic* a steady line of orders; *Errors* at 0; *p95 latency* well under 0.5 s; the SLO panel green. If the lines are flat at 0, give the tiny customer a minute: `kubectl -n stall-demo get pods` must show `loadgen` Running.
 🔮 **Predict:** if one of the 2 app Pods died, which panel would show it first? (Try it in Step 2 with `scale`.)
 
-## 📒 Step 2: ask Prometheus yourself (10 minutes)
+## Step 2: ask Prometheus yourself (10 minutes)
 http://localhost:9090 → *Graph*. Try these, one at a time, and say what each means in chai-stall words:
 ```promql
 up{job="chai-stall"}                                            # 1 per Pod that answers
@@ -89,7 +89,7 @@ kube_deployment_status_replicas_available{namespace="stall-demo"}   # the cluste
 *How does Prometheus know the Pods exist?* → `kubectl -n stall-demo get servicemonitor chai-stall -o yaml`. A **ServiceMonitor** says "scrape every Service with these labels". Scale the app (`kubectl -n stall-demo scale deploy chai-stall --replicas=3`) and watch `up` grow from 2 series to 3 **without touching Prometheus**. Put it back with `--replicas=2`.
 👀 **You should see:** `up{job="chai-stall"}` returns one row per Pod, each with value `1`; the orders-per-second query returns a number above 0; `kube_deployment_status_replicas_available{namespace="stall-demo"}` returns `2`. An empty result usually means the doors or the tiny customer are not running: `kubectl -n stall-demo get pods`.
 
-## 📢 Step 3: alerts as code ⭐ (10 minutes)
+## Step 3: alerts as code ⭐ (10 minutes)
 Open [`manifests/20-rules.yaml`](manifests/20-rules.yaml): one `PrometheusRule` object. The Prometheus Operator loads it by itself; **no file to mount, no restart**. Read the four groups: `sli` (recording rules), `symptoms`, `slo` (burn rates), `capacity` (the cluster's view).
 
 **Test the rules without a cluster**, the way a team does in CI:
@@ -120,17 +120,17 @@ That is the whole GitOps idea: **the file is the truth**; change the file, apply
 
 > Seeing nothing in Prometheus? First check the door is open: `./cicd-observability/scripts/forward.sh status`. Then check the rule exists: `kubectl -n observability get prometheusrule`.
 
-## 📓 Step 4: logs and traces ⭐ (10 minutes)
+## Step 4: logs and traces ⭐ (10 minutes)
 1. Grafana → **Explore** → pick **Loki** → `{service="chai-stall"} | json`. Every line the Pods printed, kept for 48 h, even after a Pod dies.
 2. Narrow to trouble: `{service="chai-stall"} | json | level="error"` (quiet now; the game day fills it).
 3. Open Jaeger http://localhost:16686 → service `chai-stall` → *Find Traces*. One bar per order: where did the time go?
 4. The bridge: in a log line that has a `trace_id`, click it. Grafana jumps to **that exact request in Jaeger**. That is how you go from "something failed" to "*this* is where".
 
-## 🔥 Step 5: the game day ⭐ (25 minutes)
-### 📖 The story
+## Step 5: the game day ⭐ (25 minutes)
+### The story
 It is 7 p.m. on the busiest evening. You are on call. Something is about to go wrong, and your job is to **see it before a customer calls**, find the cause, and fix it. Five different things can go wrong. Each one is one Helm change, so putting it back is always one honest command.
 
-### 🪟 What to open (once)
+### What to open (once)
 1. Grafana → **Chai Stall: Service Overview** (refresh **5s**, range **15 minutes**).
 2. The inbox: http://localhost:8025.
 3. A terminal with the Pods: `kubectl -n stall-demo get pods -w`.
@@ -142,7 +142,7 @@ It is 7 p.m. on the busiest evening. You are on call. Something is about to go w
 
 
 ---
-### 🧪 5.1 `errors`: a bad release, 30% of orders fail
+### 5.1 `errors`: a bad release, 30% of orders fail
 **① Cause** (terminal 2):
 ```bash
 ./cicd-observability/projects/see-everything/scripts/gameday.sh start errors
@@ -168,7 +168,7 @@ Grafana → Explore → Loki: `{service="chai-stall"} | json | level="error"`: t
 Within a minute or two the error ratio falls and a `[RESOLVED]` email follows.
 🧠 **Echoes S5.4.** *Metrics told you; `kubectl` alone would not have.*
 
-### 🧪 5.2 `slow`: every order takes 800 ms
+### 5.2 `slow`: every order takes 800 ms
 **① Cause** (terminal 2):
 ```bash
 ./cicd-observability/projects/see-everything/scripts/gameday.sh start slow
@@ -182,7 +182,7 @@ Within a minute or two the error ratio falls and a `[RESOLVED]` email follows.
 ```
 🧠 **Echoes S5.2.** *Slow is not down: no error rate would ever have caught it.*
 
-### 🧪 5.3 `crashloop`: a typo in the config
+### 5.3 `crashloop`: a typo in the config
 **① Cause** (terminal 2):
 ```bash
 ./cicd-observability/projects/see-everything/scripts/gameday.sh start crashloop
@@ -205,7 +205,7 @@ The log names the bad value (`thirty-percent` is not a number).
 ```
 *Echoes S1.3.*
 
-### 🧪 5.4 `bad-image`: a typo in the image tag
+### 5.4 `bad-image`: a typo in the image tag
 **① Cause** (terminal 2):
 ```bash
 ./cicd-observability/projects/see-everything/scripts/gameday.sh start bad-image
@@ -224,7 +224,7 @@ kubectl -n stall-demo get events --field-selector reason=Failed --sort-by=.lastT
 *Echoes S1.2.*
 🧠 *Customers felt nothing, and the alert still fired.* That is why you alert on the **cluster's** view too, not only on customer pain.
 
-### 🧪 5.5 `outage`: replicas set to 0
+### 5.5 `outage`: replicas set to 0
 **① Cause** (terminal 2):
 ```bash
 ./cicd-observability/projects/see-everything/scripts/gameday.sh start outage
@@ -238,7 +238,7 @@ kubectl -n stall-demo get events --field-selector reason=Failed --sort-by=.lastT
 ```
 
 ---
-### 📊 Fill in what you saw
+### Fill in what you saw
 | Incident | Did customers notice? | First signal | How you found the cause |
 |---|---|---|---|
 | errors | | error ratio | `helm history` + logs |
@@ -249,16 +249,16 @@ kubectl -n stall-demo get events --field-selector reason=Failed --sort-by=.lastT
 
 The runbook the emails link to: [`docs/runbook.md`](docs/runbook.md). After one incident write a postmortem from [`docs/postmortem-template.md`](docs/postmortem-template.md).
 
-## 🎯 Step 6: the error budget (10 minutes)
-The SLO says **99% of orders succeed**, so you may fail 1%. Start `errors` and read three panels: *Burn rate* (how many times faster than allowed), *Error budget remaining*, *Error ratio vs the SLO line*. At 30% failure the burn rate is ~30: the budget of a whole month is gone in about a day. That is why the fast-burn alert **pages**, and the slow-burn one only **emails**. Recover, then ask: *would you ship a risky release when the budget is nearly spent?*
+## Step 6: the error budget (10 minutes)
+The SLO says **99% of orders succeed**, so you may fail 1%. Start `errors` and read three panels: *Burn rate* (how many times faster than allowed), *Error budget remaining*, *Error ratio vs the SLO line*. At 30% failure the burn rate is about 30, which means a whole month's budget is gone in about a day. That's why the fast-burn alert **pages** someone and the slow-burn one only sends an **email**. Recover, then ask: *would you ship a risky release when the budget is nearly spent?*
 
-## 🧑‍🍳 Step 7: make it yours
+## Step 7: make it yours
 Pick one, do it with files in this folder, run `tests/run.sh` and `verify.sh`:
 - A new alert: `ChaiStallNoOrders`, firing when `rate(orders_total[5m]) == 0` for 5 minutes (a stall can be *up* and still sell nothing).
 - A new dashboard panel: orders per item as a bar gauge. Edit `dashboards/chai-stall.json`, run `up.sh` again (it re-publishes the dashboard).
 - Point the same stack at **your own app** from the Canteen Rush project: give its Service a `/metrics` and a ServiceMonitor.
 
-## 🧯 When something is not right
+## When something is not right
 | You see | Look here |
 |---|---|
 | `up.sh` stops at the registry | `kubectl -n cicd get pods,pvc`: a `Pending` PVC means no StorageClass (Scenario S4.3); `k8s-up.sh` falls back to plain Pod storage and tells you |
@@ -269,12 +269,12 @@ Pick one, do it with files in this folder, run `tests/run.sh` and `verify.sh`:
 | no email | Alertmanager http://localhost:9093 → *Status*: is the `email` receiver there? `kubectl -n mail get pods` |
 | cluster feels slow | this stack wants ~2.5 GB. Close other projects: `./cicd-observability/projects/see-everything/scripts/cleanup.sh` |
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cicd-observability/projects/see-everything/scripts/cleanup.sh              # removes everything this project added, AND Prometheus/Grafana
 ./cicd-observability/projects/see-everything/scripts/cleanup.sh --keep-monitoring   # keeps Prometheus/Grafana for the Kubernetes monitoring lab
 ```
 It asks `Continue? [y/N]`: type `y` and press Enter (add `-y` to skip the question). It waits until the namespaces are really gone and tells you if anything is still terminating. The registry and the inbox stay (other projects use them); `./cicd-observability/scripts/k8s-down.sh` removes those.
 
-## ✅ What you can now say in an interview
+## What you can now say in an interview
 *"I run Prometheus, Alertmanager, Grafana, Loki and Jaeger on Kubernetes with the Prometheus Operator. Rules, dashboards and datasources are code in git, unit-tested with promtool. I define SLOs with burn-rate alerts, and I practise incidents on purpose with a game day."*

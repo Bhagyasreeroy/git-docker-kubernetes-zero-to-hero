@@ -1,4 +1,4 @@
-# 🏁 See Everything: Monitoring and Observability
+# See Everything: Monitoring and Observability
 
 > **The goal:** *Configure Prometheus monitoring, Alertmanager alerts and Grafana dashboards for application observability.*
 >
@@ -6,7 +6,7 @@
 >
 > **After every phase run `./scripts/verify.sh N`**: ✔ or ✖ with a hint.
 
-## 🎯 The mission
+## The mission
 The Chai Stall is live and busy. Nobody is watching it. Last Friday it served errors for 40 minutes and the first sign was an angry customer. **Build the platform that tells you first**: metrics, a dashboard, alerts that email the on-call, logs you can search, traces you can follow. Then **break the stall on purpose**, get paged, find the cause with all three pillars, and write the postmortem.
 
 ```mermaid
@@ -28,7 +28,7 @@ You will have: a **Prometheus** that scrapes the app and computes **SLIs**, **te
 
 > 🧭 **No branches, no commits, no pushing needed here.** Prometheus, Grafana and Alertmanager read the files in *this folder* directly, so an edit takes effect as soon as you save it (and reload where the lab says so). Git only helps you *see* what you changed (`git diff`). Nothing in this project touches the shared repository.
 
-## 📋 The phases
+## The phases
 
 | # | Phase | You prove | Time | Lab |
 |---|---|---|---|---|
@@ -242,7 +242,7 @@ echo '[]' > prometheus/targets/prod.yml            # put the empty targets file 
 
 ---
 
-## ✅ Definition of done
+## Definition of done
 - [ ] All targets UP; I can write the four golden-signal queries from memory
 - [ ] My dashboard change went through `git diff`
 - [ ] I followed one failing request: **metric → log line → trace**
@@ -253,7 +253,7 @@ echo '[]' > prometheus/targets/prod.yml            # put the empty targets file 
 - [ ] I watched a canary release on the dashboard and could say why the pipeline and the dashboard disagree about the error rate
 - [ ] `./scripts/verify.sh` prints all ✔
 
-## 🧯 Troubleshooting
+## Troubleshooting
 | Symptom | Cause and fix |
 |---|---|
 | A container keeps restarting | `docker compose logs <service> \| tail -20` shows why; the most common cause is a **port already in use** (run `doctor.sh`) |
@@ -268,7 +268,7 @@ echo '[]' > prometheus/targets/prod.yml            # put the empty targets file 
 | Phase 7: `network shipit not found` | Ship It's stack has not been started (it creates the network): `cd ../ship-it && docker compose up -d` |
 | Start over | `docker compose down -v && docker compose up -d --build` |
 
-## 💼 For your CV / portfolio
+## For your CV / portfolio
 > *Built an observability platform with Prometheus, Alertmanager, Grafana, Loki and Jaeger around a live service: RED/golden-signal dashboards as code, SLI recording rules and multi-window burn-rate alerts, unit-tested alert rules in CI, structured JSON logging with trace correlation, runbooks and blameless postmortems from simulated incidents.*
 
 Add a screenshot of the dashboard during an incident (see [`images/dashboard-incident.png`](images/dashboard-incident.png) for the kind of thing to capture), your postmortem, and your alert rule + test.

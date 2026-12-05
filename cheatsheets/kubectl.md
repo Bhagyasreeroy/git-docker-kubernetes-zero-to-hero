@@ -1,4 +1,4 @@
-# ☸️ kubectl Cheat Sheet
+# kubectl Cheat Sheet
 
 ## Context & cluster
 ```bash

@@ -2,14 +2,14 @@
 
 > ⏱ 60 min · 🟡→🔴 · Needs: the Ship It stack running with at least two successful `ci-cd` builds ([C02](../C02-jenkins-pipelines/README.md)).
 
-## 🎯 What you'll learn
+## What you'll learn
 - What an **artifact** is, where each kind lives (registry, Jenkins), and why **tags lie but digests do not**
 - How Jenkins stores **secrets**, how it **masks** them, and exactly how a secret still **leaks**
 - How to keep secrets out of Git (**Configuration as Code + environment**)
 - The security gates in the pipeline: **secret scan**, **image policy**, **vulnerability scan**
 - Why a CI server is the **most valuable target** in your company, and how to shrink the blast radius
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 A pipeline **produces** things (artifacts) and **uses** powerful things (secrets). Both need care.
 
@@ -32,7 +32,7 @@ flowchart LR
 
 **Why CI is the crown jewel.** A pipeline can read your source, hold production credentials, and push code to production. Whoever controls it controls all three. Attackers know: most modern supply-chain attacks go through the build system, not the app.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Artifacts in the registry: tags lie, digests don't (10 min)
 ```bash
@@ -174,7 +174,7 @@ You just read a file from outside the Jenkins container, from the Docker host (o
 | **Docker-in-Docker on a throwaway runner** (GitLab's `docker:dind`) | the "host" is disposable |
 | **Separate build and deploy credentials** | the machine that builds cannot also reach production |
 
-## 🏭 In production: a short security checklist
+## In production: a short security checklist
 - [ ] Pipeline files and `jobs/*.groovy` change **only through reviewed pull requests**. Protected branches.
 - [ ] Secrets come from a **vault** or the platform's secret store, never from the repository, never in `Dockerfile` `ENV`/`ARG` (they stay in image layers!).
 - [ ] Secrets are **scoped** (per folder/job/environment) and **short-lived** where possible; rotation is a button, not a project.
@@ -184,7 +184,7 @@ You just read a file from outside the Jenkins container, from the Docker host (o
 - [ ] Logs and artifacts are treated as sensitive: they get read by many people.
 - [ ] **Audit trail**: who approved, what was deployed, from which commit (`build-info.json` is a start).
 
-## 🏆 Challenge
+## Challenge
 Find the **three** security mistakes in this snippet, then fix it:
 ```groovy
 stage('Deploy') {
@@ -202,7 +202,7 @@ stage('Deploy') {
 (Bonus: the secret scan would have flagged `DB_PASSWORD=...` only if it were quoted like a Python string; real scanners use many more patterns.)
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A colleague says "we deploy <code>chai-stall:1.0.7</code>, so we know exactly what is running". What is the flaw?</summary>
 
 A tag is mutable: someone can push different content under it. The digest is immutable. Record and deploy the digest (and make tags immutable in the registry).
@@ -218,7 +218,7 @@ The YAML is committed and reviewed by many people; a value there is in the histo
 No: it **fails closed**. A gate that silently passes when it cannot check anything is worse than no gate, because it gives false confidence. Choose `report` or `skip` *knowingly*, for a lab, not as the default.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rmi bad:test 2>/dev/null; rm -f /tmp/leak.py
 ```

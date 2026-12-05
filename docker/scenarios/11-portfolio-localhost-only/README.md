@@ -6,10 +6,10 @@
 
 ⬇️ First run downloads about 19 MB (the `python:3.12-alpine` base image). Do it on good Wi-Fi, before the session. The page itself is one file in this folder and makes no network calls.
 
-## 📖 The story
+## The story
 Priya, a 2nd-year CSE student in Bengaluru, has a placement drive next week. She built a small portfolio page, packed it into a Docker image, started it with `-p 8111:8000`, and sent the link to her mentor. The mentor replies in 10 seconds: *"Not loading."* Priya checks: the container is **running**. The port is **published**. She even opens a shell inside and the page loads there. So who is lying?
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A container has its **own private network**, like a flat with its own front door. `-p 8111:8000` tells Docker: *"traffic arriving at my laptop on 8111, carry it into the container, and knock on port 8000."* But the knock arrives at the container's **network address** (something like `172.17.0.4`), not at "itself".
 
 An app chooses which doors it answers via its **bind address**:
@@ -22,20 +22,20 @@ Priya's server was told `--bind 127.0.0.1`. Inside the container, 127.0.0.1 mean
 your browser ──▶ laptop :8111 ──▶ container's network address :8000 ──▶ ✖ server only listens on 127.0.0.1
                                                                        ✔ (a visitor inside the container can still get in)
 ```
-You met the same idea from the outside in [Lab D01, §4 "The student survival kit"](../../01-first-steps/README.md#-4-the-student-survival-kit-real-apps-one-command-each): there `-p 127.0.0.1:8090:8080` meant "only my own laptop may knock". Today the same wall is built **inside** the container, by accident.
+You met the same idea from the outside in [Lab D01, §4 "The student survival kit"](../../01-first-steps/README.md#4-the-student-survival-kit-real-apps-one-command-each): there `-p 127.0.0.1:8090:8080` meant "only my own laptop may knock". Today the same wall is built **inside** the container, by accident.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Dev servers**: Flask, Vite, Rails and many others listen on `127.0.0.1` by default. They work on your laptop and go silent the day they're put in a container (developer).
 - **Kubernetes**: the same bug in a Pod. The Pod is `Running`, the Service has endpoints, and still nothing answers (developer, SRE, platform team).
 - **"Works from `exec`, fails from outside"** is a classic first-week-on-call mystery (SRE).
 
-## 💥 Break it
+## Break it
 ```bash
 python3 break/run.py
 ```
 The room should see the script finish happily ("container is running"). Now open http://localhost:8111 (playground: the port 8111 URL): the browser says the site **can't be reached** (or the connection was reset). Nothing in the script printed an error.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Ask the page directly.**
@@ -95,13 +95,13 @@ tcp        0      0 127.0.0.1:8000          0.0.0.0:*               LISTEN
 ```
 Local Address `127.0.0.1:8000`. A server that welcomes everyone would show `0.0.0.0:8000` here.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The `Dockerfile` starts the server with `--bind 127.0.0.1`. Inside a container, that means *"only answer connections coming from this same container"*. Traffic from your laptop, forwarded by `-p`, arrives on the container's network address, which the server isn't listening on, so nobody answers: the connection is reset, empty or refused, depending on your computer. The app is healthy; it is just listening on the wrong door.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 python3 fix/run.py
 ```
@@ -120,7 +120,7 @@ docker build -t d11-portfolio:1.0 fix
 docker run -d --name d11-portfolio -p 8111:8000 d11-portfolio:1.0
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 Run these in order, right after the fix:
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' localhost:8111
@@ -148,16 +148,16 @@ curl -s localhost:8111 | grep -o '<title>.*</title>'
 ```
 **Now the fun part.** Open http://localhost:8111 (playground: the port 8111 URL). Priya's portfolio loads: her three projects, and a contact line. Send the link to the person next to you. 🎉
 
-## 🎯 Key takeaways
+## What to remember
 - `-p HOST:CONTAINER` forwards traffic to the container's **network address**, not to "localhost inside the container".
 - An app bound to `127.0.0.1` accepts connections **only from inside its own container**. Bind `0.0.0.0` to accept forwarded traffic.
 - "Running" and "port published" don't mean "reachable". Test from inside (`docker exec`), then from outside, and compare.
 - Check `docker logs` and `netstat -tln`: they show the address the app really listens on.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Inside a container, listen on 0.0.0.0. 127.0.0.1 is a wall.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

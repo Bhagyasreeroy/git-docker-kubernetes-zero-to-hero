@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 Lakshmi runs the **Exam Week Board** (the college notice board for exam season), a page that lists exam timetables, hall allocations and where to get help. It is exam week, so everyone is looking at it. Last week the security team made the board run as a normal user, and Ravi fixed it (that story is [S4.5](../../5-notice-board-runasnonroot/README.md)). This week the security team is back with "the next step" for every app on the cluster, and Ravi adds it to the notice board's Deployment before lunch. The Pods now start, stop, start, stop, and the whole college is staring at an empty board again.
 
 ![Diagram: the setup for S4.x1, who talks to whom and what your mission is](../../../images/k22-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S4.x1](../../../images/k22-readonly-filesystem.svg)
 
@@ -29,12 +29,12 @@ A container's filesystem is the image's files, plus a thin writable layer on top
         + emptyDir mounted at a path  →  that one path is writable scratch space
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Hardened-cluster rules.** Hardening guides (such as the NSA/CISA Kubernetes hardening guidance) and admission policies (Kyverno or OPA rules) often require read-only root filesystems, so every team's Deployment must cope (platform team, security engineers, developers).
 - **Packaging an app for production.** Developers find out which paths their app really writes (logs, temp files, caches) and declare them as volumes (developer).
 - **Incident response.** When a container is compromised, a read-only filesystem stops the attacker from installing tools there (SRE, security team).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -48,7 +48,7 @@ kubectl logs visitor -n k-22-readonly-fs --tail=2
 ```
 (Times will differ.) You can follow it live with `kubectl logs -f visitor -n k-22-readonly-fs` and stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -65,9 +65,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc board -n k-22-readonly-fs -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc board -n k-22-readonly-fs`).
-- **Shortcut:** `python3 z2h.py open S4.x1` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S4.x1` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The container's filesystem is read-only, and nginx needs to write to `/tmp`. Before you look:
 1. Will the app start?
 2. What will `STATUS` say?
@@ -78,7 +78,7 @@ The container's filesystem is read-only, and nginx needs to write to `/tmp`. Bef
 2. `CrashLoopBackOff`.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. The visitor's log already told us the symptom: nobody answers.
 
 **1. What state are the Pods in?** Start with the Pods, always.
@@ -139,17 +139,17 @@ kubectl get deploy board -n k-22-readonly-fs -o jsonpath='{.spec.template.spec.c
 ```
 There is "the security team's next step": the container's root filesystem is read-only. The image was built for a normal user (that is why last week's fix works), but it still wants a writable `/tmp` for its pid file and temp folders. The setting and the app disagree, so nginx stops before it ever serves a page.
 
-## 🪤 The tempting wrong fix: turn the rule off
+## The tempting wrong fix: turn the rule off
 "Remove `readOnlyRootFilesystem`."
 It would start, and you would have thrown away a real protection: a read-only filesystem stops an attacker from writing to the container. (Text only.) The rule was right. The app just needs one writable place.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Deployment sets `readOnlyRootFilesystem: true` on the container, but nginx must create its temp folders (and its pid file) under `/tmp` when it starts. It cannot, exits with code 1, and Kubernetes restarts it again and again: `CrashLoopBackOff`. The policy is right, the page and the Service are fine. The app simply has no place to write.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-22-readonly-fs
@@ -193,7 +193,7 @@ kubectl apply -f app.yaml
 
 **Why not just turn `readOnlyRootFilesystem` off?** Because it would work, and that is the trap. The board would come up in seconds, and you would have quietly removed the security team's rule for this app. A read-only filesystem is one of the cheapest protections there is: the attacker who gets into this container cannot write tools or edit config anywhere except the small scratch folder you chose. The policy was right. What was missing was a scratchpad, so add the scratchpad.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -261,14 +261,14 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 ```
 (The port-forward terminal also prints `Handling connection for 8888`.) Or open http://localhost:8888 in your browser: click the tabs, and claim the scientific calculator. The page needs no internet. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 🎯 Key takeaways
+## What to remember
 - **`readOnlyRootFilesystem: true` makes the whole container filesystem read-only.** It protects you, and it also exposes every place your app quietly wrote to.
 - **`CrashLoopBackOff` plus `kubectl logs --previous` is the recipe.** The crashed run's last lines name the exact path.
 - **Find the writable paths one by one:** crash, read the path, mount an `emptyDir` there, repeat until quiet. Keep the list minimal.
 - **An `emptyDir` is scratch space that lives as long as the Pod.** It is wiped when the Pod is replaced, so never keep data you need in it.
 - Fix the app's needs, not the rule: turning the setting off is the wrong fix.
 
-## 🏋️ Now you try (optional, 3 minutes)
+## Now you try (optional, 3 minutes)
 1. After the fix, try to write a file inside the container's root filesystem, then inside the folder you gave an `emptyDir`:
    ```bash
    kubectl exec -n k-22-readonly-fs deploy/board -- sh -c 'echo hi > /etc/test && echo ok || echo blocked'
@@ -282,16 +282,16 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 2. It lives only as long as the Pod. A replaced Pod starts with an empty folder.
 </details>
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Read-only filesystems are great. Give apps a scratchpad for what they must write.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What does `readOnlyRootFilesystem` protect against?
 2. How do you give the app somewhere to write?
 3. Where does the writable space live, and how long does it last?

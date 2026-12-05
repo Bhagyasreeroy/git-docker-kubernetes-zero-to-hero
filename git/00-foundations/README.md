@@ -2,7 +2,7 @@
 
 > ⏱ 60–90 min · 🟢 Absolute beginner · no Git knowledge needed · hands-on starts in [G01](../01-first-repo/README.md)
 
-Every app you'll containerise in Track 1 and run on Kubernetes in Track 2 starts life as a **commit**. This module explains the **why** and the **mental model** in pictures. The labs that follow let you *live* it, as a new developer at **Vidyarthi Bhavan** 🥞, Bengaluru's legendary breakfast spot in Basavanagudi (serving benne dosas since 1943). *The website, team, prices and incidents in these labs are invented for teaching; they are not the restaurant's real systems.*
+Every app you'll put in a container in Track 1 and run on Kubernetes in Track 2 starts life as a **commit**. So before any commands, I want you to have the picture in your head of what Git is actually doing. That's this page: the *why*, in drawings. In the labs after it you live it, as the new developer at **Vidyarthi Bhavan** 🥞 in Basavanagudi, the place that has been serving benne dosa since 1943. *The website, team, prices and incidents in these labs are invented for teaching; they are not the restaurant's real systems.*
 
 By the end you'll be able to explain, without notes:
 - what problem version control solves, and the difference between Git and GitHub
@@ -41,12 +41,12 @@ resume_FINAL_really.docx
 resume_final_mom_edits(2).docx
 ```
 
-- **Which one did you send to the recruiter** last time when you applied for internship/job?
+- **Which one did you send to the recruiter** the last time you applied for an internship or a job?
 - **What did you change** for the DevOps role, and why?
 - Your mentor fixed a typo, but in **which copy**?
 - How do you get back the version from **before** you deleted that internship?
 
-That's life **without version control**. With Git, there's **one** `resume.md` and a history that answers every one of those questions: each change saved with **who, what, when and why**, and you can jump back to any of them.
+That's life **without version control**, and almost everyone has a folder like this. With Git there's **one** `resume.md`, and its history answers every one of those questions. Each change is saved with **who, what, when and why**, and you can jump back to any of them.
 
 ### Now multiply that by a whole team 👥
 
@@ -54,13 +54,13 @@ It was a chaotic Monday morning at **Vidyarthi Bhavan** in Basavanagudi.
 Online orders were exploding on Swiggy and Zomato. Customers weren't just ordering their usual breakfasts, they were buying 20 to 30 benne dosas at a time.
 At first, the proud management thought their legendary reputation had reached a new peak. Then they checked the website.
 
-Bengaluru’s most famous iconic crispy dosas were accidentally selling for just ₹1.🥞😱
+Their famous crispy benne dosa was selling for ₹1. One rupee. 🥞😱
 
 > 👩‍💼 **Owner:** Who changed the price?
 > 👩‍💻 **Lakshmi:** Not me. I only fixed the opening hours.
 > 🧑‍🎓 **Ravi (intern):** I just… tidied up the formatting?
 
-When several people edit the same files, nobody knows **which version is current, who changed what, or how to get yesterday's version back**, and someone's work gets overwritten every week. (You'll solve this exact mystery in G02.)
+This is what happens when several people edit the same files with no history. Nobody knows **which version is current, who changed what, or how to get yesterday's version back**, and every week someone's work quietly gets overwritten. (You'll solve this exact mystery yourself in G02.)
 
 > 🧠 **Remember:** version control is a **time machine plus a logbook** for your project.
 
@@ -77,7 +77,7 @@ When several people edit the same files, nobody knows **which version is current
 | Gives you | history, branches, merging | a shared copy, plus **pull requests, code review, issues, CI (Actions)** |
 | Analogy | 📸 the **camera** that takes the photos | 🖼️ the **shared online album** where the team views and comments on them |
 
-📜 *A tiny bit of history:* Linus Torvalds (who created Linux) wrote Git in **2005**, in about two weeks, to manage the Linux kernel's thousands of contributors. GitHub launched in **2008**. Today Git is used by the vast majority of software teams on Earth.
+📜 *A tiny bit of history:* Linus Torvalds (who created Linux) wrote Git in **2005**, in about two weeks, to manage the Linux kernel's thousands of contributors. GitHub came along in **2008**. Today it's hard to find a software team that doesn't use Git.
 
 ---
 
@@ -102,7 +102,7 @@ Think of taking a **group photo** 📸:
 2. **Staging area**: you choose **who's in the frame**. `git add` picks *exactly* which changes go into the next commit.
 3. **Repository**: *click!* `git commit` saves the photo in the album forever, with a caption (the message).
 
-Why the middle step? Because you often change five things but want to save them as **two clean, separate commits**.
+Why bother with the middle step? Because in real life you change five things in one sitting, and you want to save them as **two clean, separate commits** that each make sense on their own.
 
 > 🧠 **Remember:** `git status` tells you what's in each area **and what to do next**. Run it constantly.
 
@@ -133,7 +133,7 @@ Picture the **menu board on the wall** at Vidyarthi Bhavan 📋. Customers order
 
 > 🧠 **Remember:** never scribble on the wall menu. **Branch → work → merge.**
 
-> 🔀 **`git checkout` or `git switch`?** Both move between branches: `git checkout -b x` = `git switch -c x`. `switch` is the newer name (Git 2.23+). You'll see both at work. Comparison: [G03](../03-branches/README.md#-git-checkout-vs-git-switch-know-both) · [cheat sheet](../../cheatsheets/git.md)
+> 🔀 **`git checkout` or `git switch`?** Both move between branches: `git checkout -b x` = `git switch -c x`. `switch` is the newer name (Git 2.23+). You'll see both at work. Comparison: [G03](../03-branches/README.md#git-checkout-vs-git-switch-know-both) · [cheat sheet](../../cheatsheets/git.md)
 
 <details><summary>🔎 Under the hood (for the curious)</summary>
 
@@ -158,7 +158,7 @@ A branch isn't a copy of your files. It's just a **name that points at a commit*
 
 ![Team workflow](images/06-team-workflow.svg)
 
-Nobody at a serious company pushes straight to `main`. The **GitHub flow** (used, with small variations, almost everywhere):
+On a real team, nobody pushes straight to `main`. Most teams follow some version of the **GitHub flow**:
 
 1. **Task**: an issue or ticket says what to do
 2. **Branch**: `git branch feature/combo-offers` + `git checkout feature/combo-offers` (or both at once: `git checkout -b feature/combo-offers`)
@@ -204,13 +204,13 @@ And if you ever think you lost work: **`git reflog`** remembers everywhere you'v
 This is the end-to-end flow from the class slides:
 **source (Git) → CI (build, test, scan) → registry (versioned image) → deploy → feedback.**
 
-The **Git tag** `v1.4.2` becomes the **Docker image** `shop:1.4.2`, which **Kubernetes** rolls out. That's why this course starts here.
+The **Git tag** `v1.4.2` becomes the **Docker image** `shop:1.4.2`, and that's what **Kubernetes** rolls out. Everything downstream depends on Git, which is why the course starts here and not with Docker.
 
 ---
 
 ## 11. Recap, the final challenge, and the quiz
 
-### 🧠 The whole module on one card
+### The whole module on one card
 ```
 PROBLEM     which version? who changed it? how do I go back? who overwrote my work?
 GIT         a time machine + logbook (tool, offline) · GitHub = shared album + teamwork
@@ -223,7 +223,7 @@ CONFLICT    same line, two changes → a human decides
 UNDO        not pushed: rewrite freely · pushed: git revert · lost: git reflog
 ```
 
-### 🏆 Final challenge: explain Git to a 10-year-old in 3 minutes
+### Final challenge: explain Git to a 10-year-old in 3 minutes
 Cover: save points, branches as "trying something on a copy", and why the team doesn't all edit the same file at once.
 
 <details><summary>💬 One possible answer</summary>
@@ -235,7 +235,7 @@ Cover: save points, branches as "trying something on a copy", and why the team d
 > And when lots of people work on the same project, everyone has their own full copy. They send their changes to one shared place, and a friend checks the changes before they go in. If two people changed the very same sentence, Git asks them to decide together, instead of one person's work silently disappearing."
 </details>
 
-### 📝 Test yourself
+### Test yourself
 **[Take the G00 quiz →](quiz.md)** 30 questions with answers.
 
-➡️ **Next:** [G01: Day 1: Your First Repository](../01-first-repo/README.md). Time to open a terminal and start working at Vidyarthi Bhavan.
+➡️ **Next:** [G01 · Day 1: Your First Repository](../01-first-repo/README.md). Open a terminal. It's your first day at Vidyarthi Bhavan.

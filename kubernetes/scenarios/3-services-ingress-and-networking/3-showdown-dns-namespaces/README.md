@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 The platform team at a Bengaluru startup gives every team a shared Redis, so nobody runs their own. It lives in its own namespace, `k-12-dns-data`. Meera's "Cats vs Dogs" poll for the campus fest runs in `k-12-dns-app`, and her config says `REDIS_HOST=redis`. It worked perfectly on her laptop, where everything sat in one namespace. In the shared cluster the Redis Pod is healthy, the Service is there, and yet the poll says it cannot find Redis. Same cluster. Same name. "Never heard of it."
 
 ![Diagram: the setup for S3.3, who talks to whom and what your mission is](../../images/k12-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A **namespace** is a folder inside the cluster: it groups objects and keeps names from clashing. Two teams can both have a Service called `redis`, as long as they are in different namespaces. Every Service also gets a **DNS name**, and Kubernetes' DNS answers this question: "which IP is `redis`?"
 
 A Service's full name is `<service>.<namespace>.svc.cluster.local`. To save typing, every Pod gets a list of **search domains** in `/etc/resolv.conf`, and a short name like `redis` is tried against them, starting with the Pod's own namespace. So `redis` quietly means `redis.<my-own-namespace>.svc.cluster.local`.
@@ -29,12 +29,12 @@ Think of two offices in a company. Inside your office you can shout "Priya!" and
  The real one:  redis.k-12-dns-data.svc.cluster.local  -> 10.96.x.x
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Shared platform services** (databases, caches, message queues) that live in their own namespace while many teams' apps call them (developer, platform team).
 - **Moving a service to another namespace** during a re-organisation: callers using short names silently break (SRE, developer).
 - **Dev, staging and prod in one cluster**, where the same Service name exists in every namespace and a short name must never reach the wrong one (platform team).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -49,7 +49,7 @@ kubectl logs -f visitor -n k-12-dns-app
 ```
 You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -66,9 +66,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc showdown -n k-12-dns-app -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc showdown -n k-12-dns-app`).
-- **Shortcut:** `python3 z2h.py open S3.3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S3.3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The app is configured with the short name `redis`. Before you look:
 1. In which namespace is a short name looked up first?
 2. What do you expect the app to say?
@@ -79,7 +79,7 @@ The app is configured with the short name `redis`. Before you look:
 2. A name-resolution failure ("Name does not resolve"): it never got an address, which is different from "connection refused".
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What does Kubernetes say about the app?** Start with the Pods in both namespaces: this is the symptom.
@@ -149,7 +149,7 @@ kubectl exec -n k-12-dns-app deploy/showdown -- python -c "import socket;print(s
 ```
 The full name finds it right away.
 
-## 🪤 The tempting wrong fix: restart the app
+## The tempting wrong fix: restart the app
 "Maybe DNS was slow."
 ```bash
 kubectl delete pods -n k-12-dns-app -l app=showdown
@@ -157,7 +157,7 @@ kubectl logs -n k-12-dns-app -l app=showdown --tail=3
 ```
 The new Pod asks DNS for the same short name from the same namespace and gets the same answer. DNS was not slow, it was correct: no Service called `redis` exists *there*.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The app's setting is `REDIS_HOST=redis`, a **short name**. Short names are expanded with the search domains in the Pod's `/etc/resolv.conf`, and the first one is the Pod's own namespace: `redis.k-12-dns-app.svc.cluster.local`. The Redis Service lives in another namespace, `k-12-dns-data`, so DNS answers "no such name". Nothing is broken in Redis or in the network. The fix is to use the full name `redis.k-12-dns-data.svc.cluster.local`.
@@ -165,7 +165,7 @@ The app's setting is `REDIS_HOST=redis`, a **short name**. Short names are expan
 ![Diagram: the short name redis is searched only in the app's own namespace; the full name reaches the other namespace](../../images/k12-dns-namespaces.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-12-dns-app
@@ -192,7 +192,7 @@ kubectl apply -f app.yaml
 ```
 Kubernetes starts a new Pod with the new setting and removes the old one. Wait about ten seconds for the new Pod to become `1/1` before you start verifying.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -256,22 +256,22 @@ cats
 ```
 Or open http://localhost:8888 in your browser and vote. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 🎯 Key takeaways
+## What to remember
 - **A Service name is only short inside its own namespace.** `redis` means `redis.<my-namespace>.svc.cluster.local`.
 - **Across namespaces, use the full name:** `<service>.<namespace>.svc.cluster.local`. Often `<service>.<namespace>` is enough too, but the full name leaves no doubt.
 - **"Running" is not "working".** Without a readiness probe, Kubernetes shows `1/1 Running` while the app cannot reach its database.
 - Debug path: the app's log (`Name does not resolve`) → `gethostbyname` from inside the Pod → `get svc -A | grep` (which namespace?) → `/etc/resolv.conf` (the search domains).
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Names are local. Addresses are global. Use the full name across namespaces.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What is the full name of a Service?
 2. How do "Name does not resolve" and "connection refused" differ?
 3. Why did it work on the laptop?

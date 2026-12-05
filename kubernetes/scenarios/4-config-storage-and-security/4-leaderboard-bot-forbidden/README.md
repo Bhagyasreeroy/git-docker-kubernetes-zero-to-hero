@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl, Kubernetes versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
-It's hackathon night at the college. Ravi writes a small "leaderboard bot" that asks the Kubernetes API, every 5 seconds, "which player Pods are alive?" and shows the count on the big screen. He deploys it, the Pod is `Running`, no restarts, everything green. The screen stays empty. Lakshmi checks the logs and sees the bot is being told, politely and again and again: *forbidden*. The bot did log in. It just isn't allowed to do anything.
+## The story
+It's hackathon night on campus. Ravi writes a small "leaderboard bot" that asks the Kubernetes API, every 5 seconds, "which player Pods are alive?" and shows the count on the big screen. He deploys it, the Pod is `Running`, no restarts, everything green. The screen stays empty. Lakshmi checks the logs and sees the bot is being told, politely and again and again: *forbidden*. The bot did log in. It just isn't allowed to do anything.
 
 ![Diagram: the setup for S4.4, who talks to whom and what your mission is](../../images/k14-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Programs inside a cluster often need to talk to the Kubernetes API itself (CI deployers, operators, monitoring agents). Kubernetes asks two separate questions, in this order:
 
 1. **Authentication: who are you?** Every Pod runs as a **ServiceAccount**, an ID card for programs. Kubernetes puts its token inside the Pod (`/var/run/secrets/kubernetes.io/serviceaccount/`). A valid token answers "who".
@@ -29,18 +29,18 @@ Think of a college campus. The ID card gets you through the main gate (authentic
 
 HTTP **401** means "I don't know who you are". HTTP **403** means "I know exactly who you are, and the answer is no".
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A CI/CD deployer or Helm job** moved to a new namespace or cluster: it worked yesterday, today it gets 403 (developer, platform team).
 - **An operator or controller** (cert-manager, an autoscaler, a database operator) that reads or creates objects and was installed without its Roles (SRE, platform team).
 - **A monitoring agent** that must list Pods and Nodes to show a dashboard, which should have read-only permission and nothing more (SRE).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
 What the room should see: the script says the bot is running, but the leaderboard stays empty. There is **no web page and no port to open** in this scenario (the bot is not a web app), so everything we do happens in the terminal with `logs` and `kubectl auth can-i`.
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The bot has a valid identity but no permissions. Before you look:
 1. Will the error be 401 or 403?
 2. Which objects would grant it permission?
@@ -51,7 +51,7 @@ The bot has a valid identity but no permissions. Before you look:
 2. A Role (what is allowed) and a RoleBinding (who gets it).
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Is the bot alive?** Check the Pods first: this is the symptom.
@@ -98,11 +98,11 @@ No resources found in k-14-forbidden namespace.
 ```
 No Role, no RoleBinding. Nobody ever granted this ServiceAccount anything. (The ServiceAccount itself does exist: `kubectl get serviceaccount -n k-14-forbidden` shows `leaderboard-bot` next to `default`.)
 
-## 🪤 The tempting wrong fix: give it cluster-admin
+## The tempting wrong fix: give it cluster-admin
 "Just give the bot admin rights."
 That would make the 403 disappear, and it would also let the bot read every Secret and delete every workload in the cluster, to fix a bot that only needed to list Pods. (Text only: a cluster-wide binding is the kind of thing you should not leave behind.) Least privilege means granting exactly what the error message asked for: `list` on `pods`.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The bot authenticates fine as the ServiceAccount `leaderboard-bot`, but RBAC **denies by default**. No Role grants `list` on `pods`, and no RoleBinding connects such a Role to the ServiceAccount, so the API server answers **403 Forbidden** to every request. The message told us everything: who (`system:serviceaccount:k-14-forbidden:leaderboard-bot`), the verb (`list`), the resource (`pods`) and the namespace (`k-14-forbidden`).
@@ -110,7 +110,7 @@ The bot authenticates fine as the ServiceAccount `leaderboard-bot`, but RBAC **d
 ![Diagram: the ServiceAccount exists but there is no RoleBinding or Role, so the API server answers 403 Forbidden](../../images/k14-rbac-chain.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, start the live view in a **second terminal** to watch the bot change its mind:
 ```bash
 kubectl logs -f bot -n k-14-forbidden
@@ -162,7 +162,7 @@ role.rbac.authorization.k8s.io/pod-reader created
 rolebinding.rbac.authorization.k8s.io/leaderboard-bot-reads-pods created
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 There is no web page to open, so we read the proof. What does the bot say now?
@@ -203,7 +203,7 @@ rolebinding.rbac.authorization.k8s.io/leaderboard-bot-reads-pods   Role/pod-read
 ```
 (The time and age will differ.)
 
-## 🎯 Key takeaways
+## What to remember
 - **Authentication** answers "who are you?" (the ServiceAccount token). **Authorisation** answers "what may you do?" (RBAC). 401 is the first failing, 403 is the second.
 - A ServiceAccount can do **nothing** until a Role is granted through a RoleBinding. Role = the list of permissions, RoleBinding = who gets it.
 - The 403 message names the **who, the verb and the resource**. Copy them into your Role.
@@ -211,15 +211,15 @@ rolebinding.rbac.authorization.k8s.io/leaderboard-bot-reads-pods   Role/pod-read
 - Debug path: `logs` (read the 403) → `auth can-i … --as=…` → `get role,rolebinding -n …`.
 - Grant the minimum (`get`, `list` on `pods`, one namespace). Never reach for `cluster-admin` to make an error go away.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > 403 tells you exactly what's missing: verb, resource, who. Grant only that.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What is the difference between a 401 and a 403?
 2. Which three objects make a permission work?
 3. What does `kubectl auth can-i` do?

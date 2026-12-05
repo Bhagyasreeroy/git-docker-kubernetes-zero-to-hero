@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 Priya looks after the hostel's **Notice Board** page: the mess menu, the laundry slots and the quiet-hours reminder. This semester the warden wants to see who actually visits it, so Ravi adds a second container to the same Pod: a small helper that follows the web server's access log and prints each line, the first step towards "ship the logs to a central place". He deploys it and runs `kubectl get pods`. The Pod says `1/2`. The website is down, but when Ravi reads the server's logs, nginx looks perfectly happy. Half ready. Fully confusing.
 
 ![Diagram: the setup for S1.x3, who talks to whom and what your mission is](../../../images/k29-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A Pod can hold **more than one container**. They run side by side on the same node, share the Pod's network, and can share folders (volumes). A common recipe is a **sidecar**: the main container does the job (here: nginx serves the page), and a helper container does a chore next to it (here: follow the log file). They talk through a folder both can see, an `emptyDir` (scratch space that lives as long as the Pod).
 
 - The `READY` column in `kubectl get pods` counts **containers**: `1/2` means "one of the two containers is ready".
@@ -32,12 +32,12 @@ Analogy: a shop with a cashier and a guard. The shop only opens when both have s
  Pod Ready = web ready AND log-shipper ready   ->   1/2 = not Ready = the Service sends nothing here
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Log and metrics sidecars.** A helper container ships logs or metrics next to the app (a log agent, an exporter). If the helper breaks, the whole Pod can turn unready (SRE, platform team).
 - **Service-mesh proxies.** Mesh tools add a proxy container to every Pod; when it is not ready, the app container is fine, but the Pod gets no traffic (platform team, developer).
 - **On-call debugging.** `kubectl logs` on a Pod with several containers shows only one container's story. The key skill is asking the right container (SRE, developer).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -52,7 +52,7 @@ kubectl logs visitor -n k-29-sidecar --tail=3
 ```
 (Times will differ.) You can follow it live with `kubectl logs -f visitor -n k-29-sidecar` and stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -69,9 +69,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc notice -n k-29-sidecar -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc notice -n k-29-sidecar`).
-- **Shortcut:** `python3 z2h.py open S1.x3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S1.x3` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 A helper container waits for a log file with the wrong name. Before you look:
 1. What will `READY` show for the Pod?
 2. Will the web page work?
@@ -82,7 +82,7 @@ A helper container waits for a log file with the wrong name. Before you look:
 2. No: a Pod is only Ready when *all* its containers are, so the Service sends it nothing.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. The visitor's log already told us the symptom: nobody answers.
 
 **1. What state are the Pods in?** Start with the Pods, always.
@@ -180,7 +180,7 @@ kubectl get deploy notice -n k-29-sidecar -o jsonpath='{.spec.template.spec.cont
 ```
 The helper is told to follow `/logs/acess.log`. Read it slowly against `access.log`.
 
-## 🪤 The tempting wrong fix: ignore the helper
+## The tempting wrong fix: ignore the helper
 "The web server is fine. The helper is just logging, so leave it."
 ```bash
 kubectl delete pods -n k-29-sidecar -l app=notice
@@ -188,7 +188,7 @@ kubectl get pods -n k-29-sidecar
 ```
 A new Pod comes up `1/2` again. The helper is not optional: one unready container keeps the whole Pod out of the Service, however healthy the web container is.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The `log-shipper` container's setting `LOG_FILE` has a typo: `acess.log` instead of `access.log`. The web container writes `access.log`, so the helper's `tail -F` waits for a file that never appears, and its readiness check (`test -f` on the same wrong name) keeps failing. One unready container makes the whole Pod `1/2`, the Pod is not Ready, and the Service has no endpoints. nginx was fine all along.
@@ -196,7 +196,7 @@ The `log-shipper` container's setting `LOG_FILE` has a typo: `acess.log` instead
 ![Diagram: the web container is Ready, the log-shipper is not, so the Pod is 1/2 and the Service has no endpoints](../../../images/k29-half-ready-pod.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-29-sidecar
@@ -234,7 +234,7 @@ By hand (this replaces `python3 run.py`, so you don't need to run both): from th
 kubectl apply -f app.yaml
 ```
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -305,30 +305,30 @@ kubectl logs notice-578487d68c-7qj2z -n k-29-sidecar -c log-shipper | grep curl
 ```
 (The `curl/…` version will differ on your computer.) Or open http://localhost:8888 in your browser: pick a day on the mess menu, book a laundry slot, and watch the quiet-hours countdown. The page needs no internet. Each reload adds a line to the helper's log. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../../19-observability/README.md)), watch a Pod that is half ready as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 kube_pod_container_status_ready{namespace="k-29-sidecar"}
 ```
 One series per container: the app container reads 1, the sidecar reads 0. The Pod as a whole is not Ready until every container is.
 
-## 🎯 Key takeaways
+## What to remember
 - **`READY 1/2` counts containers.** The Pod is Ready only when all of them are, and a Service sends traffic only to Ready Pods.
 - **"The web server is fine but the site is down" can be a helper's fault.** One unready sidecar takes the whole Pod out of the Service.
 - **A failing readiness check never restarts anything.** It only takes the Pod out of the Service. Restarts come from a crash or a failing liveness probe, which is why `RESTARTS` stayed at 0 here.
 - **Every container has its own logs.** `kubectl logs <pod>` may quietly show just one (or refuse, on older kubectl). Use `-c <name>`, or `--all-containers --prefix` for everyone.
 - **`tail -F` waits instead of failing.** A container can be `Running`, restart zero times and still be stuck; the readiness check is what tells you.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > In a multi-container Pod, every container tells its own story. Name the one you're asking.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What does `READY 1/2` mean?
 2. How do you read the logs of one container in a multi-container Pod?
 3. Why does one unready container stop the whole Pod?

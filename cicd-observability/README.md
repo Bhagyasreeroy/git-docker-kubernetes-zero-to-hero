@@ -23,7 +23,7 @@ Along the way:
 ## Who this is for
 Anyone can follow this track. If you can run `docker run` ([D01](../docker/01-first-steps/README.md)) and `git commit` ([G01](../git/01-first-repo/README.md)), you are ready. Never used Compose? Skim [D08](../docker/08-compose/README.md) first (20 minutes).
 
-## 🗺️ The journey
+## The journey
 
 | Lab | You will… | The moment it clicks | Time |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Anyone can follow this track. If you can run `docker run` ([D01](../docker/01-fi
 
 > **Suggested path:** C00 → C01 → C02–C05 (then **Ship It**) → C06–C09 (then **See Everything**). The labs teach one topic at a time on the same running stack; the projects make you assemble and operate it end to end. In a hurry? Do the two projects: each one's README links to the lab that explains every step.
 
-## ✅ Syllabus coverage (nothing left out)
+## Syllabus coverage (nothing left out)
 
 | Topic | Where you learn and practise it |
 |---|---|
@@ -65,7 +65,7 @@ Anyone can follow this track. If you can run `docker run` ([D01](../docker/01-fi
 | CI/CD pipelines with Jenkins and GitHub Actions or GitLab CI | [Ship It](compose-edition/ship-it/README.md) |
 | Prometheus, Alertmanager and Grafana for application observability | [See Everything](compose-edition/see-everything/README.md) |
 
-## 🏁 Run the two projects (the commands, in order)
+## Run the two projects (the commands, in order)
 > 💻 **Best way to learn: run it on your own computer** in a kind cluster that stays up until you stop it. [Step-by-step guide](local-cluster/README.md) (`./cicd-observability/scripts/local-cluster.sh check` first tells you whether your machine can run it).
 
 **First time on this machine?** Get the course (if the folder already exists, git says so and you can ignore that) and go into it. Do NOT use `--depth`: Jenkins needs the full history.
@@ -83,7 +83,7 @@ git pull
 ./cicd-observability/scripts/forward.sh start          # open the doors: Jenkins :8081, Git :3001
 ./cicd-observability/scripts/new-app-repo.sh           # your own repo, pushed to the in-cluster Git server
 ```
-Then open Jenkins (http://localhost:8081, admin / `z2h-jenkins`) → **chai-stall → ci-cd → Build with Parameters** and follow [the project's phases](projects/ship-it/README.md#-the-phases).
+Then open Jenkins (http://localhost:8081, admin / `z2h-jenkins`) → **chai-stall → ci-cd → Build with Parameters** and follow [the project's phases](projects/ship-it/README.md#the-phases).
 **Check:** `./cicd-observability/projects/ship-it/scripts/verify.sh 3` · **Clean up:** `./cicd-observability/scripts/k8s-down.sh -y`
 
 ### See Everything (observability): about 2.5 GB free
@@ -103,7 +103,7 @@ $GD recover
 
 **Confirmed on a real cluster so far:** Ship It through the staging deploy (the approval, production release, blue/green and canary stages are not yet confirmed); See Everything: install, every check, and the `errors` incident with its alert email (the other four incidents are not yet confirmed).
 
-## 🧰 Before you start (10 minutes)
+## Before you start (10 minutes)
 ```bash
 git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git     # skip if you already have it. Do NOT use --depth: Jenkins needs the full history
 cd git-docker-kubernetes-zero-to-hero
@@ -128,7 +128,7 @@ cd git-docker-kubernetes-zero-to-hero
 
 > The passwords are for a lab on your own laptop. Never use fixed passwords like these for anything real: [C04](C04-artifacts-secrets-security/README.md) shows what to do instead.
 
-## ☕ The star of the show: the Chai Stall
+## The star of the show: the Chai Stall
 Every lab uses one small service, [`app/`](app/): ~230 lines of standard-library Python, no `pip install`. It behaves like a real production service:
 
 | Endpoint | What it shows |
@@ -143,7 +143,7 @@ Every lab uses one small service, [`app/`](app/): ~230 lines of standard-library
 
 Run its tests: `cd cicd-observability/app && python3 -m unittest discover -s tests -v`
 
-## 📁 What is where
+## What is where
 ```
 cicd-observability/
 ├── README.md                    you are here
@@ -156,12 +156,12 @@ cicd-observability/
     └── see-everything/  Prometheus · Alertmanager · Grafana · Loki · Alloy · Jaeger · Mailpit · runbook
 ```
 
-## 🧭 How every lab is built
+## How every lab is built
 🎯 what you'll learn → 🧠 the concept in 60 seconds (with a diagram) → 🧪 hands-on steps with expected output → 🏭 what changes in production → 🏆 a challenge (answer hidden) → ✅ checkpoint quiz (answers hidden) → 🧹 cleanup
 
 Projects add one thing: after each phase, run `./scripts/verify.sh N` and get a ✔ or ✖ with a hint. Nobody has to guess whether they did it right.
 
-## 🧹 Cleaning up (always safe, never touches your other labs)
+## Cleaning up (always safe, never touches your other labs)
 ```bash
 cd cicd-observability/compose-edition/ship-it
 ./deploy/deploy.sh clean          # removes the app containers the pipeline deployed (they are not part of Compose)
@@ -171,5 +171,5 @@ docker compose down -v            # (add -f docker-compose.shipit.yml if you use
 docker image prune -f
 ```
 
-## 🔭 Where next
+## Where next
 [K19](../kubernetes/19-observability/README.md) and [K20](../kubernetes/20-projects/README.md) run the same ideas **inside Kubernetes**: Jenkins agents as Pods, `kube-prometheus-stack`, alerts about Deployments. After this track, those labs will read like old friends.

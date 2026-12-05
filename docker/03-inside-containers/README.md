@@ -2,13 +2,15 @@
 
 > ⏱ 45 min · 🟢 Beginner
 
-## 🎯 What you'll learn
+Now we meet the app you'll use for the rest of the course. If you're in a class, everyone votes from their phones while you poke at the container from the terminal. And at the end, something goes wrong on purpose. Don't skip the last step.
+
+## What you'll learn
 - Run the course app, **🐱 Cats vs 🐶 Dogs**, and vote from your browser (and your phone!)
 - Publish ports with `-p` and understand why "running" isn't "reachable"
 - The five debugging commands you'll use forever: `logs`, `exec`, `inspect`, `stats`, `cp`
 - Why votes **vanish** when a container is replaced. Hold on to that cliffhanger.
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 ```
   your laptop                     container
  ┌────────────────┐  -p 8080:8080 ┌───────────────────┐
@@ -18,7 +20,7 @@
 ```
 A container has its **own private network**. Its port 8080 is invisible from outside until you **publish** it.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Build the app (one time)
 From the repository root:
@@ -114,17 +116,17 @@ Refresh the browser. **Every vote is gone.** 😱
 
 The UI already warned you: *"⚠️ votes in this container's memory"*. A container's memory and writable layer die with it. How do real apps survive deploys, crashes, and restarts? → **Labs D06–D08.**
 
-## 🏭 In production
+## In production
 - **Investigate with `exec`, never repair with it.** Changes made inside a container vanish when it's replaced, and nobody knows they happened.
 - Log platforms (Loki, ELK, CloudWatch, Datadog) collect container **stdout/stderr**. Apps that log to files inside the container are invisible to them.
 - `docker inspect` settles arguments: it shows what is *actually* configured.
 
-## 🏆 Challenge
+## Challenge
 1. Run a second copy on port 8081 with a different title: `-e TITLE="Tea vs Coffee" -e VOTE_OPTIONS="tea:🍵:Tea,coffee:☕:Coffee"`. Two apps, one image.
 2. Start a third copy on port 8080 again. Read the error. (This is [scenario D02](../scenarios/02-port-clash/README.md).)
 3. Using only `docker inspect`, find which command the container runs.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. In <code>-p 9000:8080</code>, which port do you open in the browser?</summary>
 
 `9000`, the host side. The format is `HOST:CONTAINER`.
@@ -134,9 +136,9 @@ The UI already warned you: *"⚠️ votes in this container's memory"*. A contai
 They were stored in the container's process memory. Removing the container destroyed it, and the new container started empty.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f showdown hidden 2>/dev/null
 ```
 
-➡️ Next: [D04: Your First Dockerfile](../04-first-dockerfile/README.md)
+➡️ Next: [D04 · Your First Dockerfile](../04-first-dockerfile/README.md)

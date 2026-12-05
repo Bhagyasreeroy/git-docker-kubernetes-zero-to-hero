@@ -54,6 +54,6 @@ Metrics describe **a system, not people**: never use them to rank engineers. Use
 ## 5. Failure analysis: the habit that compounds
 Read the four [case files](../projects/production-ready/docs/case-files.md), then write one for **your own** drill failure in five lines: *what happened · chain of small causes · what the system allowed · the missing lock · the drill that practises it.* A good postmortem is **blameless** ("how did the system let a tired person do that?") and ends with actions that have **owners and dates**.
 
-## ✅ You can now
+## You can now
 State RPO/RTO for a service · run and verify a restore · list the layers of security and say which stops what · read a cost report and automate a saving · compute and interpret DORA.
 **Next:** [O06 managed Kubernetes](../O06-managed-kubernetes/README.md), then the final drill: `gameday.sh all`.

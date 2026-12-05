@@ -2,14 +2,14 @@
 
 > ⏱ 60 min · 🟡 Intermediate · Concept: [how real teams ship a change](../00-foundations/README.md#7-how-real-teams-ship-a-change)
 
-## 📖 The story
+## The story
 After the ₹1 benne dosa incident (G02), the owner made a new rule:
 
 > *"Nothing reaches the live menu unless a second person has checked it, and the robot is happy."*
 
 Welcome to **pull requests (PRs)**: the way almost every software team merges code. Today you'll launch **combo offers** through the full flow: branch → push → PR → automated check → review → fix → approve → merge.
 
-## 🚀 Start here
+## Start here
 From the course repo:
 ```bash
 export Z2H=$PWD                      # remember where the course repo is: we'll use its check script
@@ -17,7 +17,7 @@ export Z2H=$PWD                      # remember where the course repo is: we'll 
 ```
 Two terminals: **YOU** (`~/z2h-git/cafe`) and **LAKSHMI** (`~/z2h-git/lakshmi`). Run the `export Z2H=…` line in the YOU terminal.
 
-## 🧪 Part 1: The full flow, offline
+## Part 1: The full flow, offline
 
 ### Step 1: Branch and build the feature (YOU)
 ```bash
@@ -108,7 +108,7 @@ git log --oneline -4
 ```
 🎉 You just shipped a feature exactly the way professional teams do.
 
-## 🌐 Part 2: The same flow on real GitHub (optional, 15 min)
+## Part 2: The same flow on real GitHub (optional, 15 min)
 Needs a free GitHub account and the GitHub CLI (`gh auth login`).
 ```bash
 cd ~/z2h-git/cafe
@@ -131,20 +131,20 @@ In the browser, explore **Files changed**: click a line number to leave a commen
 
 Now even *you* can't push straight to `main`. That's the point.
 
-## 🔀 Three ways to merge a PR
+## Three ways to merge a PR
 | GitHub button | Result | Teams pick it when… |
 |---|---|---|
 | **Create a merge commit** | all commits + a merge commit | they want the full history of each PR |
 | **Squash and merge** | the whole PR becomes **one** commit on main | they want a clean, one-line-per-feature history (very popular) |
 | **Rebase and merge** | commits replayed on top, no merge commit | they want a linear history but keep individual commits |
 
-## 🏭 At work
+## At work
 - **Small PRs get better reviews.** 200 lines get real feedback; 2,000 lines get "LGTM 👍" (looks good to me) and bugs.
 - Review the **code, not the person**: "This price looks off. Did you mean ₹260?" beats "Wrong again."
 - `CODEOWNERS` files auto-request the right reviewers; PR templates pre-fill the What / Why / How-to-test sections.
 - Most CI checks you'll see: build, unit tests, linting, security scans, and in later tracks, **building the Docker image**.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why did the robot catch the typo before Lakshmi did, and why do we still need Lakshmi?</summary>
 
 Automated checks are fast and never get tired, but they only catch what they were programmed to look for. Humans catch logic, intent and design problems (the "Valid until" suggestion) that no script knows about.
@@ -154,4 +154,4 @@ Automated checks are fast and never get tired, but they only catch what they wer
 No. Push more commits to the **same branch** and the PR updates automatically.
 </details>
 
-➡️ Next: [G07: Release Day & the Friday Incident](../07-release-and-incident/README.md)
+➡️ Next: [G07 · Release Day & the Friday Incident](../07-release-and-incident/README.md)

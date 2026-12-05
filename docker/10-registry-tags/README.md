@@ -2,20 +2,22 @@
 
 > ⏱ 35 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+An image on your laptop is useless to a server. This lab is about getting images from where you built them to where they run, and about why `latest` has caused more "but it worked yesterday" incidents than almost anything else.
+
+## What you'll learn
 - What a registry is and why teams store images there
 - Tagging strategies that work in production (semver, Git SHA) and why `latest` doesn't
 - Run your **own private registry** locally; push and pull
 - Digests: pin the exact image you tested
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 ```
   laptop / CI ── docker push ──▶  Registry  ── docker pull ──▶ servers / Kubernetes nodes
                                 (Docker Hub, GHCR, ECR, GCR, ACR, Harbor...)
 ```
 An image only exists on the machine that built it until you **push** it somewhere other machines can **pull** from. A Kubernetes cluster can't run an image that lives only on your laptop.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Run a private registry
 ```bash
@@ -76,7 +78,7 @@ docker tag z2h/api:1.0 <your-dockerhub-user>/z2h-api:1.0.0
 docker push <your-dockerhub-user>/z2h-api:1.0.0
 ```
 
-## 🏭 A tagging strategy that works
+## A tagging strategy that works
 | Tag | Example | Mutable? | Used for |
 |---|---|---|---|
 | Git SHA | `api:3f9c2ab` | no (by convention) | every CI build; full traceability to the commit |
@@ -86,7 +88,7 @@ docker push <your-dockerhub-user>/z2h-api:1.0.0
 
 Typical CI flow: **build once** → tag with Git SHA → test → scan → promote the **same digest** to staging and prod by adding tags. Never rebuild for production.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Kubernetes reports <code>ErrImagePull</code> for an image you built locally. Why?</summary>
 
 The cluster nodes pull from a registry. Your local image isn't in any registry they can reach. Push it, or load it into the local cluster (see <code>scripts/load-image.sh</code>).
@@ -96,10 +98,10 @@ The cluster nodes pull from a registry. Your local image isn't in any registry t
 A tag is a human-friendly pointer that can be moved to new content. A digest is the content's SHA-256 hash and always refers to exactly the same image.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f registry fromreg bydigest 2>/dev/null
 docker rmi localhost:5001/z2h/api:1.0.0 localhost:5001/z2h/api:1.0 localhost:5001/demo:latest 2>/dev/null
 ```
 
-➡️ Next: [D11: Resource Limits & Container Security](../11-limits-security/README.md)
+➡️ Next: [D11 · Resource Limits & Container Security](../11-limits-security/README.md)

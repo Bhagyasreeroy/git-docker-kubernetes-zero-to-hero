@@ -4,14 +4,14 @@
 >
 > This lab ends with a **game day**: three incidents, a timeline, a postmortem.
 
-## 🎯 What you'll learn
+## What you'll learn
 - Choose good **SLIs**, set an **SLO**, and tell it apart from an **SLA**
 - Calculate an **error budget** and watch it burn
 - Understand **burn-rate alerts** with two windows, and why they beat "error rate above X%"
 - Run incidents: **detect → triage → mitigate → resolve → postmortem**, with a runbook
 - Measure your own **time to detect** and **time to mitigate**
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ An SLI is **a ratio of good events to all valid events**: always between 0 and 1
 
 Notice what is **not** an SLI: CPU, memory, queue depth. Those are *causes* you watch on a dashboard. SLIs measure *what users feel*.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: See the SLIs (10 min)
 Open Prometheus (http://localhost:9090) and run these. With the stall healthy, expect a good picture:
@@ -110,7 +110,7 @@ docker compose start chai-1 chai-2 loadgen
 Note the **time**: that is *t = 0, "the change"*.
 
 ---
-#### 🚨 Incident 1: "Orders are failing"
+#### Incident 1: "Orders are failing"
 **The trigger** (the "bad release", pretended with chaos):
 ```bash
 for p in 8091 8092; do curl -s -X POST "localhost:$p/chaos?error_rate=0.5"; done
@@ -134,7 +134,7 @@ Now **do not look at what you typed**. You are on call: wait for the page.
 </details>
 
 ---
-#### 🚨 Incident 2: "Customers are waiting"
+#### Incident 2: "Customers are waiting"
 Let the dashboard settle for a minute, then:
 ```bash
 for p in 8091 8092; do curl -s -X POST "localhost:$p/chaos?latency_ms=700"; done
@@ -151,12 +151,12 @@ for p in 8091 8092; do curl -s -X POST "localhost:$p/chaos?latency_ms=700"; done
 </details>
 
 ---
-#### 🚨 Incident 3: "An instance is gone"
+#### Incident 3: "An instance is gone"
 ```bash
 docker compose stop chai-2
 ```
 1. **Detect** (~40 s): `[FIRING] ChaiStallInstanceDown (critical)`. The alert names the instance (`chai-2 is down`).
-2. **Triage**: customers can still order (chai-1 serves everyone), so the *availability SLI* is fine, but you are now **one failure from a full outage**: capacity and redundancy are gone. *That* is why it is critical though the SLO is intact. Check *Instances up = 1* on the dashboard, and that *Requests / s* is still flowing: chai-1 is carrying everything.
+2. **Triage**: customers can still order (chai-1 serves everyone), so the *availability SLI* is fine. But you are now **one failure away from a full outage**, because the spare capacity is gone. *That's* why it's critical even though the SLO is still intact. Check *Instances up = 1* on the dashboard, and that *Requests / s* is still flowing: chai-1 is carrying everything.
 3. **Mitigate**: `docker compose start chai-2`.
 4. **Confirm**: `[RESOLVED]` email, *Instances up = 2*.
 
@@ -167,7 +167,7 @@ docker compose stop chai-2
 </details>
 
 ---
-#### ✅ Check your game day
+#### Check your game day
 ```bash
 ./scripts/verify.sh 6          # a [FIRING] email arrived, and a [RESOLVED] one followed
 ```
@@ -195,14 +195,14 @@ Note the **tone**: nobody is blamed; every action changes the *system* so the sa
 
 The gap between them (99.9% vs 99.5%) is your **early warning**: you notice and fix things while you still owe nobody anything. Also notice the SLA says *"measured how, over what period, excluding what"*: ambiguity in a contract is expensive.
 
-## 🏭 In production
+## In production
 - Start with **two or three SLOs per user-facing service** (availability, latency, maybe freshness). More is noise.
 - Review SLO attainment **monthly** with product: *budget left → ship faster; budget gone → reliability work gets priority.* That is the cultural point of an error budget.
 - **Alert on burn rate**, keep cause-based alerts for dashboards, and have a **runbook link in every alert**.
 - Run **game days** regularly (and chaos engineering in staging): practice makes the real 3 a.m. page boring. Keep incident roles clear: **incident commander**, **ops lead**, **communications lead**.
 - Keep a **blameless postmortem** habit, and *track the action items to completion*: a postmortem whose actions are never done is theatre.
 
-## 🏆 Challenge
+## Challenge
 Your SLO is **99.9% over 30 days**. (a) What *fast-burn threshold* (as an error ratio) corresponds to a 14.4× burn? (b) The service has been failing 0.5% of requests, steadily, for 3 days. Is the SLO in danger? Which of your two alerts catches it?
 
 <details><summary>Check your answer</summary>
@@ -211,7 +211,7 @@ Your SLO is **99.9% over 30 days**. (a) What *fast-burn threshold* (as an error 
 (b) 0.5% is a **5× burn** (0.005 ÷ 0.001). At 5× the 30-day budget is gone in **6 days**; after 3 days **half is already spent**. The SLO is in danger. The fast-burn alert (1.44%) stays silent; the **slow-burn** alert (≥ 3×) catches it: exactly what it is for. A "page when errors > 1%" alert would never have fired, and the budget would be exhausted on day 6.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Which is an SLI: "CPU under 80%", "99% of orders succeed", or "orders succeed in under 250 ms"?</summary>
 
 The latter two are SLO *statements* built on SLIs (good/valid ratios of user-visible events). CPU is not an SLI; users do not feel CPU.
@@ -232,7 +232,7 @@ It makes the alert **stop** soon after the problem is fixed (and avoids paging f
 By agreement, risky changes pause: freeze feature releases, spend the time on reliability (the thing that burned the budget) until the budget recovers. This turns "reliability vs speed" from an argument into a rule.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 for p in 8091 8092; do curl -s -X POST "localhost:$p/chaos/reset"; done
 docker compose start chai-1 chai-2 loadgen

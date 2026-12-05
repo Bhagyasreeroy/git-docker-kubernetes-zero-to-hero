@@ -149,7 +149,7 @@ Close with the checklist on screen: *"Every line on this list is something you *
 
 ---
 
-## 🧯 When things go wrong on stage (they will, and that's a gift)
+## When things go wrong on stage (they will, and that's a gift)
 | Problem | Turn it into a lesson |
 |---|---|
 | Image pull is slow | *"This is why we pre-pull and why image size matters"* → preview of Lab D05. Instructor: run `docker/scenarios/preload.sh` (Kubernetes: `kubernetes/scenarios/preload.sh`) the day before ([Docker checklist](docker/scenarios/README.md), [Kubernetes checklist](kubernetes/scenarios/README.md#instructor-preload-checklist)) |
@@ -158,7 +158,7 @@ Close with the checklist on screen: *"Every line on this list is something you *
 | Phones can't connect | Hotspot plan B, or `kubectl port-forward --address 0.0.0.0`, or demo solo and use the curl voting loop |
 | Laptop dies | Killercoda: the whole course runs in a browser |
 
-## 🗓️ Suggested formats
+## Suggested formats
 | Format | Cover |
 |---|---|
 | **3-hour keynote workshop** | Act 0 (short), Scenes 1–3, 5–7, 9–12, then the Gauntlet (demo-led, audience votes) |

@@ -51,6 +51,6 @@ Read the ✔/✖ lines. Then break the *premise*: scale `iac-dev` (one Pod) and 
 ## 6. One blueprint across environments (deployment automation)
 dev, staging and prod differ **only in numbers** ([`envs/`](../projects/infra-factory/infra-repo/terraform/envs/)). Promote a version by running the same job per environment: dev → staging → prod, with approval before prod. Two rules: **the same artifact moves forward** (the image tag; never rebuild per environment), and **config is the only thing that changes**.
 
-## ✅ You can now
+## You can now
 Show load being shared · explain what makes an autoscaler honest · name the four ideas that make a Pod's death a non-event · state the reliability principles in your own words.
 **Next:** [O05 backup, security, cost](../O05-backup-security-cost/README.md).

@@ -2,13 +2,15 @@
 
 > ⏱ 40 min · 🟢 Beginner → 🟡 Intermediate
 
-## 🎯 What you'll learn
+Remember the votes that vanished at the end of D03? This is where you fix that for good. Containers are meant to be thrown away. Your data isn't.
+
+## What you'll learn
 - Why container data disappears, and how to keep it
 - **Named volumes** vs **bind mounts** vs **tmpfs**
 - Run a real database whose data survives container replacement
 - Back up and restore a volume
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ```
                 ┌──────────── container ─────────────┐
@@ -27,7 +29,7 @@
 | Bind mount | `-v "$PWD/site":/usr/share/nginx/html` | local development, live code reload, config files |
 | tmpfs | `--tmpfs /tmp` | scratch or sensitive data that should never touch disk |
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Prove the problem
 ```bash
@@ -110,16 +112,16 @@ Refresh. **The votes are still there.** 🎉 Both containers are brand new; the 
 docker rm -f app redis; docker network rm showdown; docker volume rm votes
 ```
 
-## 🏭 In production
+## In production
 - Copying a volume's files while the database is running can produce a **corrupt** backup. Use the database's own tool (`pg_dump`, `mysqldump`) or stop it first, as we did.
 - Running containers with a read-only root filesystem (`--read-only`) and explicit volumes for writable paths is a strong security baseline (Lab D11).
 - In Kubernetes, the same idea becomes **PersistentVolumes** and **PersistentVolumeClaims** (Lab K10).
 
-## 🏆 Challenge
+## Challenge
 1. Mount the same named volume into two containers at once. Write a file from one and read it from the other.
 2. `docker volume prune` removes unused volumes. Which of your volumes would it delete right now, and why is it dangerous on a server?
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Does <code>docker rm</code> delete named volumes?</summary>
 
 No. Volumes outlive containers. `docker rm -v` removes only *anonymous* volumes. Named volumes require `docker volume rm`.
@@ -129,11 +131,11 @@ No. Volumes outlive containers. `docker rm -v` removes only *anonymous* volumes.
 Local development (editing code or config on the host) or when the host path is meaningful. For application data, named volumes are portable and managed by Docker.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f db1 db2 db3 db4 dev 2>/dev/null
 docker volume rm pgdata pgdata-restored 2>/dev/null
 rm -rf /tmp/site /tmp/pgdata-backup.tgz
 ```
 
-➡️ Next: [D07: Container Networking](../07-networking/README.md)
+➡️ Next: [D07 · Container Networking](../07-networking/README.md)

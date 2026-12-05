@@ -45,6 +45,6 @@ In this lab's Jenkins the `deploy-token` credential is injected from a Kubernete
 ## 5. Change management, in plain words
 A *change request* answers: **what, why, who approved, how do we undo it, how do we know it worked?** In this pipeline each answer is a file or a button: the **plan** (what), the **commit message** (why), the **Approval stage** (who), the **previous tag/state** (undo), the **Verify stage** and the drift check (it worked). That *is* change management, with no paperwork.
 
-## ✅ You can now
+## You can now
 Explain saved plans, policy gates, approvals and least-privilege runners · automate an image's life by tag · place a secret on the right rung of the ladder.
 **Next:** [O04 scale, balance, survive](../O04-scale-balance-survive/README.md).

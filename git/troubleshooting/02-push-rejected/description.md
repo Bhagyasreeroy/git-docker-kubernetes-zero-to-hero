@@ -1,12 +1,12 @@
 # G-02: My push was rejected
 
-## 📖 The story
+## The story
 You made the Showdown theme blue and pushed. Git said no. Lakshmi says she only pushed one small Dockerfile change this morning.
 
-## 🔥 Symptoms
+## Symptoms
 - `git push` prints `! [rejected]        main -> main (fetch first)`
 
-## 🔍 Investigate
+## Investigate
 ```bash
 cd /tmp/z2h-git-ts/02-push-rejected/you
 git push
@@ -35,5 +35,5 @@ bash ../check.sh
 (`git pull --no-rebase` also works; it adds a merge commit.)
 </details>
 
-## 🏭 Production lesson
+## Production lesson
 A rejected push is Git protecting your teammate's work. `git push --force` "fixes" it by deleting her commit from `origin` (try it, then run `bash ../check.sh`).

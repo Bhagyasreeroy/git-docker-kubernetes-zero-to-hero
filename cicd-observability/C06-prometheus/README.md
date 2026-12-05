@@ -4,14 +4,14 @@
 >
 > This is the first of four observability labs. They all use the **same** stack, which you start once below and keep running through [C09](../C09-slo-incident-response/README.md).
 
-## 🎯 What you'll learn
+## What you'll learn
 - What a **metric** is, and the three types: **counter, gauge, histogram**
 - How Prometheus **scrapes** (pulls) metrics, and what `up` tells you for free
 - **PromQL** from zero: selectors, `rate`, aggregation, ratios, percentiles
 - **Recording rules**: pre-computing the numbers you rely on
 - How to **instrument** your own service, and the **cardinality** trap
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
 
 A **time series** is "a number that changes over time, with a name and labels", for example `http_requests_total{method="POST",path="/order",status="200"}` = 1,483 *right now*, 1,490 five seconds later. Prometheus stores millions of these. **PromQL** is the language to ask questions of them.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Start the observability platform (3 min)
 ```bash
@@ -169,13 +169,13 @@ curl -s localhost:8091/metrics | grep 'path="other"'         # five different UR
 - **Never put secrets or personal data in labels.** Labels are indexed, shown in dashboards and kept for weeks.
 - Libraries and **exporters** cover the rest: `node_exporter` (machine CPU/memory/disk), `cAdvisor` (containers), `kube-state-metrics` ([K19](../../kubernetes/19-observability/README.md)), `blackbox_exporter` (probe a URL from outside).
 
-## 🏭 In production
+## In production
 - Prometheus is **single-node and local-disk**: great for weeks of data. For long retention or many clusters add **Thanos / Mimir / VictoriaMetrics**, which are PromQL-compatible.
 - **Scrape interval** 15 to 60 s is normal; our 5 s is for impatient learners.
 - Keep an eye on Prometheus itself: its own metrics (`prometheus_tsdb_head_series`) tell you how many series it holds, which is your cardinality gauge.
 - Use **recording rules** for every number that appears in an SLO or an alert, and **unit-test** the rules in CI.
 
-## 🏆 Challenge
+## Challenge
 Write **one** PromQL query that returns the percentage of `/order` requests slower than 250 ms over the last 5 minutes, using only the histogram. (Hint: the bucket `le="0.25"` counts the fast ones.)
 
 <details><summary>Check your answer</summary>
@@ -190,7 +190,7 @@ Write **one** PromQL query that returns the percentage of `/order` requests slow
 The fraction **at or under** 250 ms is `bucket{le="0.25"} / count`; the slow ones are `1 -` that. Multiply by 100 for a percentage. This "fast / total" fraction is a **latency SLI**: the very ratio the recording rule `sli:order_latency_good:ratio_rate5m` in C09 computes. (Healthy it returns about 0.)
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A counter shows 12,000 and a minute later 12,060. What is the rate?</summary>
 
 60 requests in 60 s = **1 per second**. `rate(x[1m])` computes this for you and copes with restarts.
@@ -211,7 +211,7 @@ The last scrape of that target failed (down, crashed, unreachable, or `/metrics`
 Unbounded cardinality: one new time series per user. Memory grows without limit and queries slow down. Put per-user detail in **logs** or **traces**, not metrics.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 Keep the stack running for C07 to C09. (`docker compose stop` pauses it; `docker compose down -v` removes it and its data.)
 
 ➡️ Next: [C07 · Alerting and Grafana](../C07-alerting-grafana/README.md)

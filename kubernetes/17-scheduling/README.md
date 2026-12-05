@@ -2,13 +2,15 @@
 
 > ⏱ 60 min · 🔴 Advanced · Best with a **multi-node** cluster ([kind multi-node setup](../../00-setup/README.md#option-b-docker--kind)). Killercoda also has 2 nodes.
 
-## 🎯 What you'll learn
+Nodes need patching, and someone has to restart them. This lab is about doing that without your users noticing: deciding where Pods run, keeping replicas apart, and draining a node safely.
+
+## What you'll learn
 - Steer Pods with **nodeSelector**, **node affinity**, **taints & tolerations**
 - Keep replicas apart with **pod anti-affinity** and **topology spread**
 - **cordon / drain** a node for maintenance
 - **PodDisruptionBudgets**: never drain away all your replicas
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K17](images/lab-concept.svg)
 
@@ -20,7 +22,7 @@
 | topologySpreadConstraints | Pod | "spread evenly across nodes/zones" |
 | PodDisruptionBudget | app team | "at most N of my Pods may be voluntarily evicted at once" |
 
-## 🧪 Hands-on
+## Hands-on
 ```bash
 kubectl get nodes            # note your node names; examples use the kind names z2h-worker / z2h-worker2
 ```
@@ -76,13 +78,13 @@ kubectl uncordon $NODE
 ```
 Existing Pods don't move back automatically; new ones are placed using the spread rules.
 
-## 🏭 In production
+## In production
 - Spread replicas across **zones**: `topologyKey: topology.kubernetes.io/zone`.
 - Every production Deployment with 2+ replicas should have a **PDB**. Without one, a node drain can evict all replicas at once.
 - But a PDB that allows **zero** disruptions (e.g. `minAvailable` = replicas) blocks drains forever and stalls cluster upgrades. Platform teams watch for this.
 - Taints are used for dedicated node pools: GPU nodes, spot/preemptible nodes, system nodes.
 
-## 🏆 Challenge
+## Challenge
 Cordon one worker node, delete one `web` Pod, and see where its replacement lands. Then uncordon the node.
 
 <details><summary>Check your answer</summary>
@@ -90,7 +92,7 @@ Cordon one worker node, delete one `web` Pod, and see where its replacement land
 On another node: a cordoned node accepts no new Pods, but Pods already running there are left alone. `kubectl uncordon` makes it schedulable again.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A Pod is Pending with "node(s) had untolerated taint". Fix options?</summary>
 
 Add a matching toleration to the Pod (if it should run there), remove the taint from the node, or make sure other untainted nodes have capacity.
@@ -100,7 +102,7 @@ Add a matching toleration to the Pod (if it should run there), remove the taint 
 `cordon` only marks the node unschedulable, so existing Pods keep running. `drain` cordons and then evicts Pods, respecting PDBs.
 </details>
 
-## 🔥 Now break it
+## Now break it
 Placement and maintenance, when they go wrong:
 - [S1.1](../scenarios/1-architecture-and-pod-lifecycle/1-excalidraw-pending/README.md): a Pod stuck Pending
 - [S2.3](../scenarios/2-workloads/3-watchman-skipped-a-gate/README.md): a DaemonSet that skips a tainted node
@@ -108,10 +110,10 @@ Placement and maintenance, when they go wrong:
 - [S1.x2](../scenarios/1-architecture-and-pod-lifecycle/exercises/2-whoami-anti-affinity/README.md): anti-affinity with one replica too many
 - [S5.x4](../scenarios/5-scaling-self-healing-and-releases/exercises/4-robot-that-cannot-move-the-stalls/README.md): a PodDisruptionBudget that refuses every eviction
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete -f kubernetes/17-scheduling/ --ignore-not-found
 kubectl label node $NODE disktype- dedicated- 2>/dev/null; kubectl uncordon $NODE
 ```
 
-➡️ Next: [K18: Capstone: production-grade deployment](../18-capstone/README.md)
+➡️ Next: [K18 · Capstone: production-grade deployment](../18-capstone/README.md)

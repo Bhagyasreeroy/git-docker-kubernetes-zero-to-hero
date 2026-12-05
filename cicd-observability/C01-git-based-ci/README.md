@@ -2,13 +2,13 @@
 
 > ⏱ 60 min · 🟢→🟡 · Needs: [C00](../C00-foundations/README.md), Docker, and (for Steps 3 and 4) a free GitHub account. GitLab is optional.
 
-## 🎯 What you'll learn
+## What you'll learn
 - What a CI pipeline actually does, by running every stage **by hand** first
 - Read and change a real **GitHub Actions** workflow: triggers, jobs, matrix, cache, artifacts, environments, permissions
 - Read the same pipeline as **GitLab CI**: stages, `rules`, `needs`, templates, child pipelines
 - Watch a **gate** stop a bad change
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 A Git-based CI tool watches your repository. When something happens (a push, a pull request) it starts a **runner** (a fresh, disposable machine), checks out your commit, and runs the steps in a YAML file that lives **in the same repository**.
 
@@ -22,7 +22,7 @@ flowchart LR
   E -->|no| G[❌ merge blocked]
 ```
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Be the robot (10 min)
 A pipeline just automates commands you could type. Type them once, so nothing later is magic. From the repository root:
@@ -122,14 +122,14 @@ To try it (optional): create a free project on gitlab.com (**New project → Imp
 
 **Dynamic child pipelines** (the GitLab counterpart of [C03](../C03-job-dsl-dynamic/README.md)): [`gitlab-dynamic.yml`](../ci-examples/gitlab-dynamic.yml) has one job that *writes* a pipeline file (`child.yml`) and a second that *runs* it with `trigger: include: artifact`. Add a name to the `for check in ...` list and a new job appears.
 
-## 🏭 In production
+## In production
 - **Pin your actions** to a full commit SHA (not just `@v4`) for anything that handles secrets; a moved tag is a supply-chain attack.
 - Use **self-hosted or ephemeral runners** for private networks and big builds, and treat them as untrusted: never let a pull request from a fork reach your secrets (GitHub withholds them by default for exactly this reason).
 - **Cache** dependencies and Docker layers; the fastest step is the one that does not run.
 - Protect `main`: require the checks, require a review, forbid force-push.
 - Keep the pipeline **fast** (under ~10 minutes for the feedback that matters): split long suites, run them in parallel.
 
-## 🏆 Challenge
+## Challenge
 Add a **fourth** check to the workflow that fails the run if anyone commits something that looks like an AWS key. Hint: the repository already has the script; you only need a job that runs it.
 
 <details><summary>Check your answer</summary>
@@ -146,7 +146,7 @@ Add a job next to `test`:
 and add `secret-scan` to the `needs:` list of `build`. Test it: add `KEY = "AKIAABCDEFGHIJKLMNOP"` to `app.py`; the job fails and the build never starts. (Real teams use gitleaks or GitHub's built-in secret scanning, which also checks history.)
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why does the <code>build</code> job say <code>needs: [test, alert-rules]</code>?</summary>
 
 So a broken change never gets built, scanned or published. `needs` is the belt: a failed station stops everything after it, and saves minutes.
@@ -162,7 +162,7 @@ Because the workflow runs *their* code. If it could read your secrets, any pull 
 `@v4` is a moving tag the action's author controls; `@<sha>` is immutable. Pinning to a SHA means a compromised or changed tag cannot silently change what runs in your pipeline.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 docker rm -f chai 2>/dev/null; docker rmi chai-stall:local 2>/dev/null
 git switch main && git branch -D my-first-ci          # only if you no longer need the experiment

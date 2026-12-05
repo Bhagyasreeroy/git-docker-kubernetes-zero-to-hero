@@ -2,13 +2,15 @@
 
 > ⏱ 45 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+Rebuilding an image just to change a title or a password is slow and risky. Here you change tonight's poll without touching the image at all. You'll also find out what a Kubernetes Secret really is. Hint: it isn't encrypted.
+
+## What you'll learn
 - Separate configuration from the image: same image, different behaviour
 - Consume config as **environment variables** and as **files**
 - What Kubernetes Secrets are, and what they are **not** (encryption)
 - Why editing a ConfigMap doesn't change env vars in running Pods
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K07](images/lab-concept.svg)
 
@@ -18,7 +20,7 @@
 | Stored as | plain text in etcd | **base64** in etcd (encoding, *not* encryption) |
 | Protection | none | RBAC can restrict reads; encryption at rest can be enabled |
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Deploy with config
 ```bash
@@ -92,13 +94,13 @@ kubectl rollout undo deploy/api
 ```
 [Scenario S4.2](../scenarios/4-config-storage-and-security/2-adminer-missing-secret/README.md) shows the same `CreateContainerConfigError` with a missing Secret.
 
-## 🏭 In production
+## In production
 - Don't keep real Secrets in Git as plain YAML. Use **External Secrets Operator** (AWS Secrets Manager, Vault, GCP, Azure), **Sealed Secrets**, or the **Secrets Store CSI driver**.
 - Enable **encryption at rest** for etcd.
 - Prefer secrets **as files** over env vars: env vars leak into crash dumps and child processes.
 - Versioned, immutable ConfigMaps (`showdown-config-v7`, `immutable: true`) make config changes auditable and roll back cleanly. Kustomize generates them for you.
 
-## 🏆 Challenge
+## Challenge
 Change `TITLE` in the ConfigMap and predict whether the running Pods show the new title. Then make the new title appear without editing the Deployment.
 
 <details><summary>Check your answer</summary>
@@ -106,7 +108,7 @@ Change `TITLE` in the ConfigMap and predict whether the running Pods show the ne
 They do not: the values were copied into the environment when the containers started. `kubectl rollout restart deployment/api` creates new Pods that start after the change.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. You changed a ConfigMap but the app didn't change. Why?</summary>
 
 It's consumed as env vars, which are fixed at container start. Run `kubectl rollout restart`.
@@ -116,9 +118,9 @@ It's consumed as env vars, which are fixed at container start. Run `kubectl roll
 Not by default. They're base64-encoded. Enable encryption at rest and restrict access with RBAC.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete -f kubernetes/07-config-secrets/ --ignore-not-found
 ```
 
-➡️ Next: [K08: Health Probes](../08-probes/README.md)
+➡️ Next: [K08 · Health Probes](../08-probes/README.md)

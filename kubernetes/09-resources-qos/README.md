@@ -2,14 +2,16 @@
 
 > ⏱ 50 min · 🟡 Intermediate
 
-## 🎯 What you'll learn
+"Pending: Insufficient cpu" confuses almost everyone the first time, especially on a cluster that looks nearly empty. By the end of this lab you'll read that message, and an OOMKilled, like a sentence in plain English.
+
+## What you'll learn
 - **Requests** (used for scheduling) vs **limits** (enforced at runtime)
 - Why Pods go **Pending** ("Insufficient cpu"), and how to read the evidence
 - OOMKilled vs CPU throttling
 - QoS classes and who gets evicted first
 - Namespace guardrails: **LimitRange** and **ResourceQuota**
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K09](images/lab-concept.svg)
 
@@ -22,7 +24,7 @@ resources:
 - The scheduler places a Pod only on a node with enough **unrequested allocatable** capacity. Actual usage doesn't matter.
 - Exceed the **CPU** limit → throttled (slow). Exceed the **memory** limit → **OOMKilled**.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: How much room does the node have?
 ```bash
@@ -88,13 +90,13 @@ kubectl -n team-quota get rs -l app=many -o name | xargs kubectl -n team-quota d
 ```
 🔍 When a quota blocks creation, the Pods don't go Pending: they're **never created**. The error appears on the **ReplicaSet**, not on Pods. That surprises a lot of people.
 
-## 🏭 In production
+## In production
 - **Always set requests.** Without them, the scheduler packs nodes blindly and your Pods are BestEffort, the first to be evicted.
 - **Memory:** set limit = request (or close to it). Predictable, no surprise OOMs under node pressure.
 - **CPU limits** are debated: they can cause throttling even when the node is idle. Many teams set CPU requests but no CPU limits for latency-sensitive services. Know your team's policy.
 - Base numbers on measurements (`kubectl top`, Prometheus, VPA recommendations), not guesses.
 
-## 🏆 Challenge
+## Challenge
 Create a Pod that requests 100 CPUs. Predict its `STATUS` and name the event that explains it.
 
 <details><summary>Check your answer</summary>
@@ -102,7 +104,7 @@ Create a Pod that requests 100 CPUs. Predict its `STATUS` and name the event tha
 `Pending`, with a `FailedScheduling` event saying `Insufficient cpu`. A request is a reservation the scheduler must be able to honour.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. A node runs at 10% real CPU, yet new Pods are Pending with "Insufficient cpu". How?</summary>
 
 Scheduling uses **requests**, not usage. The existing Pods have *reserved* (requested) the node's CPU even though they don't use it.
@@ -112,7 +114,7 @@ Scheduling uses **requests**, not usage. The existing Pods have *reserved* (requ
 BestEffort, then Burstable Pods using more than their request, and Guaranteed last.
 </details>
 
-## 🔥 Now break it
+## Now break it
 Requests, limits and quotas cause some of the most confusing failures:
 - [S5.5](../scenarios/5-scaling-self-healing-and-releases/5-ai-trainer-oomkilled/README.md): an OOM kill with no error
 - [S6.2](../scenarios/6-namespaces-quotas-helm-and-troubleshooting/2-hackathon-quota/README.md): a deploy that creates nothing (quota)
@@ -120,9 +122,9 @@ Requests, limits and quotas cause some of the most confusing failures:
 - [S6.x1](../scenarios/6-namespaces-quotas-helm-and-troubleshooting/exercises/1-stall-that-asked-for-too-much/README.md): a limit above the namespace maximum
 - [S6.x2](../scenarios/6-namespaces-quotas-helm-and-troubleshooting/exercises/2-who-gets-evicted-first/README.md): who gets evicted first (QoS)
 
-## 🧹 Cleanup
+## Cleanup
 ```bash
 kubectl delete -f kubernetes/09-resources-qos/ --ignore-not-found
 ```
 
-➡️ Next: [K10: Storage & StatefulSets](../10-storage-statefulsets/README.md)
+➡️ Next: [K10 · Storage & StatefulSets](../10-storage-statefulsets/README.md)

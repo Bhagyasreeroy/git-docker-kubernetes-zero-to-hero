@@ -6,10 +6,10 @@
 
 ⬇️ First run downloads about 380 MB (`codercom/code-server:4.145.2`). Do it on good Wi-Fi, before the session.
 
-## 📖 The story
-It's lab day at the college. Your team lead pings the group: *"VS Code is up on the shared machine. The password is in `app.env`: `change-me-123`."* You open the page, type it carefully, twice, and get **Incorrect password**. Your friend tries. Same. The settings file is right there. The password is right. VS Code says it's wrong. Who's lying?
+## The story
+It's lab day at college. Your team lead pings the group: *"VS Code is up on the shared machine. The password is in `app.env`: `change-me-123`."* You open the page, type it carefully, twice, and get **Incorrect password**. Your friend tries. Same. The settings file is right there. The password is right. VS Code says it's wrong. Who's lying?
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A container image is a *recipe that can't know your secrets*. The same image runs on your laptop, in the college lab and in production, so settings like passwords and database addresses are handed in from outside when the container starts, as **environment variables**.
 
 Think of a breakfast cafe: the kitchen (the app) can cook anything, but it only knows *this* customer's order if someone writes it on the ticket.
@@ -18,12 +18,12 @@ Think of a breakfast cafe: the kitchen (the app) can cook anything, but it only 
 - Many at once: put them in a file of `NAME=value` lines and pass `--env-file app.env`. Docker reads the file **when the container is created** and copies the lines into the container's environment.
 - The app reads its settings from its environment when it starts.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A `.env` file that never changed what the app sees**: the app starts, then talks to the wrong (or no) database (developer, SRE).
 - **A config file edited, but the service never recreated**: the old settings keep running (platform team).
 - **Kubernetes Secrets or ConfigMaps not mounted**: the pod runs, but the setting never arrived (SRE, platform team).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 > 🐢 First run on this machine? `docker run` first prints `Unable to find image '…' locally` and a few download lines, then the container ID. That's normal, not an error.
 
@@ -38,7 +38,7 @@ Shortcut: `python3 break/run.py` does the same and prints every command it runs.
 
 VS Code starts and asks for a password. Laptop: open http://localhost:8104. Playground: open the port 8104 URL. Type `change-me-123`. The page stays on the login screen with a red **Incorrect password**. (Try it once or twice only: code-server slows down a browser after a few wrong attempts.)
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Prove the symptom from the terminal.** The browser says "wrong"; what does the server actually answer?
@@ -107,13 +107,13 @@ cert: false
 ```
 A random password VS Code made up for itself. (Yours will be a different string.) Nothing here is `change-me-123`.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The key in `app.env` is spelled `PASSWROD`, not `PASSWORD`. Docker passed it along without complaint (it has no idea which names an app wants), but code-server only looks for `PASSWORD`. Many apps don't crash when a setting is missing: they quietly fall back to a **default**. Not finding `PASSWORD`, code-server made up a random password, saved it in `config.yaml` inside the container, and used that. That is why nobody saw an error. VS Code was not lying: it was checking a password nobody knew.
 </details>
 
-## 🔧 Fix it
+## Fix it
 What changed: one line in `app.env`. Compare the broken file with the fixed one:
 ```bash
 diff break/app.env fix/app.env
@@ -151,7 +151,7 @@ docker run -d --name d04-vscode -p 8104:8080 --env-file work/app.env codercom/co
 
 Or run `python3 fix/run.py`, which does the same: it copies `fix/` into a fresh `work/`, removes the container and runs it again, printing each command.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Open http://localhost:8104 (playground: the port 8104 URL) and log in with `change-me-123`. VS Code opens. Then:
 ```bash
 docker exec d04-vscode printenv PASSWORD
@@ -184,17 +184,17 @@ cert: false
 ```
 code-server writes that file on first start no matter what. Now that `PASSWORD` is set, it is simply ignored (the log line above tells you which one wins).
 
-## 🎯 Key takeaways
+## What to remember
 - `--env-file app.env` copies its `NAME=value` lines into the container's environment, once, when the container is created.
 - Docker does not know which names an app expects: a misspelled key is passed along without any error.
 - A missing setting often doesn't crash the app: it silently uses a default, here a random password.
 - Read both sides: `cat` the file (what you wrote) and `docker exec ... env` (what the container sees).
 - Changing the file does nothing to a running container, and `docker restart` doesn't help: remove it and run it again.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Docker passes on what you wrote, not what you meant.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

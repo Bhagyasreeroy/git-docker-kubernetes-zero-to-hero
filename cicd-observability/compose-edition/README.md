@@ -1,4 +1,4 @@
-# 🐳 CI/CD and observability, Docker Compose edition (no cluster needed)
+# CI/CD and observability, Docker Compose edition (no cluster needed)
 
 Two end-to-end projects for this track. Each phase ends with a `./scripts/verify.sh N` check.
 

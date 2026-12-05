@@ -6,10 +6,10 @@
 
 This is a **question exercise**: there is no `break/run.py`. You set the scene with the commands below, answer the questions with `kubectl`, then check the answers. Stuck? Open a hint first.
 
-## 📖 The story
+## The story
 In the Cats vs Dogs app you may have met a strange `REDIS_PORT=tcp://10.96.0.12:6379`. Nobody wrote it. Kubernetes adds environment variables for every Service that already exists when a Pod starts. It is an old feature, and it has a catch.
 
-## 🛠 Set the scene
+## Set the scene
 ```bash
 kubectl create namespace ex-3-3
 kubectl run early -n ex-3-3 --image=busybox:1.36 -- sleep 3600
@@ -18,13 +18,13 @@ kubectl run late -n ex-3-3 --image=busybox:1.36 -- sleep 3600
 kubectl wait pod/early pod/late -n ex-3-3 --for=condition=Ready --timeout=120s
 ```
 
-## ❓ Your tasks
+## Your tasks
 1. Compare: `kubectl exec early -n ex-3-3 -- env | grep CACHE` and `kubectl exec late -n ex-3-3 -- env | grep CACHE`. What differs, and why?
 2. Read the names of the variables in `late`. How does the Service name `cache` turn into the variable names?
 3. Which approach is more reliable for finding the Service: the environment variables or its DNS name? Test: `kubectl exec early -n ex-3-3 -- nslookup cache` (or `wget`/`ping` to `cache`).
 4. You can switch the feature off per Pod with `enableServiceLinks: false`. Why might you want that in a namespace with hundreds of Services?
 
-## 💡 Hints
+## Hints
 <details><summary>Hint 1</summary>
 
 `early` started before the Service existed.
@@ -37,7 +37,7 @@ The names are the Service name in capitals, with `-` turned into `_`.
 
 </details>
 
-## ✅ Answers
+## Answers
 <details><summary>Open when you have tried every task</summary>
 
 1. `early` prints nothing; `late` prints variables such as `CACHE_SERVICE_HOST`, `CACHE_PORT` and `CACHE_PORT_6379_TCP`. The variables are set **only when the Pod starts**, for Services that exist at that moment.
@@ -47,7 +47,7 @@ The names are the Service name in capitals, with `-` turned into `_`.
 
 </details>
 
-## 🧹 Clean up
+## Clean up
 ```bash
 kubectl delete namespace ex-3-3
 ```

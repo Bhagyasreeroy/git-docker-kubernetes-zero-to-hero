@@ -6,10 +6,10 @@
 
 ![Diagram: Canteen Rush packaged](images/project.svg)
 
-## 🔔 The story
+## The story
 The fest is over, and the canteen is staying. Now real life arrives: the menu changes every week (and nobody wants a rebuild), the "close the day" button must not be pressed by strangers, someone has to total the sales at midnight *without a human*, and the college wants a second canteen in the other campus with different numbers. Copy-pasting YAML will not survive that. A **Helm chart** will.
 
-## 🎯 What this project covers
+## What this project covers
 | Syllabus topic | Where |
 |---|---|
 | ConfigMaps | Phases 1 to 3 |
@@ -20,7 +20,7 @@ The fest is over, and the canteen is staying. Now real life arrives: the menu ch
 | Deployments, Services, probes, labels, quotas (revision from Canteen Rush) | all along |
 | Troubleshooting | the drills in Phases 3, 5, 6 and 8 |
 
-## 🧰 Before you start
+## Before you start
 - A cluster, `kubectl` and **`helm`** ([install](../../README.md)).
 - Nothing to build: the app image is public on Docker Hub as `vellankikoti/canteen-rush:1.0.0` and `:2.0.0` (amd64 and arm64), and every node pulls it by itself, both Killercoda nodes included.
 - Canteen Rush is *not* required to be running. This project has its own namespace.
@@ -247,7 +247,7 @@ Two version numbers, and people mix them up: **`version`** in `Chart.yaml` is th
 7. Chart `version` versus `appVersion`?
 8. How would you keep a production secret out of Git?
 
-## 🧑‍🍳 Make it yours: your own packaged app
+## Make it yours: your own packaged app
 Take **your own app from the first project** and give it the same treatment. Your chart must have: a ConfigMap (and say how the app reads it), a Secret (or an `existingSecret` option), at least one Job or CronJob that does *real* work for your app (clean up old data, send a daily summary, rebuild a cache), `values.yaml` plus a dev and a prod file, a `helm test`, and `helm lint` passing. Start with `helm create myapp`, then delete what you do not need and bring in what you recognise from this chart.
 
 **How a mentor can mark it (out of 20):**
@@ -264,7 +264,7 @@ Take **your own app from the first project** and give it the same treatment. You
 | README lets a stranger install it | | | |
 | "What broke" is honest | | | |
 
-## 🧯 If something goes wrong
+## If something goes wrong
 | Symptom | Fix |
 |---|---|
 | Pods say `ErrImagePull` / `ImagePullBackOff`, `rollout status` hangs, or `kubectl exec` says `container not found ("canteen")` | the container never started because the image could not be pulled: `kubectl describe pod -n canteen2 -l app=canteen` shows the error. Check that the node has internet and that the image is `vellankikoti/canteen-rush:<tag>` (Phase 8's `9.9.9` fails on purpose) |
@@ -276,7 +276,7 @@ Take **your own app from the first project** and give it the same treatment. You
 | The menu change does not show | give the ConfigMap file up to two minutes; the page re-reads the file on each request |
 | `helm: command not found` | install it: `brew install helm` / `winget install Helm.Helm` / see helm.sh |
 
-## 🧹 Clean up
+## Clean up
 ```bash
 helm uninstall canteen -n canteen-helm
 kubectl delete namespace canteen-helm canteen2 --ignore-not-found

@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 Lakshmi runs the **Campus notice board**, a page that lists fest dates, the canteen menu and the lost-and-found. It has been running happily for weeks. Yesterday the security team rolled out a new policy for every app on the cluster, and Ravi updated the notice board's Deployment to follow it. Now the Pods will not come up, and the whole college is staring at an empty board.
 
 ![Diagram: the setup for S4.5, who talks to whom and what your mission is](../../images/k21-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S4.5](../../images/k21-runasnonroot-image.svg)
 
@@ -32,12 +32,12 @@ By default, a container in Kubernetes runs as whatever user its image says, and 
  image says "user 101"       ──▶ allowed    → Running
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Company-wide Pod security rules.** Platform and security teams require non-root containers (the "restricted" Pod Security Standard), and every team's Deployment must pass (platform team, security engineers, developers).
 - **Managed clusters and OpenShift.** Some platforms assign a random non-root user to every container, so images that insist on being root fail there (developer, SRE).
 - **Choosing base images.** Teams keep a list of approved "unprivileged" images exactly so that this guard passes (platform team).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -51,7 +51,7 @@ kubectl logs -f visitor -n k-21-nonroot
 ```
 (Times will differ.) You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -68,9 +68,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc board -n k-21-nonroot -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc board -n k-21-nonroot`).
-- **Shortcut:** `python3 z2h.py open S4.5` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S4.5` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The Deployment requires the container to run as a non-root user, and the image starts as root. Before you look:
 1. What will `STATUS` say?
 2. Will there be logs?
@@ -81,7 +81,7 @@ The Deployment requires the container to run as a non-root user, and the image s
 2. No: Kubernetes checks the rule before it creates the container.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. The visitor's log already told us the symptom: nobody answers.
 
 **1. What state are the Pods in?** Start with the Pods, always.
@@ -123,17 +123,17 @@ kubectl get deploy board -n k-21-nonroot -o jsonpath='{.spec.template.spec.secur
 ```
 There is the guard: the Pod must not run as root. And the image? The official `nginx` image declares no other user, so its main process starts as root (it writes into root-owned folders such as `/var/cache/nginx`, and listens on port 80). The guard and the image disagree, so the container is never created.
 
-## 🪤 The tempting wrong fix: turn the rule off
+## The tempting wrong fix: turn the rule off
 "Remove `runAsNonRoot` and be done."
 The page would come back, and so would the risk the security team was trying to close. (Text only.) The rule is right: the *image* does not fit it. A policy you switch off whenever it is inconvenient is not a policy.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Deployment carries `securityContext.runAsNonRoot: true` (the security team's new rule), but `nginx:1.27.5-alpine` is built to start as root. Kubernetes checks this *before* creating the container, so the Pod stays in `CreateContainerConfigError`. Nothing is wrong with the policy, the page, the Service or the capacity: the image does not fit the rule.
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-21-nonroot
@@ -189,7 +189,7 @@ kubectl apply -f app.yaml
 
 **Why not set `runAsUser: 101` on the original image?** It is tempting, and it passes the guard, but the plain `nginx` image was built for root. The reason that is always true: it wants to write into root-owned folders (such as `/var/cache/nginx` and `/var/run`), and user 101 is not allowed to. On top of that it listens on port 80, which traditionally a normal user may not do (some platforms relax this). The Pod would get past the guard and then crash with permission errors, and you would patch that with more settings, one fragile fix at a time. (That path exists, and is sometimes the only option for an image you cannot replace, but you must then fix every path and port yourself.) An image built for a normal user does all of this by design.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -237,13 +237,13 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 ```
 (The port-forward terminal also prints `Handling connection for 8888`.) Or open http://localhost:8888 in your browser: click the tabs, and claim the lost earbud. The page needs no internet. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 🎯 Key takeaways
+## What to remember
 - **`runAsNonRoot: true` is a guard, not a switch.** It refuses root; it never changes the user for you.
 - **`CreateContainerConfigError` means the container was never created.** `kubectl describe pod` → Events says why.
 - **Normal users can't write to root-owned folders, and traditionally can't use ports below 1024** (some platforms relax that). "Unprivileged" images use port 8080 and user-writable paths for exactly this reason.
 - Fix the side that is wrong: the image does not fit the rule, so change the image. Do not delete the rule, and do not paper over it with `runAsUser` on an image built for root.
 
-## 🏋️ Now you try (optional, 3 minutes)
+## Now you try (optional, 3 minutes)
 1. After the fix, find out which user the container really runs as:
    ```bash
    kubectl exec -n k-21-nonroot deploy/board -- id
@@ -257,16 +257,16 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 2. Traditionally only root may open ports below 1024. A non-root process listens on a high port, and the Service maps it.
 </details>
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Fix the image, not the policy. Weakening security is never the fix.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. When does Kubernetes check `runAsNonRoot`?
 2. Why are there no logs?
 3. What is the right fix?

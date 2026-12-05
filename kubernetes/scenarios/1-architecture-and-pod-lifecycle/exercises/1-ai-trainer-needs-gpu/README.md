@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 Arjun copies a training Deployment from a blog post and applies it to the college lab cluster. The Pod never starts. It doesn't crash and prints no error, because it never even began: it sits in `Pending`, forever. Nothing else on the cluster is wrong.
 
 ![Diagram: the setup for S1.x1, who talks to whom and what your mission is](../../../images/k17-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 The **scheduler** is the part of Kubernetes that decides which node a new Pod runs on. By default it picks any node with enough room. Sometimes you want to steer it:
 
 - A **`nodeSelector`** says "only nodes with this label". It is a **requirement**. If no node matches, the Pod waits in `Pending` until one does.
@@ -33,18 +33,18 @@ Think of booking a cab. "Only an electric car" is a requirement: no electric car
    node A  no label ─▶ fine    node B  ─▶ fine    node C  ─▶ fine     ──▶ Running (a GPU node would be favoured, if one existed)
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **GPU and special hardware nodes.** Training jobs ask for GPU nodes; a typo in the label, or a cluster that has none, leaves them `Pending` (ML engineer, platform team).
 - **Spreading across zones or machine types.** "Prefer the cheaper spot nodes", "keep the database near its disk": preferences that must never block a deploy (SRE).
 - **A deploy that works in staging and hangs in production.** The staging cluster has the label on its nodes; production doesn't (developer).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
 What the room should see: the script says it is starting the AI trainer, and then finishes. The training never starts. There is **no web page and no port to open** in this scenario (it isn't a web app), so everything we do, finding the problem and checking the fix, happens in the terminal.
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The Deployment requires a node label that no node has. Before you look:
 1. Will the Pod crash or stay `Pending`?
 2. Which field in the Deployment is responsible?
@@ -55,7 +55,7 @@ The Deployment requires a node label that no node has. Before you look:
 2. `nodeSelector`, a required rule.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What state is the Pod in?** Start with the Pods, always.
@@ -106,11 +106,11 @@ z2h-test-worker2         Ready    <none>          45m   v1.33.1
 ```
 (Your node names and versions will differ.) The `ACCELERATOR` column is empty on every node. The Pod waits for something that does not exist, and nothing in Kubernetes will ever create it on its own.
 
-## 🪤 The tempting wrong fix: label a node
+## The tempting wrong fix: label a node
 "Just tell Kubernetes one of the nodes has a GPU."
 Labelling a node `accelerator=nvidia-gpu` would satisfy the scheduler, and the Pod would start. The node would still have no GPU, so the "GPU" trainer would run, badly, on a machine that cannot do the job. (Text only.) A label is a statement of fact: do not make it a lie to get a Pod scheduled.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Deployment has `nodeSelector: {accelerator: nvidia-gpu}`, a **required** rule, and **no node in the cluster has that label** (the cluster has no GPU nodes at all). The scheduler can't place the Pod anywhere, so it records a `FailedScheduling` event (`didn't match Pod's node affinity/selector`) and the Pod stays `Pending`. It will wait forever, and it will start the moment *some* node gets that label, which is the other way to fix this.
@@ -120,7 +120,7 @@ The lab cluster has only ordinary CPU nodes, so no node can ever match. The deep
 ![Diagram: the scheduler filters out every node, so the Pod stays Pending](../../../images/pending-scheduler-filters.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
@@ -161,7 +161,7 @@ kubectl apply -f app.yaml
 ```
 Kubernetes starts a new Pod, which the scheduler can now place, and removes the old Pending one. Wait about 10 seconds (longer on a cold cluster) before you start verifying.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 There is no web page to open, so we read the proof. Is the Pod running, and which node did it land on?
@@ -203,22 +203,22 @@ kubectl get deploy trainer -n k-17-needs-gpu -o yaml | grep -A9 ' affinity:'
 ```
 The word `preferred` is the whole fix. (The Pod's own `Node-Selectors:` line in `kubectl describe pod` now says `<none>`.)
 
-## 🎯 Key takeaways
+## What to remember
 - `Pending` with `0` restarts means no node has been chosen yet: read the **events** (`kubectl describe pod`) for `FailedScheduling`.
 - `didn't match Pod's node affinity/selector` means the Pod asked for a node label that no node has. `kubectl get nodes -L <label>` shows who has it.
 - `nodeSelector` and `requiredDuringScheduling…` are **requirements**: unmet, the Pod waits forever. `preferredDuringScheduling…` is a **wish**: unmet, the Pod runs anyway.
 - Two valid fixes: relax the rule (preferred), or make the cluster match the rule (label a node that truly has the hardware).
 - Debug path: `get pods` (Pending, no restarts) → `describe` (FailedScheduling) → the Pod's `nodeSelector` → the nodes' labels.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Required rules are promises the cluster must keep. Prefer "preferred" unless you truly mean "never run otherwise".
 
-## 🧹 Clean up
+## Clean up
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What is the difference between a `nodeSelector` and node affinity?
 2. What is the difference between `required` and `preferred`?
 3. How do you see a node's labels?

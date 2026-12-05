@@ -4,7 +4,9 @@
 >
 > 🧭 Do **[K00 Kubernetes Foundations](../00-foundations/README.md)** first: this lab puts its diagrams onto a real cluster.
 
-## 🎯 What you'll learn
+K00 was drawings. Now we open the bonnet of a real cluster and find every one of those parts actually running, most of them as ordinary Pods. Go slowly here. Knowing where things live is what makes debugging feel easy later.
+
+## What you'll learn
 - Check your tools and connect to a cluster
 - The parts of a cluster: control plane, worker nodes, system pods, and what each of them is for
 - What the default namespaces are, and what lives in `kube-system`
@@ -13,7 +15,7 @@
 - Find your way around: `get`, `describe`, `explain`, `api-resources`
 - Load the course image into your cluster (needed from Lab K04)
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ![Diagram: the idea behind lab K01](images/lab-concept.svg)
 
@@ -34,7 +36,7 @@
 ```
 **You declare the desired state** (for example, "3 copies of my app"). **Controllers keep working to make reality match it.** Everything in Kubernetes follows from this idea.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Versions
 ```bash
@@ -139,7 +141,7 @@ kubectl get pods -n kube-system -v=6 2>&1 | grep -E 'GET|Response' | head -3   #
 ```
 
 ### Step 8: Where the course image comes from ⭐
-Most later labs use the course API image `vellankikoti/z2h-api:1.0` (and `vellankikoti/z2h-frontend:1.0`). They are public on Docker Hub, built from [`apps/api`](../../apps/api) and [`apps/frontend`](../../apps/frontend) for amd64 and arm64, so **every node pulls them by itself**: nothing to build, nothing to copy, on any cluster. This is how real teams ship: build once, push to a registry, and every cluster pulls. ([More on registries](../../docker/10-registry-tags/README.md#-checkpoint))
+Most later labs use the course API image `vellankikoti/z2h-api:1.0` (and `vellankikoti/z2h-frontend:1.0`). They are public on Docker Hub, built from [`apps/api`](../../apps/api) and [`apps/frontend`](../../apps/frontend) for amd64 and arm64, so **every node pulls them by itself**: nothing to build, nothing to copy, on any cluster. This is how real teams ship: build once, push to a registry, and every cluster pulls. ([More on registries](../../docker/10-registry-tags/README.md#checkpoint))
 
 <details><summary>Optional: run your own build instead</summary>
 
@@ -174,11 +176,11 @@ It reads your `~/.kube/config` when it starts, so your cluster should appear on 
 
 The picture is nicer; the habit is still `kubectl`. In every scenario later, the UI shows you the same facts a command would, just faster.
 
-## 🏭 In production
+## In production
 - Managed Kubernetes (EKS, GKE, AKS) runs the control plane for you; you only see the worker nodes. The concepts and `kubectl` commands are identical.
 - Access is per-context and per-user, controlled by RBAC (Lab K14). In real companies you rarely have cluster-admin.
 
-## 🏆 Challenge
+## Challenge
 Using only `kubectl`, find which node runs a CoreDNS Pod, and what that Pod's IP address is. Then say which of the control-plane Pods you would look at first if `kubectl get nodes` hung.
 
 <details><summary>Check your answer</summary>
@@ -186,7 +188,7 @@ Using only `kubectl`, find which node runs a CoreDNS Pod, and what that Pod's IP
 `kubectl get pods -n kube-system -o wide | grep coredns` shows the node and the IP. If `kubectl` itself hangs, look at the `kube-apiserver` Pod: everything goes through it.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Which component decides which node a new Pod runs on?</summary>
 
 The **kube-scheduler**. The **kubelet** on that node then starts the containers via the container runtime.
@@ -200,4 +202,4 @@ In **etcd**, and only through the **kube-apiserver**. No component talks to etcd
 You're looking at the `default` namespace (or the wrong context). Try `kubectl get pods -A` and `kubectl config current-context`.
 </details>
 
-➡️ Next: [K02: Pods](../02-pods/README.md)
+➡️ Next: [K02 · Pods](../02-pods/README.md)

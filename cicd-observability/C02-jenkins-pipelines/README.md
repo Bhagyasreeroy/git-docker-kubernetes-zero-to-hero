@@ -2,14 +2,14 @@
 
 > ⏱ 75 min · 🟡 Intermediate · Needs: [C00](../C00-foundations/README.md), Docker + Compose, about 2 GB of free memory, ports 8080, 5001, 8090.
 
-## 🎯 What you'll learn
+## What you'll learn
 - Jenkins' architecture: **controller**, **agents**, **executors**, **workspace**, **plugins**, **`JENKINS_HOME`**
 - **Jenkins Configuration as Code**: a whole Jenkins from one YAML file, no clicking
 - **Pipeline as Code**: the anatomy of a `Jenkinsfile` (declarative), parameters, parallel stages, approval gates, `post`
 - Declarative vs scripted pipelines, multibranch pipelines and shared libraries
 - Triggers: webhook vs polling
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 ```mermaid
 flowchart LR
@@ -41,7 +41,7 @@ flowchart LR
 
 In this lab the controller runs in one container and builds on its own built-in executors (2 slots). That is the simplest setup that teaches the model; [K20](../../kubernetes/20-projects/README.md) shows the production-style version where every build gets a fresh Pod as its agent.
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Start the factory (about 4 minutes the first time)
 ```bash
@@ -173,14 +173,14 @@ Prefer **declarative** for readability and early syntax checking; use `script { 
 
 **Shared libraries:** when ten repositories each copy-paste the same 80 lines of deploy stages, put them in one Git repository as a *library* and call them: `@Library('company-pipelines') _` then `deployService(name: 'chai-stall', strategy: 'canary')`. One fix, ten pipelines fixed.
 
-## 🏭 In production
+## In production
 - **Never build on the controller.** Give the controller `0` executors and run builds on agents, ideally ephemeral ones (one container or Pod per build, discarded afterwards), so no build can see another's files or leave a mess.
 - Keep `JENKINS_HOME` on a **backed-up volume** and the *configuration* in Git (this lab's approach). Pin plugin versions, update on a schedule, and read the security advisories: plugins are the most common way into Jenkins.
 - Put Jenkins behind HTTPS and SSO (OIDC/LDAP). This lab's `admin` / fixed password is acceptable only because it is bound to your laptop.
 - Use **webhooks**, not polling, and **multibranch** pipelines with the `Jenkinsfile` in each repository.
 - Manage Jenkins' own Docker-socket access with great care: see [C04](../C04-artifacts-secrets-security/README.md).
 
-## 🏆 Challenge
+## Challenge
 Add a **parameter** called `VERSION_SUFFIX` (a string, default empty) so that a build can produce a tag like `1.0.7-rc1`. Where do you change the pipeline, and what *two* things must you remember?
 
 <details><summary>Check your answer</summary>
@@ -190,7 +190,7 @@ Add a **parameter** called `VERSION_SUFFIX` (a string, default empty) so that a 
 Two things to remember: (a) commit and push to the branch Jenkins watches, because the pipeline comes from Git; (b) the first build after the change runs with defaults and registers the new parameter, so the form appears from the *next* build. Docker tags may contain letters, digits, `_`, `.` and `-`, so `-rc1` is fine but `+rc1` is not.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Why should the controller have zero executors in production?</summary>
 
 A build runs arbitrary code. If it runs on the controller it can read every job, credential and log. On an agent the blast radius is the agent. Also builds then cannot starve the scheduler.
@@ -211,7 +211,7 @@ In a `Jenkinsfile` in the repository. It is reviewed in pull requests, versioned
 With `agent any` at the top, the build holds an executor the whole time a human thinks about it. Real pipelines put the approval in its own stage with `agent none`, so no executor is held, and always wrap it in `timeout` so an abandoned approval does not hang forever (this lab does the `timeout`).
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 Keep the stack running for C03 to C05. To stop everything and keep data: `docker compose stop`. To remove all of it: `docker compose down -v` (run `./deploy/deploy.sh clean` first to remove the deployed app containers).
 
 ➡️ Next: [C03 · Job DSL and dynamic pipelines](../C03-job-dsl-dynamic/README.md)

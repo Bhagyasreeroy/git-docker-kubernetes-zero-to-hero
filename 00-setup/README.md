@@ -88,7 +88,7 @@ It installs the pinned upstream release (minikube: turns on its own addon), allo
 
 ---
 
-## ✅ Final check: run this before class
+## Final check: run this before class
 ```bash
 ./scripts/check-prereqs.sh
 ```
@@ -96,7 +96,7 @@ It checks Docker, kubectl, the cluster, free resources, and pre-pulls every imag
 
 **Course images:** nothing to do. The Kubernetes labs pull the course images from Docker Hub (`vellankikoti/z2h-api`, `vellankikoti/z2h-frontend`, `vellankikoti/canteen-rush`), built for both amd64 and arm64. Any cluster with internet access (Docker Desktop, kind, minikube, Killercoda, a cloud cluster) pulls them on first use. You build the same images yourself in the Docker labs; to run *your* build on Kubernetes instead, see [K01 Step 8](../kubernetes/01-cluster-tour/README.md).
 
-## 🆘 Common setup problems
+## Common setup problems
 | Symptom | Fix |
 |---|---|
 | `Cannot connect to the Docker daemon` | Docker Desktop isn't running. Start it and wait. |

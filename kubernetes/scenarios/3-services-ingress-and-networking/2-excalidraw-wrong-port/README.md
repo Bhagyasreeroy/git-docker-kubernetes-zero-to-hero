@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 Ravi's hackathon team shares a whiteboard (Excalidraw) for sketching designs. Last time the Service didn't find the Pods ([S3.1](../1-it-tools-no-endpoints/README.md)); this time Meera fixed the labels, and `kubectl get pods` is green. The Service even lists two addresses. Yet every request comes back refused. Someone copied a Service from another project that "used 8080", and nobody checked what Excalidraw really listens on.
 
 ![Diagram: the setup for S3.2, who talks to whom and what your mission is](../../images/k05-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A request to a Service passes through two ports, and they don't have to be the same number:
 
 - **`port`** is the door the *Service* opens for callers (`http://draw` means port 80).
@@ -26,12 +26,12 @@ A request to a Service passes through two ports, and they don't have to be the s
                                                              Pod IP:80     Excalidraw is here
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **An image that moved its port.** Switching from plain `nginx` (port 80) to `nginx-unprivileged` (port 8080) is the classic: the image changes, the Service YAML doesn't (developer, platform team).
 - **A copy-pasted Service** from another app that used a different port (SRE, on-call).
 - **Any "endpoints exist but nothing answers" ticket.** Before blaming the network, compare the Service's `targetPort` with the container's port.
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -45,7 +45,7 @@ kubectl logs -f visitor -n k-05-wrong-port
 ```
 You can stop it with Ctrl+C. We'll watch it again live when we fix things.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -62,9 +62,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc draw -n k-05-wrong-port -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc draw -n k-05-wrong-port`).
-- **Shortcut:** `python3 z2h.py open S3.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S3.2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The Service has endpoints and the Pods are Ready. Before you look:
 1. Will a request to the Service work?
 2. Which single field do you suspect?
@@ -75,7 +75,7 @@ The Service has endpoints and the Pods are Ready. Before you look:
 2. `targetPort`.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. The visitor's log already told us the symptom: requests fail.
 
 **1. Are the Pods OK?**
@@ -143,7 +143,7 @@ There it is: **refused** on 8080 (the exact wording of the last two lines varies
 
 An extra clue, if you have a minute to spare: `kubectl port-forward -n k-05-wrong-port svc/draw 8888:80` also follows the Service's `targetPort`. It starts happily, but the first time you open the page it fails (the terminal prints something like `Forwarding from 127.0.0.1:8888 -> 8080`, then `an error occurred forwarding 8888 -> 8080 … connection refused` and `error: lost connection to pod`; the wording varies by version). Notice the `-> 8080` in the first line. Press Ctrl+C to stop it.
 
-## 🪤 The tempting wrong fix: scale it up
+## The tempting wrong fix: scale it up
 "More Pods, more chances."
 ```bash
 kubectl scale deployment draw -n k-05-wrong-port --replicas=4
@@ -151,7 +151,7 @@ kubectl get endpointslices -n k-05-wrong-port
 ```
 Four endpoints now, and every one of them refuses the connection. Each Pod listens on the right port and the Service knocks on the wrong one, so more Pods are just more refusals. (Scale back to 1 afterwards.)
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Service `draw` has `port: 80` and `targetPort: 8080`. Excalidraw listens on port **80**, so nothing is listening on 8080 inside the Pods, and every connection is refused. The Pods are healthy, the labels match and the endpoints exist: only the single number `targetPort` is wrong. Nothing is wrong with the app, the image or the cluster.
@@ -159,7 +159,7 @@ The Service `draw` has `port: 80` and `targetPort: 8080`. Excalidraw listens on 
 ![Diagram: the Service forwards to targetPort 8080 but the container listens on 80](../../images/k05-port-vs-targetport.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 Before you run it, open a **second terminal** and start the live visitor log, so the room sees red turn green:
 ```bash
 kubectl logs -f visitor -n k-05-wrong-port
@@ -191,7 +191,7 @@ kubectl apply -f app.yaml
 ```
 A Service's `targetPort` can be changed in place, so a plain apply is enough. Pro tip for real projects: give the container port a **name** (`name: http`) and set `targetPort: http`, so the Service follows the container definition and the two can never drift apart.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 ```bash
@@ -228,22 +228,22 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8888
 ```
 (The port-forward terminal also prints `Handling connection for 8888`.) Or open http://localhost:8888 in your browser and draw something. Press Ctrl+C in the second terminal to stop the port-forward.
 
-## 🎯 Key takeaways
+## What to remember
 - **`port` is the Service's door; `targetPort` is the container's door.** They only match if you make them match.
 - **Endpoints existing does not mean traffic flows.** The addresses are Pod IPs; the `PORTS` column shows which port will be used.
 - **"Connection refused" means the machine answered and nobody was listening.** A timeout would point somewhere else (network, firewall, wrong IP).
 - Debug path: Service `targetPort` → container's real port → `wget` the Pod IP on each port.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Test one layer at a time: Pod, then Service, then the outside.
 
-## 🧹 Clean up
+## Clean up
 Press Ctrl+C in the port-forward terminal first, then:
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What is the difference between `port` and `targetPort`?
 2. Endpoints exist but connections are refused: which field do you check?
 3. How do you test layer by layer?

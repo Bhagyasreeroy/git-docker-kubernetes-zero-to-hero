@@ -6,10 +6,10 @@
 
 ⬇️ First run downloads about 36 MB (Redis 17 MB + Python base 19 MB) and builds the API image in a few seconds. Do it on good Wi-Fi, before the session.
 
-## 📖 The story
-It's the college fest at the college, and the Cats vs Dogs poll is on the big screen. On your laptop it worked all week: the app and Redis both ran on `localhost`. Tonight you put each one in its own container, every container says **Up**, and the crowd is tapping the buttons... but the counts never move. The booth is open, and every vote vanishes into thin air.
+## The story
+It's fest night at college, and the Cats vs Dogs poll is on the big screen. On your laptop it worked all week: the app and Redis both ran on `localhost`. Tonight you put each one in its own container, every container says **Up**, and the crowd is tapping the buttons... but the counts never move. The booth is open, and every vote vanishes into thin air.
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Every container gets its **own private network**, like its own flat in an apartment block. Inside a flat, "here" means *this* flat. So `localhost` inside the API container means **the API container itself**, never your laptop and never the Redis container next door.
 
 - `localhost` is a perspective, not a place: it means "me", whoever "me" is.
@@ -21,12 +21,12 @@ Every container gets its **own private network**, like its own flat in an apartm
                   └────────────▶ d03-redis   (the phone book knows this name)
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **The #1 docker-compose bug:** an app moved from a laptop (where everything was `localhost`) into containers (every developer, every platform team).
 - **A database URL in a config file** that still says `localhost` after the app moves to Kubernetes (developer, SRE).
 - **"Works on my machine"** during a Friday deploy, when the only difference is where the dependency lives (SRE).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 > 🐢 First run on this machine? `docker run` first prints `Unable to find image '…' locally` and a few download lines, then the container ID. That's normal, not an error.
 
@@ -60,7 +60,7 @@ da73a6b7c5e69c6f15cf7c56f97d4fe0f4fc7e155b2a488f721a01efe418bf9c
 ⏳ Waiting for the API to answer on port 8103 . ✔ ready
 ```
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. Stay in this scenario folder.
 
 **1. Is the app ready?** Start with the app's own health check.
@@ -150,13 +150,13 @@ docker exec d03-api python -c "import socket;print(socket.gethostbyname('localho
 ```
 `127.0.0.1` is "this very container". Nothing listens on 6379 there.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The `Dockerfile` has `ENV REDIS_HOST=localhost`: a default baked into the image. The `docker run` line for the API never overrides it, so the API looks for Redis at `localhost`, which is the API's own container. Redis runs in a *different* container (`d03-redis`) on the same network, reachable by its name. Nothing was broken in Redis, the network, or the code: one default was never replaced.
 </details>
 
-## 🔧 Fix it
+## Fix it
 What changed: the `Dockerfile` stays exactly as it is. Only the run line for the API gains one flag, `-e REDIS_HOST=d03-redis`:
 ```
 before: docker run -d --name d03-api --network d03-net -p 8103:8080 d03-api:1.0
@@ -171,7 +171,7 @@ docker run -d --name d03-api --network d03-net -p 8103:8080 -e REDIS_HOST=d03-re
 ```
 Or run `python3 fix/run.py`, which does the same two commands and prints them.
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 curl -s localhost:8103/readyz
 ```
@@ -206,16 +206,16 @@ curl -s localhost:8103/api/results
 ```
 (`served_by` is the container ID, so yours will differ. If you voted in the browser first, your counts will be higher.)
 
-## 🎯 Key takeaways
+## What to remember
 - Each container has its own network namespace: `localhost` inside a container means that container.
 - An `ENV` line in a Dockerfile is a default baked into the image; `docker run -e NAME=value` overrides it. Read the Dockerfile **and** the run line.
 - To reach another container, use its name on a user-defined network (`d03-redis` on `d03-net`).
 - A container that is **Up** (even **healthy**) is not necessarily **ready**: `/readyz` and `docker logs` tell the real story. `docker inspect` shows the setting the app actually received.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > `localhost` is a perspective, not a place.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```

@@ -2,20 +2,20 @@
 
 > ⏱ 40 min · 🟡 Intermediate · Concept: [merge conflicts](../00-foundations/README.md#8-merge-conflicts)
 
-## 📖 The story
+## The story
 Two good intentions, one line of text:
 - 👩 **Lakshmi** switched to pure desi ghee: *ghee roast dosa ₹150 → ₹180*.
 - 🧑 **You** heard rice prices went up: *ghee roast dosa ₹150 → ₹160*.
 
 Neither knew about the other. Git can't decide who's right, and it shouldn't. Let's experience the conflict and resolve it calmly.
 
-## 🚀 Start here
+## Start here
 ```bash
 ./git/scripts/lab-start.sh 05        # "GitHub" + your clone + Lakshmi's clone, all in sync
 ```
 Use two terminals again: **YOU** (`cd ~/z2h-git/cafe`) and **LAKSHMI** (`cd ~/z2h-git/lakshmi`).
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Lakshmi changes the price and ships it first (LAKSHMI)
 ```bash
@@ -119,7 +119,7 @@ git status                          # clean
 git checkout main && git branch -D experiment experiment-2
 ```
 
-## 🧯 Resolving conflicts: the checklist
+## Resolving conflicts: the checklist
 1. `git status`: which files are "both modified"?
 2. Open each one and find the `<<<<<<<` markers.
 3. **Talk to the other person** if you're not sure what's right.
@@ -129,13 +129,13 @@ git checkout main && git branch -D experiment experiment-2
 
 > 💻 **VS Code** shows buttons above each conflict: *Accept Current*, *Accept Incoming*, *Accept Both*, plus a 3-way **merge editor**. Same concept, nicer UI.
 
-## 🏭 At work: how teams keep conflicts rare
+## At work: how teams keep conflicts rare
 - **Small, short-lived branches**: merge within a day or two.
 - **Pull `main` often** into your branch, so you see conflicts while they're tiny.
 - **Communicate**: "I'm reworking the menu file today" in the team chat saves hours.
 - Pull requests show "This branch has conflicts that must be resolved" before anything can merge.
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. Will two people adding rows at different places in menu.md conflict?</summary>
 
 Usually not. Git merges different lines automatically. Changes to the same or directly adjacent lines conflict.
@@ -145,4 +145,4 @@ Usually not. Git merges different lines automatically. Changes to the same or di
 Git refuses: "Committing is not possible because you have unmerged files." `git add` is how you mark a conflict as resolved.
 </details>
 
-➡️ Next: [G06: Pull Requests & Code Review](../06-pull-requests/README.md)
+➡️ Next: [G06 · Pull Requests & Code Review](../06-pull-requests/README.md)

@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl, container runtimes and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
-It's exam week at the college and Meera's final-year project is a "model" that learns from a big dataset. She deploys the training to the lab's Kubernetes cluster and goes for a filter coffee. When she comes back, the training never finishes: the Pod keeps restarting, and each time the output stops at epoch 3 of 6. No red error, no traceback, nothing. Her teammate says, *"Maybe Python crashed?"* Python did not crash. Someone else ended it. This is the Docker story from [D06](../../../../docker/scenarios/06-ai-trainer-oom-killed/README.md), and this time Kubernetes tells you who.
+## The story
+It's exam week at college and Meera's final-year project is a "model" that learns from a big dataset. She deploys the training to the lab's Kubernetes cluster and goes for a filter coffee. When she comes back, the training never finishes: the Pod keeps restarting, and each time the output stops at epoch 3 of 6. No red error, no traceback, nothing. Her teammate says, *"Maybe Python crashed?"* Python did not crash. Someone else ended it. This is the Docker story from [D06](../../../../docker/scenarios/06-ai-trainer-oom-killed/README.md), and this time Kubernetes tells you who.
 
 ![Diagram: the setup for S5.5, who talks to whom and what your mission is](../../images/k08-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 
 ![Diagram: how the fault works in S5.5](../../images/k08-oom-silent-kill.svg)
 
@@ -32,18 +32,18 @@ Think of a hostel mess with one plate per student. Take more than one plate and 
                                       └──────── Kubernetes restarts it ◀────┘
 ```
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **A Java service whose heap is bigger than the Pod's limit:** it runs fine on a laptop and dies in production (developer, SRE).
 - **ML and data jobs on a growing file:** the nightly batch loads a file that grew this month (data engineer, ML engineer).
 - **A "right-sizing" review:** a platform team sets limits from measured peak usage (`kubectl top`, Prometheus) and alerts on `OOMKilled` events.
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
 What the room should see: the script says the trainer was deployed, but the training never finishes. The Pod keeps restarting and its `RESTARTS` count keeps climbing. There is **no web page and no port to open** in this scenario (it isn't a web app), so everything we do, finding the problem and checking the fix, happens in the terminal with `logs` and `describe`.
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 The trainer needs more memory than its limit allows. Before you look:
 1. Will `kubectl logs` show an error?
 2. Which exit code do you expect?
@@ -54,7 +54,7 @@ The trainer needs more memory than its limit allows. Before you look:
 2. 137 (128 + 9, where 9 is SIGKILL).
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. What is the Pod doing?** Watch it for a minute: this is the symptom.
@@ -115,7 +115,7 @@ kubectl get deploy trainer -n k-08-oomkilled -o yaml | grep -A4 ' resources:'
 ```
 The limit is **64Mi** (about 67 MB). Does the program need more than that? Each epoch loads 25 MB, six epochs: 150 MB.
 
-## 🪤 The tempting wrong fix: restart it
+## The tempting wrong fix: restart it
 "Just restart the trainer."
 ```bash
 kubectl delete pods -n k-08-oomkilled -l app=trainer
@@ -123,7 +123,7 @@ kubectl get pods -n k-08-oomkilled -w
 ```
 The new Pod runs the same training under the same 64Mi fence and is killed at the same epoch. Nothing about a restart changes how much memory the job needs. (Ctrl+C to stop watching.)
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The training needs about **150 MB** (6 epochs x 25 MB, plus about 10 MB for Python itself); the container's memory limit is **64Mi** (about 67 MB). When epoch 3 pushed memory past the fence, the kernel's OOM killer sent SIGKILL. Python never saw it coming, so there was no error in the logs. Kubernetes recorded `OOMKilled`, exit code 137, and the kubelet restarted the container, which hit the same wall at the same place.
@@ -131,7 +131,7 @@ The training needs about **150 MB** (6 epochs x 25 MB, plus about 10 MB for Pyth
 Calibration (roughly, from about 10 MB for a bare Python 3.12 process plus 25 MB per epoch): after epoch 2 it holds about 60 MB, which still fits; epoch 3 needs about 85 MB and cannot. Allocation (150 MB) minus limit (about 67 MB) leaves a big overshoot, so the kill is certain, and the log ended at epoch 3 in every one of 5 consecutive runs of `break/run.py` on the test cluster (kind), and on every restart.
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
@@ -155,7 +155,7 @@ kubectl apply -f app.yaml
 ```
 Kubernetes starts a new Pod with the bigger limit and removes the old one. Wait about 10 seconds before you start verifying.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 There is no web page to open, so we read the proof. Is the Pod up and stable?
@@ -199,21 +199,21 @@ kubectl describe pod -n k-08-oomkilled -l app=trainer | grep -E 'State:|Restart 
     Restart Count:  0
 ```
 
-## 👀 See it in monitoring (optional)
+## See it in monitoring (optional)
 If you installed the monitoring stack ([lab K19](../../../19-observability/README.md)), watch an out-of-memory kill as a number. In Prometheus (`kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090`, then http://localhost:9090) run:
 ```
 kube_pod_container_status_last_terminated_reason{namespace="k-08-oomkilled",reason="OOMKilled"} == 1
 ```
 In Grafana, **Kubernetes / Compute Resources / Pod** shows memory climbing to the limit and dropping to zero, a sawtooth. The query `container_memory_working_set_bytes{namespace="k-08-oomkilled"}` is the line you are looking at.
 
-## 🎯 Key takeaways
+## What to remember
 - A memory **limit** is a hard fence (a cgroup). Go over it and the kernel kills the process, with no warning to the program.
 - Exit code **137 = 128 + 9 = SIGKILL**. `Reason: OOMKilled` in `kubectl describe` names the culprit (on some setups it shows as `Error`, still 137).
 - The logs of an OOM kill just *stop*. Absence of an error is itself the clue.
 - Debug path: `get pods` (OOMKilled / CrashLoopBackOff) → `describe` (Last State, 137) → `logs --previous` (stops mid-epoch) → the limit in the Deployment.
 - Set limits from measured usage plus headroom (`kubectl top`, Prometheus), and alert on OOM kills.
 
-## 🏋️ Now you try (optional, 3 minutes)
+## Now you try (optional, 3 minutes)
 After the fix, same Deployment, one more experiment. Predict first, then check.
 1. Lower the limit back to `64Mi` on the *fixed* Deployment:
    ```bash
@@ -228,15 +228,15 @@ After the fix, same Deployment, one more experiment. Predict first, then check.
 2. A request above the limit is rejected, so both had to come down. The kill looks only at the **limit**; the request is what the scheduler uses to place the Pod.
 </details>
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Exit 137 means someone killed it. In Kubernetes, `describe` tells you who.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What does `OOMKilled` mean?
 2. Who enforces a memory limit?
 3. What exit code means "killed by SIGKILL"?

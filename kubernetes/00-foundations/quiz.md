@@ -274,7 +274,7 @@ The ReplicaSet's events (`kubectl describe rs -l app=<name>`) or the namespace e
 
 ---
 
-### 🏆 Bonus
+### Bonus
 Draw the Kubernetes architecture from memory on a sheet of paper (control plane, nodes, arrows) and explain what happens after `kubectl create deployment` to a friend. If you can, you've mastered K00. 🎉
 
-⬅️ [Back to K00](README.md) · ➡️ [K01: Tour of a Cluster](../01-cluster-tour/README.md)
+⬅️ [Back to K00](README.md) · ➡️ [K01 · Tour of a Cluster](../01-cluster-tour/README.md)

@@ -8,12 +8,12 @@
 
 Output columns and wording can differ a little between kubectl versions and clusters (kind, minikube, Docker Desktop, playgrounds). The ideas never change.
 
-## 📖 The story
+## The story
 It's the college open house, and Lakshmi's team is expecting a crowd on the campus info page. Ravi scales the little `whoami` service up so every visitor is served by one of several copies, and nothing turns red: the site still answers. But a small check that counts which copies actually answer is not happy. This one is easy to miss, because there is no outage to point at.
 
 ![Diagram: the setup for S1.x2, who talks to whom and what your mission is](../../../images/k18-context.svg)
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 Running several copies (**replicas**) of a Pod is how you survive a node dying: if all copies sit on one node and that node goes down, everything goes with it. So you tell the **scheduler** (the part of Kubernetes that picks a node for each new Pod) to keep copies apart. That is **pod anti-affinity**: "don't put me near Pods that look like me".
 
 - The **`topologyKey: kubernetes.io/hostname`** says what "near" means: "on the same node". (Use a zone label instead and it means "in the same zone".)
@@ -35,12 +35,12 @@ Think of seating at a wedding: "no two cousins at one table" works until you hav
 
 **Why this scenario has "nodes + 1" replicas.** `break/run.py` counts the nodes that accept ordinary Pods and asks for one more Pod than that. On a 3-node kind cluster the control-plane node is tainted (see [S2.3](../../../2-workloads/3-watchman-skipped-a-gate/README.md)), so only 2 nodes count and you get **3 replicas**. On a 1-node cluster (minikube, Docker Desktop, many playgrounds) you get **2 replicas**. Either way, exactly one Pod has no room.
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **High availability.** "Spread my replicas over different nodes (or zones) so one failure doesn't take the service down" (SRE, platform team).
 - **A scale-up that quietly doesn't scale.** Autoscaling asks for more Pods than there are nodes or zones, and the extra ones sit `Pending` while dashboards stay green (developer, SRE).
 - **Small clusters.** A rule written for production (10 nodes) is copied to a laptop or staging cluster (2 nodes) and half of it never starts (developer).
 
-## 💥 Break it
+## Break it
 ```bash
 cd break && python3 run.py
 ```
@@ -50,7 +50,7 @@ kubectl logs -f visitor -n k-18-anti-affinity
 ```
 The visitor calls the Service (until every expected Pod has answered, or 60 tries) and counts how many *different* Pods answered, against how many there should be.
 
-### 🌐 See it in your browser (do this, not only the logs)
+### See it in your browser (do this, not only the logs)
 Open the page now, while it is broken, and again after the fix: watching it change is half the lesson. Three steps:
 
 1. **Find the Service and its port.**
@@ -67,9 +67,9 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 
 - **kind, minikube, Docker Desktop:** use exactly this. Do **not** try `localhost:<NodePort>`: the node lives inside a container or VM, so that address is not your laptop.
 - **Killercoda, iximiuz:** add `--address 0.0.0.0` and open the platform's port link for the port you chose, or use a NodePort (`kubectl patch svc whoami -n k-18-anti-affinity -p '{"spec":{"type":"NodePort"}}'`, then `kubectl get svc whoami -n k-18-anti-affinity`).
-- **Shortcut:** `python3 z2h.py open S1.x2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#-opening-the-app-port-forward-or-nodeport-by-environment).
+- **Shortcut:** `python3 z2h.py open S1.x2` picks a free port for you and prints the address (add `--public` on a playground, `--nodeport` for NodePort). Full guide: [Opening the app](../../../README.md#opening-the-app-port-forward-or-nodeport-by-environment).
 
-## 🔮 Predict first (60 seconds)
+## Predict first (60 seconds)
 "Never two on one node" is a hard rule, and there is one more replica than there are nodes. Before you look:
 1. How many Pods can run?
 2. What happens to the extra one?
@@ -80,7 +80,7 @@ Open the page now, while it is broken, and again after the fix: watching it chan
 2. It stays `Pending`: the rule leaves it nowhere to go.
 </details>
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**. Note what is *not* happening: the website is not down. Some replicas are serving, so this is a capacity problem, not an outage.
 
 **1. What do the Pods look like?** Start with the Pods, always.
@@ -148,7 +148,7 @@ kubectl get deployment whoami -n k-18-anti-affinity -o yaml | grep -A7 ' affinit
 ```
 A **required** anti-affinity: never two `app=whoami` Pods on the same node.
 
-## 🪤 The tempting wrong fix: delete the Pending Pod
+## The tempting wrong fix: delete the Pending Pod
 "Clear out the stuck one."
 ```bash
 kubectl delete pods -n k-18-anti-affinity --field-selector status.phase=Pending
@@ -156,7 +156,7 @@ kubectl get pods -n k-18-anti-affinity
 ```
 The Deployment still wants one more replica than there is room for, so it creates a new Pod, which is `Pending` for the same reason. You cannot clear a Pod that the Deployment keeps ordering.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The Deployment has a **required** pod anti-affinity on `kubernetes.io/hostname` ("never two whoami Pods on one node"), and `break/run.py` asked for **one more replica than there are nodes that accept Pods**. The scheduler placed one Pod per node, then had no node left that satisfied the rule. It recorded `didn't match pod anti-affinity rules` and left the last Pod `Pending`. Because the other Pods serve traffic, the Service never went down: the only symptoms are fewer copies than you asked for (`2/3` ready) and the visitor counting fewer answering Pods.
@@ -166,7 +166,7 @@ The rule is fine for 2 replicas on 2 nodes. It is a time bomb for "scale to 3", 
 ![Diagram: the scheduler filters out every node, so the Pod stays Pending](../../../images/pending-scheduler-filters.svg)
 </details>
 
-## 🔧 Fix it
+## Fix it
 ```bash
 cd ../fix && python3 run.py
 ```
@@ -220,7 +220,7 @@ kubectl apply -f app.yaml
 ```
 Wait about 10 seconds before you verify.
 
-## ✅ Verify it yourself
+## Verify it yourself
 Short on time? `cd .. && ./check.sh` says in one line whether you are done. It only looks, it never changes anything. The steps below show you *why* it says so.
 
 All replicas should be Ready, and the extra one should share a node with a sibling:
@@ -269,22 +269,22 @@ The `Hostname:` line is the Pod that answered. Note that `port-forward` connects
 ```
 (If the first lines are still ❌, wait a few seconds.)
 
-## 🎯 Key takeaways
+## What to remember
 - A Deployment can look "up" while it is short of replicas: check `READY` (`2/3`) and look for `Pending` Pods, not only whether the page loads.
 - `didn't match pod anti-affinity rules` in a `FailedScheduling` event means the Pod's own neighbour rule ruled out every node.
 - **Required** rules are promises the cluster must keep: when there are more Pods than places, the extra Pods wait forever. **Preferred** rules spread when possible and still place every Pod.
 - A required rule also blocks a rolling update, because new Pods can't sit next to old ones. That is why the fix uses `Recreate`.
 - Debug path: `get pods` (Pending, no restarts) → events (`FailedScheduling`) → how many nodes can take Pods → the Deployment's affinity.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > Every hard rule needs enough room to be obeyed.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 cd .. && python3 cleanup.py
 ```
 
-## 🧪 Quick recap (3 questions)
+## Quick recap (3 questions)
 1. What is the difference between required and preferred anti-affinity?
 2. Why does the extra Pod stay `Pending`?
 3. Name two ways to fix it.

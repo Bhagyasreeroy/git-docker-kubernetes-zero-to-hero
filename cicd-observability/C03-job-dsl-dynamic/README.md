@@ -2,14 +2,14 @@
 
 > ⏱ 45 min · 🟡 Intermediate · Needs: [C02](../C02-jenkins-pipelines/README.md) done and the Ship It stack running (`docker compose ps` shows `jenkins`, `registry`, `router`).
 
-## 🎯 What you'll learn
+## What you'll learn
 - Why "jobs created by clicking" does not scale, and what a **seed job** is
 - Write Jenkins **jobs as code** with the **Job DSL** (folders, pipeline jobs, freestyle jobs, parameters, views)
 - Generate **many jobs from one loop**
 - Build a **dynamic pipeline**: stages created at run time from data
 - Know when *not* to be dynamic
 
-## 🧠 Concept in 60 seconds
+## Concept in 60 seconds
 
 C02's `Jenkinsfile` defines what **one** pipeline does. But a team has *dozens* of jobs: one per service, per environment, plus operations buttons. Creating them by clicking is slow, error-prone, and unrepeatable. Two tools fix that, at two different levels:
 
@@ -36,7 +36,7 @@ flowchart TB
 | Input | Groovy script | any data: JSON, a list, `git diff`, an API |
 | Use for | "one job per service / environment", ops buttons | "one stage per changed folder / region / Python version" |
 
-## 🧪 Hands-on
+## Hands-on
 
 ### Step 1: Read the three job files (8 min)
 They are in [`jenkins/jobs/`](../compose-edition/ship-it/jenkins/jobs/). The seed job runs them **in alphabetical order**: `base`, `deploy_jobs`, `pipelines`. (Names may contain letters, digits and underscores only: that is why `deploy_jobs.groovy` has an underscore, and why the folder is created in `base.groovy`, which sorts first.)
@@ -135,12 +135,12 @@ Run **dynamic-checks** again: **4 parallel stages**, and the report says `All 4 
 ### Step 6: The same idea in GitLab CI (reading, 3 min)
 Open [`ci-examples/gitlab-dynamic.yml`](../ci-examples/gitlab-dynamic.yml). One job writes a `child.yml`; the next one runs it with `trigger: include: artifact`. Same pattern (data → generated pipeline), different tool. GitHub Actions does it with a `matrix` built from a JSON output: `matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}`.
 
-## 🏭 In production
+## In production
 - Use the **seed job pattern** for *everything* a team owns; nobody clicks "New Item". Run the seed on every change (a webhook on the repo that holds `jobs/`).
 - Dynamic pipelines shine in **monorepos** ("test only the services whose folders changed") and for **matrix** builds (OS × version × region). They hurt readability when overused: a pipeline whose shape nobody can predict from reading it is hard to debug. Rule of thumb: *generate the repetitive part, write the important part by hand.*
 - Generated jobs should be **read-only** in the UI in practice: if someone edits one by hand, the next seed run silently overwrites it. Put that in your team's rules.
 
-## 🏆 Challenge
+## Challenge
 Write a Job DSL loop that creates **three deploy jobs**, `deploy-staging`, `deploy-canary`, `deploy-bluegreen`, each running the matching `deploy.sh` command with the parameter `TAG`. Which one line in the loop makes the *job name* different per iteration, and which makes the *command* different?
 
 <details><summary>Check your answer</summary>
@@ -156,7 +156,7 @@ Write a Job DSL loop that creates **three deploy jobs**, `deploy-staging`, `depl
 `\$TAG` is escaped so Groovy passes the literal `$TAG` to the shell, which reads Jenkins' parameter. Without the backslash Groovy would try to substitute it while generating the job.
 </details>
 
-## ✅ Checkpoint
+## Checkpoint
 <details><summary>1. You edited <code>deploy_jobs.groovy</code> and ran the seed, but no new job appeared. What is the most likely cause?</summary>
 
 You did not **commit** (or the branch Jenkins watches is not the branch you committed on). The seed job reads from Git.
@@ -172,7 +172,7 @@ Job DSL for the first (the unit being generated is a *job*). A dynamic pipeline 
 Drift. Jobs you removed from code would otherwise stay in Jenkins forever, and the list of jobs would no longer match Git.
 </details>
 
-## 🧹 Cleanup
+## Cleanup
 Nothing to clean: the generated jobs are part of the running stack. Reset your experiments with `git status` and `git checkout -- <file>`.
 
 ➡️ Next: [C04 · Artifacts, secrets and pipeline security](../C04-artifacts-secrets-security/README.md)

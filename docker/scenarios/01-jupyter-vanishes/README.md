@@ -5,10 +5,10 @@
 ⏱ 10 min · beginner · Jupyter (`quay.io/jupyter/base-notebook`) · Dockerfile `CMD`, build vs run, PID 1, exit codes, `docker logs`
 ⬇️ First run downloads about 343 MB (the Jupyter base image). Do it on good Wi-Fi, before the session. Our own image adds only a few KB on top.
 
-## 📖 The story
-It's the night before the AI-lab submission at the college. Your teammate has packed the lab's Jupyter into a small image with a welcome notebook inside, builds it, hits run, and tells you: *"Docker is broken. Jupyter starts and instantly disappears."* The deadline is at 9 AM. The base image is the same one everybody uses. So what died?
+## The story
+It's the night before the AI-lab submission. Your teammate has packed the lab's Jupyter into a small image with a welcome notebook inside, builds it, hits run, and tells you: *"Docker is broken. Jupyter starts and instantly disappears."* The deadline is at 9 AM. The base image is the same one everybody uses. So what died?
 
-## 🧠 The concept: why, what, how
+## The idea: why, what and how
 A container is not a little computer that stays on. It is **one process** wrapped in a box, and that process is called **PID 1**. When PID 1 ends, the container ends. Think of a breakfast cafe: the cafe is open exactly as long as the cook is working. If the cook walks out, the shutters come down.
 
 Two files-and-commands ideas sit underneath:
@@ -21,12 +21,12 @@ The cook leaves with a number, the **exit code**:
 - `127`: "command not found" (the shell was asked for a program that doesn't exist)
 - `137`: killed from outside (out of memory, or `docker kill`)
 
-## 🏢 Where you'll meet this at work
+## Where you'll see this at work
 - **Kubernetes:** a typo in a pod's `command:` gives `CrashLoopBackOff` (developer, SRE).
 - **After an image upgrade:** the new image dropped the old entrypoint script (platform team).
 - **CI pipelines:** a job "passes" in 0.1 seconds because the container exited, and nobody read the log (DevOps).
 
-## 💥 Break it
+## Break it
 > 🪟 Git Bash on Windows: run `export MSYS_NO_PATHCONV=1` once in this terminal before typing any command below (the scripts already set it for themselves).
 
 You can do it by hand. Stay in this scenario's folder (`docker/scenarios/01-jupyter-vanishes`) for everything below. Make a fresh copy of the files you will work on in a scratch folder `work/`, build the image from it, and run it. (`./cleanup.sh` first is safe at any time and makes a repeat run start clean.)
@@ -52,7 +52,7 @@ python3 break/run.py
 
 Laptop: try http://localhost:8101. Playground: open the port 8101 URL. Either way, nothing answers. The room sees a clean build and a run that started without an error, and no error anywhere afterwards.
 
-## 🔍 Investigate
+## Investigate
 Guess first, then run these **in order**.
 
 **1. Is it running?** Start with the simplest question, the one you'd ask about any app.
@@ -128,13 +128,13 @@ CMD ["start-notebok.py", "--IdentityProvider.token=change-me-123"]
 ```
 The same spelling is in the file. Docker ran exactly what we wrote.
 
-## 🩺 Root cause
+## Root cause
 <details><summary>Reveal after the room guesses</summary>
 
 The program is called `start-notebook.py`. The `CMD` line says `start-notebok.py` (an `o` is missing). `docker build` doesn't check that the program exists, it just stores the words. At `docker run` the shell can't find it, exits with 127, so PID 1 ends and the container ends. Docker did nothing wrong: it faithfully ran the typo.
 </details>
 
-## 🔧 Fix it
+## Fix it
 What changes is one letter in one file. See it first:
 ```bash
 diff break/Dockerfile fix/Dockerfile
@@ -145,7 +145,7 @@ diff break/Dockerfile fix/Dockerfile
 ---
 > CMD ["start-notebook.py", "--IdentityProvider.token=change-me-123"]
 ```
-By hand: open `work/Dockerfile` in any editor (VS Code, nano, Notepad) and add the missing `o` in `CMD`. Or, on macOS/Linux/Git Bash, `sed -i.bak "s/notebok/notebook/" work/Dockerfile && rm work/Dockerfile.bak`. Editing the file changes nothing by itself: the old image still has the typo baked in, and the old container still exists. So: rebuild the image, remove the dead container (its name is taken; `-f` also covers a container that is still running), run again.
+By hand: open `work/Dockerfile` in any editor (VS Code, nano, Notepad) and add the missing `o` in `CMD`. Or, on macOS/Linux/Git Bash, `sed -i.bak "s/notebok/notebook/" work/Dockerfile && rm work/Dockerfile.bak`. Editing the file changes nothing by itself. The old image still has the typo baked in, and the old container still exists. So you rebuild the image, remove the dead container (its name is taken; `-f` also covers a container that is still running), run again.
 ```bash
 docker build -t d01-jupyter:1.0 work
 docker rm -f d01-jupyter
@@ -157,7 +157,7 @@ python3 fix/run.py
 ```
 Either way you end in the same place: image `d01-jupyter:1.0`, container `d01-jupyter`.
 
-## ✅ Verify it yourself
+## Verify it yourself
 ```bash
 docker ps --filter name=d01-jupyter
 ```
@@ -173,23 +173,23 @@ curl -s "http://localhost:8101/api/status?token=change-me-123"
 {"connections": 0, "kernels": 0, "last_activity": "2026-11-09T10:10:42.488913Z", "started": "2026-11-09T10:10:42.488913Z"}
 ```
 
-## 🎯 Key takeaways
+## What to remember
 - A Dockerfile's `CMD` is baked in at build time and runs at `docker run`. Build can succeed while run fails.
 - A container lives exactly as long as its main process (PID 1).
 - `docker ps` shows only the living; `docker ps -a` shows the dead too.
 - Exit codes tell the story: `0` done, `1` error, `127` not found, `137` killed.
 - Editing a Dockerfile isn't enough: rebuild the image, then recreate the container.
 
-## 💎 Lifelong lesson
+## The lesson to keep
 > When a container dies, don't stare at the container. Read its last words: `docker logs`.
 
-## 🧹 Clean up
+## Clean up
 ```bash
 ./cleanup.sh
 ```
 This removes the container, the `d01-jupyter:1.0` image and your `work/` folder.
 
-## ✍️ Your turn: write a Dockerfile from scratch (5 min)
+## Your turn: write a Dockerfile from scratch (5 min)
 Until now you fixed a file somebody else wrote. Now write one yourself. The goal: a tiny web page, packed into your own image on top of the pinned `nginx:1.27.5-alpine` (about 23 MB; skip the download if you already pulled it for another scenario).
 
 **1. Create the folder and two files.** The page first:
