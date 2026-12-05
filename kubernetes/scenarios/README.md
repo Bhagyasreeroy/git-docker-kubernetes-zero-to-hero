@@ -299,7 +299,7 @@ Do this once on every platform you will teach from, a day or more before the eve
 
 1. Get the repo onto that machine and open a terminal in it:
    ```bash
-   git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git && cd docker-k8s-zero-to-hero
+   git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git && cd git-docker-kubernetes-zero-to-hero
    ```
 2. Check the tools (`kubectl`, `bash`, `curl`; Docker only for the preload). The last lines should say `0 failed`; lines marked `•` are only tips:
    ```bash

@@ -70,8 +70,8 @@ Anyone can follow this track. If you can run `docker run` ([D01](../docker/01-fi
 
 **First time on this machine?** Get the course (if the folder already exists, git says so and you can ignore that) and go into it. Do NOT use `--depth`: Jenkins needs the full history.
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
+cd git-docker-kubernetes-zero-to-hero
 git pull
 ```
 **Rules that prevent most problems:** run **one project at a time** and run its `cleanup` before the next (a small lab cannot hold both) · start from a healthy cluster (`kubectl get nodes` Ready, `kubectl -n kube-system get pods` all Running; every `up.sh` checks this) · `git pull` first · if a line shows ✖, read its `→` hint, and if you are stuck, copy that line and everything after it.
@@ -105,8 +105,8 @@ $GD recover
 
 ## 🧰 Before you start (10 minutes)
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git     # skip if you already have it. Do NOT use --depth: Jenkins needs the full history
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git     # skip if you already have it. Do NOT use --depth: Jenkins needs the full history
+cd git-docker-kubernetes-zero-to-hero
 ./cicd-observability/scripts/doctor.sh        # checks Docker, Compose, free ports, memory
 ```
 `doctor.sh` prints a ✔ or ✖ for each requirement and tells you how to fix every ✖. Plan on **4 GB free memory per project** (run them one at a time on a small laptop).

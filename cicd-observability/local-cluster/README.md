@@ -15,8 +15,8 @@ Give Docker enough room: **Docker Desktop → Settings → Resources → Memory 
 
 ## ✅ Step 2: get the course and ask the computer if it is ready
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
+cd git-docker-kubernetes-zero-to-hero
 git pull
 ./cicd-observability/scripts/local-cluster.sh check
 ```

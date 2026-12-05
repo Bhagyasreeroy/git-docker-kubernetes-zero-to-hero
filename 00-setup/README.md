@@ -67,8 +67,8 @@ minikube start -p z2h --nodes 2 --cni calico --cpus 2 --memory 4g
    **Docker labs:** open the **Ubuntu** playground (Docker preinstalled).
 3. In the terminal:
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
+cd git-docker-kubernetes-zero-to-hero
 ```
 4. To open a web page (port-forward, NodePort), use the top-right menu **Traffic / Ports** and enter the port number.
 

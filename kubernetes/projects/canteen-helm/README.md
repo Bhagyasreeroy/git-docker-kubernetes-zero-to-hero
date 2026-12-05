@@ -67,7 +67,7 @@ In `describe` the token shows as `<set to the key 'admin-token' in secret 'cante
 ## Phase 3 · ⭐ Change the menu without touching the app (8 min)
 Add a dish to the menu while the app is running. Work on **your own copy** of the ConfigMap file (so the course folder stays clean for `git pull`):
 ```bash
-cd ~/docker-k8s-zero-to-hero 2>/dev/null; R=kubernetes/projects/canteen-helm/k8s-raw   # again, in case this is a new terminal tab
+cd ~/git-docker-kubernetes-zero-to-hero 2>/dev/null; R=kubernetes/projects/canteen-helm/k8s-raw   # again, in case this is a new terminal tab
 cp $R/20-menu-configmap.yaml ~/menu.yaml
 nano ~/menu.yaml          # or vi, or Killercoda's Editor tab
 ```

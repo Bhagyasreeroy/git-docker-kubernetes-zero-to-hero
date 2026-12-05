@@ -129,8 +129,8 @@ It's ~250 lines of standard-library Python plus one HTML page: no frameworks, no
 
 ## 🚀 Quick start
 ```bash
-git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git
-cd docker-k8s-zero-to-hero
+git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
+cd git-docker-kubernetes-zero-to-hero
 ./scripts/check-prereqs.sh            # are you ready?
 
 docker build -t z2h/api:1.0 apps/api
@@ -156,7 +156,7 @@ Docker and Kubernetes scenarios are run by hand from their folders: see [docker/
 
 ## 📁 Repository layout
 ```
-docker-k8s-zero-to-hero/
+git-docker-kubernetes-zero-to-hero/
 ├── SHOWTIME.md              🎤 instructor run-of-show
 ├── 00-setup/                Docker Desktop · kind · minikube · Killercoda
 ├── apps/

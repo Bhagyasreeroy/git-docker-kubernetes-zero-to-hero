@@ -20,7 +20,7 @@ set -uo pipefail
 
 TS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Two layouts run these scripts: the devops-engineers repo (zero-to-hero/git/troubleshooting) and
-# the public practice repo docker-k8s-zero-to-hero (git/troubleshooting). Both keep the world
+# the public practice repo git-docker-kubernetes-zero-to-hero (git/troubleshooting). Both keep the world
 # builder at explorer/validation/git/ under their root.
 REPO_ROOT="$(cd "$TS_DIR/../../.." && pwd)"
 [ -f "$REPO_ROOT/explorer/validation/git/world.sh" ] || REPO_ROOT="$(cd "$TS_DIR/../.." && pwd)"

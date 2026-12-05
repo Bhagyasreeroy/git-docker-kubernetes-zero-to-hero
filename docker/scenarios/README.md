@@ -77,7 +77,7 @@ Do this once on every platform you will teach from, a day or more before the eve
 
 1. Get the repo onto that machine:
    ```bash
-   git clone https://github.com/vellankikoti/docker-k8s-zero-to-hero.git && cd docker-k8s-zero-to-hero
+   git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git && cd git-docker-kubernetes-zero-to-hero
    ```
 2. **Git Bash on Windows only:** run this once in the terminal. Without it, Git Bash rewrites paths like `/data` and some scenarios fail for the wrong reason.
    ```bash

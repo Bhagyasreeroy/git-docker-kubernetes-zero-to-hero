@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-flight check for docker-k8s-zero-to-hero. Run it the day BEFORE class.
+# Pre-flight check for git-docker-kubernetes-zero-to-hero. Run it the day BEFORE class.
 #
 #   ./scripts/check-prereqs.sh          check tools, engine, cluster, resources
 #   ./scripts/check-prereqs.sh --pull   ...and pre-pull every image the labs use
