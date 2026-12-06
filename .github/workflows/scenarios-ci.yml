@@ -32,7 +32,7 @@ jobs:
       matrix:
         section: [1, 2, 3, 4, 5, 6]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install kind
         run: |
           curl -fsSLo kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64
