@@ -9,7 +9,9 @@
 [![Assessment CI](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/assessment-ci.yml/badge.svg)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/assessment-ci.yml)
 [![Cloud-native ops CI](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/cloud-native-ops-ci.yml/badge.svg)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/cloud-native-ops-ci.yml)
 
-Hi, I'm Koti. I teach **Git**, **Docker**, **Kubernetes**, **CI/CD** (Jenkins, GitHub Actions, GitLab CI), **monitoring** (Prometheus, Grafana, Loki, Jaeger) and **Terraform**, and this repo is the course I run, written down so you can do it on your own laptop.
+Hi, I'm **Koti Vellanki**, a DevOps engineer based in Bengaluru with more than 7 years of building and running production systems, and three of those years spent teaching and mentoring DevOps alongside the day job. I've run hands-on workshops at various conferences like EuroPython, PyCon Hong Kong and PyCon ES, spoken at multiple Kubernetes Community Days, and I spend just as much time on the other side of the stage: organizing and volunteering conferences for PyCon India and PyCon JP, also with Bengaluru tech communities like [AAIF](https://luma.com/aaif-bengaluru), [Collabnix](https://www.meetup.com/collabnix/), [AWS UG Bengaluru](https://www.meetup.com/awsugblr/) and [BangPypers](https://www.meetup.com/bangpypers/). 
+
+This repo covers Git, Docker, Kubernetes, CI/CD (Jenkins, GitHub Actions, GitLab CI), monitoring (Prometheus, Grafana, Loki, Jaeger) and Terraform. It's the way I teach DevOps in a room, written down so you can do it on your own laptop.
 
 Most tutorials I see stop at the happy path. You copy ten commands, they work, and the first real outage still feels like a foreign language. So in this course you break things on purpose. You delete Pods while people are voting, you push a typo that takes the whole room down, you leak a secret through a "masked" pipeline log, and then you fix it while you still remember what broke.
 
