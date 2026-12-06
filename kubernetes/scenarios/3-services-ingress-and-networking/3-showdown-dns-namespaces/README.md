@@ -110,6 +110,8 @@ kubectl logs -n k-12-dns-app -l app=showdown --tail=2
 ```
 (Timestamps and the Pod name will differ.) Not "connection refused" and not "timed out", but **"Name does not resolve"**: the app never even got an address for `redis`. This is a DNS problem, not a Redis problem.
 
+> On some networks you'll see `[Errno -3] Try again` instead. That happens when the cluster passes the unknown name on to a slow upstream DNS server, which gives up rather than saying "no such name". It's the same problem: the lookup for `redis` failed, so the app never got an address.
+
 **3. Can the Pod resolve the name itself?** Ask the same question the app asks, from inside its own Pod.
 ```bash
 kubectl exec -n k-12-dns-app deploy/showdown -- python -c "import socket;print(socket.gethostbyname('redis'))"

@@ -1,0 +1,57 @@
+# Proves the Kubernetes break-and-fix scenarios still work: for every scenario, break it,
+# check the symptom, fix it, check it is fixed, clean up, twice. One job per section, each on
+# its own throwaway kind cluster (tests/scenarios/k8s-cluster.sh), so a section can't affect another.
+# Runs weekly (images and Kubernetes move on even when this repo doesn't), and on any change
+# to the scenarios or the harness.
+name: Kubernetes scenarios
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'        # Mondays 03:17 UTC
+  pull_request:
+    paths: ['kubernetes/scenarios/**', 'tests/scenarios/k8s*', 'tests/scenarios/k8s/**', 'tests/scenarios/lib.sh', '.github/workflows/scenarios-ci.yml']
+  push:
+    branches: [main]
+    paths: ['kubernetes/scenarios/**', 'tests/scenarios/k8s*', 'tests/scenarios/k8s/**', 'tests/scenarios/lib.sh', '.github/workflows/scenarios-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scenarios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  section:
+    name: section ${{ matrix.section }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        section: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kind
+        run: |
+          curl -fsSLo kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64
+          chmod +x kind && sudo mv kind /usr/local/bin/kind
+          kind version; kubectl version --client; helm version --short
+      - name: Create the throwaway cluster (kind-z2h-test)
+        run: tests/scenarios/k8s-cluster.sh up
+      - name: Run section ${{ matrix.section }} (each scenario twice)
+        env:
+          KUBECONFIG: /home/runner/.kube/z2h-test.config
+        run: ./tests/scenarios/k8s.sh ${{ matrix.section }}
+      - name: Diagnostics on failure
+        if: failure()
+        env:
+          KUBECONFIG: /home/runner/.kube/z2h-test.config
+        run: |
+          kubectl get nodes -o wide || true
+          kubectl get pods -A || true
+          kubectl get events -A --sort-by=.lastTimestamp | tail -40 || true
+      - name: Delete the cluster
+        if: always()
+        run: tests/scenarios/k8s-cluster.sh down

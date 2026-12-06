@@ -1,0 +1,16 @@
+# Keeps the GitHub Actions used by the course's workflows up to date: one grouped PR a month.
+# Container images are NOT updated automatically on purpose: the labs quote exact versions
+# (D04 explains apps/api/Dockerfile line by line, scenarios pin images to reproduce a fault),
+# so an image bump must change the lesson text too. The weekly "Kubernetes scenarios"
+# workflow is what tells us when a pinned image stops working.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

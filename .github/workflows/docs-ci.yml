@@ -1,0 +1,33 @@
+# Fast checks on every change: every relative link and #anchor still resolves,
+# and every shell and Python script in the course at least parses.
+# Takes well under a minute, so a renamed heading can never quietly break a page.
+name: Docs and scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every relative link and anchor resolves
+        run: python3 scripts/link-check.py
+      - name: Every shell script parses
+        run: |
+          fail=0
+          for f in $(git ls-files '*.sh'); do bash -n "$f" || { echo "::error file=$f::bash -n failed"; fail=1; }; done
+          exit $fail
+      - name: Every Python file compiles
+        run: python3 -m py_compile $(git ls-files '*.py')
