@@ -11,7 +11,9 @@
 [![Assessment CI](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/assessment-ci.yml/badge.svg)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/assessment-ci.yml)
 [![Cloud-native ops CI](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/cloud-native-ops-ci.yml/badge.svg)](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero/actions/workflows/cloud-native-ops-ci.yml)
 
-Hi, I'm **Koti Vellanki**, a DevOps engineer based in Bengaluru with more than 7 years of building and running production systems, and three of those years spent teaching and mentoring DevOps alongside the day job. I've run hands-on workshops at various conferences like EuroPython, PyCon Hong Kong and PyCon ES, spoken at multiple Kubernetes Community Days, and I spend just as much time on the other side of the stage: organizing and volunteering conferences for PyCon India and PyCon JP, also with Bengaluru tech communities like [AAIF](https://luma.com/aaif-bengaluru), [Collabnix](https://www.meetup.com/collabnix/), [AWS UG Bengaluru](https://www.meetup.com/awsugblr/) and [BangPypers](https://www.meetup.com/bangpypers/). 
+Hi, I'm **[Koti Vellanki](https://www.linkedin.com/in/vellankikoti/)**, a DevOps engineer based in Bengaluru with more than 7 years of building and running production systems, and three of those years spent teaching and mentoring DevOps alongside the day job. I've run hands-on workshops at various conferences like EuroPython, PyCon Hong Kong and PyCon ES, spoken at multiple Kubernetes Community Days, and I spend just as much time on the other side of the stage: organizing and volunteering conferences for PyCon India and PyCon JP, also with Bengaluru tech communities like [AAIF](https://luma.com/aaif-bengaluru), [Collabnix](https://www.meetup.com/collabnix/), [AWS UG Bengaluru](https://www.meetup.com/awsugblr/) and [BangPypers](https://www.meetup.com/bangpypers/).
+
+Before we get into the labs, a huge thank you to **[Pradeep Gopalgowda](https://www.linkedin.com/in/pradeep-gopalgowda-59008a33/)** (DevSecOps Architect at IBM and Certified Kubernetes Administrator) for motivating me to actually see this through. I always have too many things on my plate, and most side projects hardly ever reach the finish line. It was his continuous push and encouragement that kept me going until I delivered this complete zero-to-one path covering Git, Docker, Kubernetes, Jenkins, Prometheus, Grafana, and the wider observability stack. If you enjoy practical DevSecOps, cloud-native automation, and container deep dives, check out his articles on [Medium](https://pradeep-sg406.medium.com/) and [DZone](https://dzone.com/users/4754081/prady04.html), or connect with him on [LinkedIn](https://www.linkedin.com/in/pradeep-gopalgowda-59008a33/).
 
 This repo covers Git, Docker, Kubernetes, CI/CD (Jenkins, GitHub Actions, GitLab CI), monitoring (Prometheus, Grafana, Loki, Jaeger) and Terraform. It's the way I teach DevOps in a room, written down so you can do it on your own laptop.
 
@@ -156,7 +158,7 @@ It's about 250 lines of plain Python and one HTML page. There's no framework and
 
 ## Try it in two minutes
 ```bash
-git clone https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git
+git clone [https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git](https://github.com/vellankikoti/git-docker-kubernetes-zero-to-hero.git)
 cd git-docker-kubernetes-zero-to-hero
 ./scripts/check-prereqs.sh docker     # are you ready? (this quick start needs only Docker)
 
