@@ -19,31 +19,69 @@
 *Answer each question in one line or with the exact Git command (1 mark each).*
 
 1. Which command initializes a brand-new Git repository in your current directory?
-2. What is the difference between the **working directory** and the **staging area**?
-3. Which command shows you modified, staged, and untracked files in your repo?
-4. Write the command to stage a single file named `app.py` and commit it with the message `"add app"`.
-5. Which command shows the line-by-line changes you made to tracked files *before* staging them?
-6. How do you create a new branch named `feature-login` and switch to it in a single command?
-7. You are on `main` and want to bring in commits from `feature-login`. Which command do you run?
-8. What is the difference between `git fetch` and `git pull`?
-9. Why is `git revert` safer than `git reset --hard` on a shared branch like `main`?
-10. Which Git command helps you find the exact commit that introduced a bug by binary-searching through commit history?
+   git init
+   
+3. What is the difference between the **working directory** and the **staging area**?
+   Working Directory: Where you edit files. Staging Area: Where you prepare changes for the next commit.
+   
+5. Which command shows you modified, staged, and untracked files in your repo?
+   git status
+   
+7. Write the command to stage a single file named `app.py` and commit it with the message `"add app"`.
+   git add app.py , git commit -m "add app"
+   
+9. Which command shows the line-by-line changes you made to tracked files *before* staging them?
+    git diff
+   
+11. How do you create a new branch named `feature-login` and switch to it in a single command?
+    git switch -c feature-login
+    
+13. You are on `main` and want to bring in commits from `feature-login`. Which command do you run?
+    git merge feature-login
+    
+15. What is the difference between `git fetch` and `git pull`?
+    git fetch, git pull
+    
+17. Why is `git revert` safer than `git reset --hard` on a shared branch like `main`?
+    git revert creates a new commit that undoes changes, preserving history. git reset --hard rewrites history and can discard changes.
+    
+19. Which Git command helps you find the exact commit that introduced a bug by binary-searching through commit history?
+    git bisect
 
 ---
 
 ## Section B: Terraform Core Workflow (10 Marks)
 *All 10 questions focus on `terraform init`, `terraform fmt`, `terraform plan`, `terraform apply`, and `terraform destroy` (1 mark each).*
 
-1. You clone a Terraform repo and immediately run `terraform plan`, but it fails with a missing provider plugin error. Which command did you forget to run first?
-2. You already initialized your project last week, but today you added a new `kubernetes` provider block to `main.tf`. Which command must you re-run before planning?
-3. Your team's `.tf` files have inconsistent indentation. Which command automatically rewrites them into standard canonical formatting?
-4. True or False: Running `terraform fmt` checks whether your resource arguments and cloud credentials are valid.
-5. You want to preview exactly which resources will be created, changed, or deleted **without** making any real changes. Which command do you run?
-6. Why is `terraform plan -out=tfplan` followed by `terraform apply tfplan` preferred in production over running `terraform apply` directly?
-7. You run `terraform apply` successfully. Immediately afterward, without editing any `.tf` files, you run `terraform apply` a second time. What happens to your infrastructure?
-8. In a CI/CD pipeline, `terraform apply` and `terraform destroy` hang waiting for you to type `yes`. Which flag bypasses this interactive prompt?
-9. How does `terraform destroy` know which real-world resources belong to your project and should be deleted?
+1. You clone a Terraform repo and immediately run terraform plan, but it fails with a missing provider plugin error. Which command did you forget to run first?
+terraform init
+
+2. You already initialized your project last week, but today you added a new kubernetes provider block to main.tf. Which command must you re-run before planning?
+terraform init
+
+3. Your team's .tf files have inconsistent indentation. Which command automatically rewrites them into standard canonical formatting?
+terraform fmt
+
+4. True or False: Running terraform fmt checks whether your resource arguments and cloud credentials are valid.
+False. It only formats the Terraform code.
+
+5. You want to preview exactly which resources will be created, changed, or deleted without making any real changes. Which command do you run?
+terraform plan
+
+6. Why is terraform plan -out=tfplan followed by terraform apply tfplan preferred in production over running terraform apply directly?
+It saves the reviewed execution plan and applies exactly that plan, ensuring predictable changes.
+
+7. You run terraform apply successfully. Immediately afterward, without editing any .tf files, you run terraform apply a second time. What happens to your infrastructure?
+No changes are made because the infrastructure already matches the configuration.
+
+8. In a CI/CD pipeline, terraform apply and terraform destroy hang waiting for you to type yes. Which flag bypasses this interactive prompt?
+-auto-approve
+
+9. How does terraform destroy know which real-world resources belong to your project and should be deleted?
+It uses the Terraform state file (terraform.tfstate) to track managed resources.
+
 10. Before tearing down an environment, you want to preview the exact list of resources that will be deleted without actually deleting them yet. Which command do you run?
+terraform plan -destroy
 
 ---
 
